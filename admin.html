@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة تحكم ذهبي</title>
+<style>
+:root{--bg:#12100a;--panel:#1d1a10;--ink:#f6efd8;--muted:#a99f84;--gold:#f2bf2a;--line:#3a3220;--ok:#4ade80;--bad:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+.w{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1{color:var(--gold);font-size:24px;margin:6px 0 14px}
+.card{background:var(--panel);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:13.5px;color:var(--muted);margin:10px 0 3px}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
+input:focus{outline:2px solid var(--gold)}
+.hint{font-size:12px;color:var(--muted);margin-top:2px}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--gold);color:#1a1405;font:inherit;font-size:17px;font-weight:700;cursor:pointer;margin-top:12px}
+button.sec{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+button:disabled{opacity:.5}
+.msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;display:none}
+.msg.ok{display:block;background:#12301f;color:var(--ok)}
+.msg.bad{display:block;background:#3b1c1c;color:#fecaca}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>لوحة تحكم ذهبي</h1>
+
+  <div class="card" id="tokBox">
+    <h2>١) مفتاح الدخول (مرة واحدة)</h2>
+    <label>GitHub Token</label>
+    <input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+    <div class="hint">بيتحفظ على جهازك بس. طريقة عمله في الدليل. ما تبعتوش لأي حد.</div>
+    <button class="sec" id="saveTok">حفظ المفتاح وتحميل الأسعار</button>
+  </div>
+
+  <div class="card">
+    <h2>٢) الأسعار</h2>
+    <div class="hint">سيب الخانة فاضية لو عايز التطبيق يحسبها تلقائي من الإنترنت.</div>
+    <label>سعر الأونصة بالدولار</label>
+    <input id="xauUsd" type="number" step="any" inputmode="decimal" placeholder="مثال: 3650">
+    <label>سعر الدولار بالجنيه</label>
+    <input id="usdRate" type="number" step="any" inputmode="decimal" placeholder="مثال: 54.51">
+    <label>سعر جرام عيار 24 بيع (يغلب الحساب التلقائي)</label>
+    <input id="gold24SellPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 6640">
+    <label>سعر جرام الفضة عيار 999 بيع</label>
+    <input id="silver999SellPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 79.75">
+  </div>
+
+  <div class="card">
+    <h2>٣) الهامش والفروق (٪)</h2>
+    <div class="grid">
+      <div><label>هامش الذهب</label><input id="goldSellPremiumPct" type="number" step="any" inputmode="decimal"></div>
+      <div><label>فرق شراء/بيع الذهب</label><input id="goldSpreadPct" type="number" step="any" inputmode="decimal"></div>
+      <div><label>هامش الفضة</label><input id="silverSellPremiumPct" type="number" step="any" inputmode="decimal"></div>
+      <div><label>فرق شراء/بيع الفضة</label><input id="silverSpreadPct" type="number" step="any" inputmode="decimal"></div>
+    </div>
+    <label>مصاريف السبيكة للجرام (بالعملة)</label>
+    <input id="barFeePerGram" type="number" step="any" inputmode="decimal">
+  </div>
+
+  <button id="save">حفظ ونشر</button>
+  <button class="sec" id="reload">إعادة تحميل القيم الحالية</button>
+  <div class="msg" id="msg"></div>
+  <p class="hint" style="margin-top:14px">بعد الحفظ، التطبيق بيشوف الأرقام الجديدة في خلال دقائق قليلة.</p>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var OWNER='BahaaElnagar',REPO='Dahabi',PATH='config.json';
+  var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+PATH;
+  var $=function(i){return document.getElementById(i)};
+  var cfg=null,sha=null;
+  var TOP=['goldSellPremiumPct','goldSpreadPct','silverSellPremiumPct','silverSpreadPct','barFeePerGram'];
+  var MAN=['xauUsd','usdRate','gold24SellPerGram','silver999SellPerGram'];
+
+  function getTok(){try{return localStorage.getItem('gh_token')||''}catch(e){return ''}}
+  function setTok(t){try{localStorage.setItem('gh_token',t)}catch(e){}}
+  function msg(t,ok){var m=$('msg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+  function hdr(){return {'Authorization':'Bearer '+getTok(),'Accept':'application/vnd.github+json'}}
+  function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,''))))}
+  function enc(s){return btoa(unescape(encodeURIComponent(s)))}
+
+  function fill(){
+    TOP.forEach(function(k){$(k).value=(cfg[k]===null||cfg[k]===undefined)?'':cfg[k]});
+    var m=cfg.manual||{};
+    MAN.forEach(function(k){$(k).value=(m[k]===null||m[k]===undefined)?'':m[k]});
+  }
+  function num(id){
+    var v=$(id).value.trim();
+    if(v==='')return null;
+    var n=parseFloat(v);
+    if(!isFinite(n)||n<0)throw new Error('الرقم في خانة غير صحيح: '+v);
+    return n;
+  }
+
+  function load(){
+    if(!getTok()){msg('اكتب مفتاح GitHub الأول.',false);return Promise.resolve()}
+    msg('جاري التحميل…',true);
+    return fetch(API+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
+      if(r.status===401||r.status===403)throw new Error('المفتاح غير صحيح أو ماله صلاحية. اعمل مفتاح جديد.');
+      if(r.status===404)throw new Error('الملف مش موجود، أو المفتاح مش مربوط بالمستودع Dahabi.');
+      if(!r.ok)throw new Error('خطأ '+r.status);
+      return r.json();
+    }).then(function(j){
+      sha=j.sha;cfg=JSON.parse(dec(j.content));fill();msg('تم تحميل القيم الحالية.',true);
+    }).catch(function(e){msg(e.message||'تعذّر الاتصال',false)});
+  }
+
+  function save(){
+    if(!cfg||!sha){msg('حمّل القيم الأول.',false);return}
+    var out;
+    try{
+      out=JSON.parse(JSON.stringify(cfg));
+      TOP.forEach(function(k){out[k]=num(k)});
+      if(out.goldSellPremiumPct===null)out.goldSellPremiumPct=0;
+      if(out.silverSellPremiumPct===null)out.silverSellPremiumPct=0;
+      if(out.goldSpreadPct===null)out.goldSpreadPct=0.86;
+      if(out.silverSpreadPct===null)out.silverSpreadPct=3.8;
+      if(out.barFeePerGram===null)out.barFeePerGram=0;
+      out.manual=out.manual||{};
+      MAN.forEach(function(k){out.manual[k]=num(k)});
+    }catch(e){msg(e.message,false);return}
+    var body={message:'تحديث الأسعار من لوحة التحكم',content:enc(JSON.stringify(out,null,2)+'\n'),sha:sha,branch:'main'};
+    $('save').disabled=true;msg('جاري الحفظ…',true);
+    fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+      return r.json().then(function(j){return {r:r,j:j}});
+    }).then(function(x){
+      if(x.r.status===409||x.r.status===422)throw new Error('الملف اتغيّر من مكان تاني. اضغط "إعادة تحميل القيم الحالية" وجرّب تاني.');
+      if(x.r.status===401||x.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(!x.r.ok)throw new Error('خطأ '+x.r.status+(x.j&&x.j.message?': '+x.j.message:''));
+      sha=x.j.content.sha;cfg=out;
+      msg('تم الحفظ. التطبيق هيقرا الأرقام الجديدة خلال دقائق.',true);
+    }).catch(function(e){msg(e.message||'تعذّر الاتصال',false)}).then(function(){$('save').disabled=false});
+  }
+
+  $('saveTok').onclick=function(){var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}load()};
+  $('reload').onclick=load;
+  $('save').onclick=save;
+  if(getTok()){$('tokBox').querySelector('h2').textContent='١) المفتاح محفوظ على جهازك';load()}
+})();
+</script>
+</body>
+</html>
