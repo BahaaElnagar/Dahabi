@@ -1,0 +1,17 @@
+{
+  "_ملاحظة": "عدّل الأرقام هنا وارفع الملف على الاستضافة، والتطبيق هيقراه في كل تحديث. لو سبت أي قيمة null هيستخدم الحساب التلقائي.",
+  "appName": "ذهبي",
+  "defaultCurrency": "EGP",
+  "goldSellPremiumPct": 3.8,
+  "goldSpreadPct": 0.86,
+  "silverSellPremiumPct": 0,
+  "silverSpreadPct": 3.8,
+  "barFeePerGram": 0,
+  "manual": {
+    "usdRate": 54.51,
+    "xauUsd": 3650,
+    "gold24SellPerGram": null,
+    "silver999SellPerGram": null
+  },
+  "refreshSeconds": 60
+}
