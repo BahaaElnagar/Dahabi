@@ -1,7 +1,7 @@
 name: update-bank-rates
 on:
   schedule:
-    - cron: "*/30 6-13 * * 0-4"   # الأحد-الخميس، والسكربت نفسه بيقفل خارج 9:00-15:45 بتوقيت القاهرة
+    - cron: "10 7-13/2 * * 0-4"   # الأحد-الخميس، والسكربت نفسه بيقفل خارج 9:00-15:45 بتوقيت القاهرة
   workflow_dispatch: {}
 permissions:
   contents: write
