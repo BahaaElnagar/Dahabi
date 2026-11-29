@@ -96,7 +96,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
     <div class="cards" style="margin-top:6px">
       <div class="card"><div class="l">جنيه الذهب (٨ جم عيار ٢١)</div><div class="v" id="gPound">—</div></div>
       <div class="card"><div class="l">الأونصة عيار ٢٤</div><div class="v" id="gOz">—</div></div>
-      <div class="card"><div class="l">كيلو الذهب عيار ٢٤</div><div class="v" id="gKg">—</div></div>
+      <div class="card"><div class="l">سعر الدولار</div><div class="v" id="gFx">—</div></div>
       <div class="card"><div class="l">الأونصة العالمية (دولار)</div><div class="v" id="gOzUsd">—</div></div>
     </div>
   </section>
@@ -153,9 +153,24 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
   var $=function(i){return document.getElementById(i)};
   var CUR_LABEL={EGP:'جنيه',SAR:'ريال',USD:'دولار'};
 
+  var PKG={'facebook.com':'com.facebook.katana','youtube.com':'com.google.android.youtube'};
+  function appUrl(u){
+    try{
+      if(!/Android/i.test(navigator.userAgent))return u;
+      var m=u.match(/^https?:\/\/(?:www\.|m\.)?([^\/]+)(\/.*)?$/i);
+      if(!m)return u;
+      var host=m[1].toLowerCase(),pkg=PKG[host];
+      if(!pkg)return u;
+      return 'intent://www.'+host+(m[2]||'/')+'#Intent;scheme=https;package='+pkg+';S.browser_fallback_url='+encodeURIComponent(u)+';end';
+    }catch(e){return u}
+  }
   function setLink(id,u){
     var a=$(id);if(!a)return;
-    if(u&&/^https?:\/\//i.test(u)){a.href=u;a.style.display='flex'}else{a.style.display='none'}
+    if(u&&/^https?:\/\//i.test(u)){
+      var x=appUrl(u);a.href=x;
+      if(x!==u){a.removeAttribute('target')}else{a.setAttribute('target','_blank')}
+      a.style.display='flex';
+    }else{a.style.display='none'}
   }
   function ls(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem(k))}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 
@@ -196,14 +211,15 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
       setLink('fb',c.facebookUrl);setLink('yt',c.youtubeUrl);
     }).catch(function(){});
     return pc.then(function(){
+      var closed=marketClosed(),skipX=closed&&!!S.xau,skipG=closed&&!!S.xag;
       return Promise.all([
-        fetchMetal('XAU').then(function(p){S.xau=p},function(){errs.push('الذهب')}),
-        fetchMetal('XAG').then(function(p){S.xag=p},function(){errs.push('الفضة')}),
+        skipX?Promise.resolve():fetchMetal('XAU').then(function(p){S.xau=p},function(){errs.push('الذهب')}),
+        skipG?Promise.resolve():fetchMetal('XAG').then(function(p){S.xag=p},function(){errs.push('الفضة')}),
         fetchRates().catch(function(){errs.push('سعر الصرف')})
-      ]);
+      ]).then(function(){S.skipped=skipX&&skipG});
     }).then(function(){
       var gotAny=errs.length<3;
-      if(gotAny){S.at=Date.now();}
+      if(gotAny&&!S.skipped){S.at=Date.now();}
       S.live=errs.length===0;
       ls('cache',{xau:S.xau,xag:S.xag,rates:S.rates,ratesAt:S.ratesAt,at:S.at});
       var e=$('err');
@@ -218,6 +234,10 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
     if(S.cur==='USD')return 1;
     if(S.cur==='EGP'&&CFG.manual&&CFG.manual.usdRate)return CFG.manual.usdRate;
     return S.rates?S.rates[S.cur]:null;
+  }
+  function marketClosed(){
+    var d=new Date(),w=d.getUTCDay(),hr=d.getUTCHours();
+    return w===6||(w===5&&hr>=22)||(w===0&&hr<23);
   }
   function prem(metal){
     var g=metal==='gold';
@@ -259,7 +279,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
     $('goldRows').innerHTML=gr;
     $('gPound').textContent=fmt(mul(g,8*21/24),0)+' '+u;
     $('gOz').textContent=fmt(mul(g,OZ),0)+' '+u;
-    $('gKg').textContent=fmt(mul(g,1000),0)+' '+u;
+    var fv=fx();$('gFx').textContent=(S.cur==='USD'||!fv)?'—':fmt(fv,2)+' '+u;
     var xo=(CFG.manual&&CFG.manual.xauUsd)||S.xau;$('gOzUsd').textContent=xo?fmt(xo,2)+' $':'—';
 
     var sr='';
@@ -296,7 +316,8 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
     var d=$('dot'),st=$('stat'),up=$('upd');
     if(!S.at){d.className='dot off';st.textContent='مفيش أسعار';up.textContent='';return}
     var ageMin=(Date.now()-S.at)/60000;
-    if(S.live&&ageMin<5){d.className='dot live';st.textContent='أسعار محدّثة'}
+    if(marketClosed()&&S.xau){d.className='dot stale';st.textContent='السوق مغلق (آخر سعر)'}
+    else if(S.live&&ageMin<5){d.className='dot live';st.textContent='أسعار محدّثة'}
     else{d.className='dot stale';st.textContent='آخر تحديث متاح'}
     var dt=new Date(S.at);
     up.textContent=dt.toLocaleDateString('en-GB')+' '+dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
