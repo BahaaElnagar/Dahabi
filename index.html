@@ -40,6 +40,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .seg{display:flex;gap:8px;margin-bottom:10px}
 .seg button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:13px;border-radius:12px;font:inherit;font-size:17px;cursor:pointer}
 .seg button{min-width:30%}
+#fxSeg button{min-width:0;flex:0 0 auto;padding:9px 12px;font-size:15px}
 .seg button.on{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
 .lbl{font-size:14px;color:var(--muted);margin:12px 2px 6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -370,7 +371,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 
 
   // ---- أسعار البنوك (بيتحدّث كل ساعتين من bank-rates.json) ----
-  var FXN={USD:'دولار أمريكي',SAR:'ريال سعودي',EUR:'يورو',GBP:'جنيه إسترليني',AED:'درهم إماراتي',KWD:'دينار كويتي'};
+  var FXN={USD:'دولار أمريكي',SAR:'ريال سعودي',EUR:'يورو',GBP:'جنيه إسترليني',AED:'درهم إماراتي',KWD:'دينار كويتي',QAR:'ريال قطري',OMR:'ريال عماني',BHD:'دينار بحريني',JOD:'دينار أردني',AUD:'دولار أسترالي'};
   var FX={cur:'USD',data:null};
   function renderFx(){
     var seg=$('fxSeg');
