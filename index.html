@@ -269,8 +269,8 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
   function silverSell(){
     var m=CFG.manual||{};
     if(m.silver999SellPerGram&&S.cur===CFG.defaultCurrency)return m.silver999SellPerGram;
-    var f=fx();if(!S.xag||!f)return null;
-    return S.xag*f/OZ*(1+prem('silver')/100);
+    var f=fx(),xag=(m.xagUsd)||S.xag;if(!xag||!f)return null;
+    return xag*f/OZ*(1+prem('silver')/100);
   }
   function buyOf(sell,spread){return sell===null?null:sell*(1-spread/100)}
   function mul(x,n){return x===null?null:x*n}
@@ -304,7 +304,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
     $('sPound').textContent=fmt(mul(s,8),0)+' '+u;
     $('sOz').textContent=fmt(mul(s,OZ),0)+' '+u;
     $('sKg').textContent=fmt(mul(s,1000),0)+' '+u;
-    $('sOzUsd').textContent=S.xag?fmt(S.xag,2)+' $':'—';
+    var xg=(CFG.manual&&CFG.manual.xagUsd)||S.xag;$('sOzUsd').textContent=xg?fmt(xg,2)+' $':'—';
 
     renderBars();
     renderStatus();

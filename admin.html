@@ -50,6 +50,10 @@ button:disabled{opacity:.5}
     <div class="fr"><input id="xauUsd" type="number" step="any" inputmode="decimal" placeholder="مثال: 3650"><button class="mini" data-auto="xauUsd">تلقائي</button></div>
     <div class="cur" id="c_xauUsd"></div>
 
+    <label>سعر أونصة الفضة بالدولار</label>
+    <div class="fr"><input id="xagUsd" type="number" step="any" inputmode="decimal" placeholder="مثال: 43.23"><button class="mini" data-auto="xagUsd">تلقائي</button></div>
+    <div class="cur" id="c_xagUsd"></div>
+
     <label>سعر الدولار بالجنيه</label>
     <div class="fr"><input id="usdRate" type="number" step="any" inputmode="decimal" placeholder="مثال: 54.51"><button class="mini" data-auto="usdRate">تلقائي</button></div>
     <div class="cur" id="c_usdRate"></div>
@@ -97,7 +101,7 @@ button:disabled{opacity:.5}
   var $=function(i){return document.getElementById(i)};
 
   var TOP={goldSellPremiumPct:['هامش الذهب',0],goldSpreadPct:['فرق شراء/بيع الذهب',0.86],silverSellPremiumPct:['هامش الفضة',0],silverSpreadPct:['فرق شراء/بيع الفضة',3.8],barFeePerGram:['مصاريف السبيكة',0]};
-  var MAN={xauUsd:'سعر الأونصة',usdRate:'سعر الدولار',gold24SellPerGram:'سعر جرام عيار 24',silver999SellPerGram:'سعر جرام الفضة'};
+  var MAN={xauUsd:'سعر الأونصة',xagUsd:'سعر أونصة الفضة',usdRate:'سعر الدولار',gold24SellPerGram:'سعر جرام عيار 24',silver999SellPerGram:'سعر جرام الفضة'};
   var URLS={facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب'};
   var touched={};
 
