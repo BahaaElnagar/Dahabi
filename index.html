@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#12100a">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>ذهبي - أسعار الذهب والفضة</title>
 <style>
 :root{--bg:#12100a;--panel:#1d1a10;--panel2:#262114;--ink:#f6efd8;--muted:#a99f84;--gold:#f2bf2a;--gold-d:#7a5406;--line:#3a3220;--up:#4ade80;--down:#f87171}
@@ -109,7 +109,8 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
     <div class="cards" style="margin-top:6px">
       <div class="card"><div class="l">جنيه الفضة (٨ جم عيار ٩٩٩)</div><div class="v" id="sPound">—</div></div>
       <div class="card"><div class="l">الأونصة عيار ٩٩٩</div><div class="v" id="sOz">—</div></div>
-      <div class="card wide"><div class="l">كيلو الفضة عيار ٩٩٩</div><div class="v" id="sKg">—</div></div>
+      <div class="card"><div class="l">كيلو الفضة عيار ٩٩٩</div><div class="v" id="sKg">—</div></div>
+      <div class="card"><div class="l">الأونصة العالمية (دولار)</div><div class="v" id="sOzUsd">—</div></div>
     </div>
   </section>
 
@@ -167,10 +168,22 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
   function setLink(id,u){
     var a=$(id);if(!a)return;
     if(u&&/^https?:\/\//i.test(u)){
-      var x=appUrl(u);a.href=x;
-      if(x!==u){a.removeAttribute('target')}else{a.setAttribute('target','_blank')}
+      a.href=u;a.setAttribute('target','_blank');a.setAttribute('rel','noopener');
+      a.__web=u;a.__app=appUrl(u);
       a.style.display='flex';
     }else{a.style.display='none'}
+  }
+  function bindSocial(){
+    ['fb','yt'].forEach(function(id){
+      var a=$(id);if(!a)return;
+      a.addEventListener('click',function(e){
+        if(!a.__app||a.__app===a.__web)return;
+        e.preventDefault();
+        var web=a.__web;
+        location.href=a.__app;
+        setTimeout(function(){if(!document.hidden){location.href=web}},2000);
+      });
+    });
   }
   function ls(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem(k))}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 
@@ -209,6 +222,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
       for(var k in c){if(k.charAt(0)!=='_')CFG[k]=c[k]}
       if(c.appName)$('brand').textContent=c.appName;
       setLink('fb',c.facebookUrl);setLink('yt',c.youtubeUrl);
+      ls('social',{fb:c.facebookUrl||'',yt:c.youtubeUrl||''});
     }).catch(function(){});
     return pc.then(function(){
       var closed=marketClosed(),skipX=closed&&!!S.xau,skipG=closed&&!!S.xag;
@@ -290,6 +304,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
     $('sPound').textContent=fmt(mul(s,8),0)+' '+u;
     $('sOz').textContent=fmt(mul(s,OZ),0)+' '+u;
     $('sKg').textContent=fmt(mul(s,1000),0)+' '+u;
+    $('sOzUsd').textContent=S.xag?fmt(S.xag,2)+' $':'—';
 
     renderBars();
     renderStatus();
@@ -343,6 +358,8 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
   // ---- تشغيل ----
   var c=ls('cache');
   if(c){S.xau=c.xau;S.xag=c.xag;S.rates=c.rates;S.ratesAt=c.ratesAt||0;S.at=c.at||0}
+  bindSocial();
+  var so=ls('social');if(so){setLink('fb',so.fb);setLink('yt',so.yt)}
   var cc=ls('cur');
   if(cc&&CUR_LABEL[cc])S.cur=cc;
   setActive($('curBox'),'data-c',S.cur);
