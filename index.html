@@ -39,6 +39,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .card.wide{grid-column:1/-1}
 .seg{display:flex;gap:8px;margin-bottom:10px}
 .seg button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:13px;border-radius:12px;font:inherit;font-size:17px;cursor:pointer}
+.seg button{min-width:30%}
 .seg button.on{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
 .lbl{font-size:14px;color:var(--muted);margin:12px 2px 6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -83,6 +84,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
     <button data-t="gold" class="on">الذهب</button>
     <button data-t="silver">الفضة</button>
     <button data-t="bars">سبيكة وجنيه</button>
+    <button data-t="fx">العملات</button>
   </div>
 
   <div class="err" id="err"></div>
@@ -112,6 +114,15 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
       <div class="card"><div class="l">كيلو الفضة عيار ٩٩٩</div><div class="v" id="sKg">—</div></div>
       <div class="card"><div class="l">الأونصة العالمية (دولار)</div><div class="v" id="sOzUsd">—</div></div>
     </div>
+  </section>
+
+  <!-- العملات (أسعار البنوك) -->
+  <section id="p-fx" class="hide">
+    <h2>أسعار العملات في البنوك</h2>
+    <div class="seg" id="fxSeg" style="flex-wrap:wrap"></div>
+    <div class="thead" style="margin-top:10px"><span>البنك</span><span class="num">شراء</span><span class="num">بيع</span></div>
+    <div id="fxRows"></div>
+    <div class="status" style="margin-top:4px"><span id="fxNote"></span></div>
   </section>
 
   <!-- السبائك والجنيه -->
@@ -223,6 +234,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
       if(c.appName)$('brand').textContent=c.appName;
       setLink('fb',c.facebookUrl);setLink('yt',c.youtubeUrl);
       ls('social',{fb:c.facebookUrl||'',yt:c.youtubeUrl||''});
+      try{renderFx()}catch(e){}
     }).catch(function(){});
     return pc.then(function(){
       var closed=marketClosed(),skipX=closed&&!!S.xau,skipG=closed&&!!S.xag;
@@ -345,7 +357,8 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
   $('tabs').addEventListener('click',function(e){
     var t=e.target.getAttribute('data-t');if(!t)return;
     S.tab=t;setActive($('tabs'),'data-t',t);
-    ['gold','silver','bars'].forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
+    ['gold','silver','bars','fx'].forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
+    if(t==='fx')renderFx();
   });
   $('curBox').addEventListener('click',function(e){
     var c=e.target.getAttribute('data-c');if(!c)return;
@@ -354,6 +367,35 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
   $('mSeg').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(!m)return;S.metal=m;setActive($('mSeg'),'data-m',m);renderBars()});
   $('tSeg').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;S.kind=k;setActive($('tSeg'),'data-k',k);renderBars()});
   $('wChips').addEventListener('click',function(e){var w=e.target.getAttribute('data-w');if(!w)return;S.weight=parseFloat(w);renderBars()});
+
+
+  // ---- أسعار البنوك (بيتحدّث كل ساعتين من bank-rates.json) ----
+  var FXN={USD:'دولار أمريكي',SAR:'ريال سعودي',EUR:'يورو',GBP:'جنيه إسترليني',AED:'درهم إماراتي',KWD:'دينار كويتي'};
+  var FX={cur:'USD',data:null};
+  function renderFx(){
+    var seg=$('fxSeg');
+    if(!seg.firstChild){
+      seg.innerHTML=Object.keys(FXN).map(function(k){return '<button data-f="'+k+'"'+(k===FX.cur?' class="on"':'')+'>'+FXN[k]+'</button>'}).join('');
+    }
+    setActive(seg,'data-f',FX.cur);
+    var banks=Object.assign({},(FX.data&&FX.data.banks)||{});
+    if(CFG.nbe&&CFG.nbe.rates)banks.nbe={name:CFG.nbe.name||'البنك الأهلي المصري',updated:CFG.nbe.updated,ok:true,rates:CFG.nbe.rates};
+    var h='',any=false,note=[];
+    Object.keys(banks).forEach(function(k){
+      var b=banks[k],r=b.rates&&b.rates[FX.cur];
+      if(!r||r[0]===null||r[1]===null||r[0]===undefined)return;any=true;
+      h+='<div class="trow"><span class="k">'+b.name+'</span><span class="num">'+fmt(r[0],2)+'</span><span class="num">'+fmt(r[1],2)+'</span></div>';
+      note.push(b.name+': '+(b.updated||'—')+(b.ok===false?' (آخر سعر معروف)':''));
+    });
+    $('fxRows').innerHTML=any?h:'<div class="trow"><span class="k">لسه مفيش أسعار متاحة</span></div>';
+    $('fxNote').textContent=note.length?'آخر تحديث من البنك — '+note.join(' · '):'';
+  }
+  function loadFx(){
+    getJSON('bank-rates.json?t='+Date.now()).then(function(d){FX.data=d;ls('fx',d);renderFx()},function(){renderFx()});
+  }
+  $('fxSeg').addEventListener('click',function(e){var f=e.target.getAttribute('data-f');if(!f)return;FX.cur=f;renderFx()});
+  FX.data=ls('fx');renderFx();loadFx();
+  setInterval(loadFx,30*60*1000);
 
   // ---- تشغيل ----
   var c=ls('cache');

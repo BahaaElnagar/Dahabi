@@ -68,6 +68,18 @@ button:disabled{opacity:.5}
   </div>
 
   <div class="card">
+    <h2>أسعار البنك الأهلي (يدوي)</h2>
+    <div class="hint">اكتب اللي عايز تغيّره بس. وقت التحديث بيتسجل لوحده.</div>
+    <div class="grid">
+      <div><label>دولار شراء</label><input id="nbeUsdBuy" type="number" step="any" inputmode="decimal"></div>
+      <div><label>دولار بيع</label><input id="nbeUsdSell" type="number" step="any" inputmode="decimal"></div>
+      <div><label>ريال شراء</label><input id="nbeSarBuy" type="number" step="any" inputmode="decimal"></div>
+      <div><label>ريال بيع</label><input id="nbeSarSell" type="number" step="any" inputmode="decimal"></div>
+    </div>
+    <div class="cur" id="c_nbe"></div>
+  </div>
+
+  <div class="card">
     <h2>٣) الهامش والفروق (٪)</h2>
     <div class="grid">
       <div><label>هامش الذهب</label><input id="goldSellPremiumPct" type="number" step="any" inputmode="decimal"></div>
@@ -102,6 +114,7 @@ button:disabled{opacity:.5}
 
   var TOP={goldSellPremiumPct:['هامش الذهب',0],goldSpreadPct:['فرق شراء/بيع الذهب',0.86],silverSellPremiumPct:['هامش الفضة',0],silverSpreadPct:['فرق شراء/بيع الفضة',3.8],barFeePerGram:['مصاريف السبيكة',0]};
   var MAN={xauUsd:'سعر الأونصة',xagUsd:'سعر أونصة الفضة',usdRate:'سعر الدولار',gold24SellPerGram:'سعر جرام عيار 24',silver999SellPerGram:'سعر جرام الفضة'};
+  var NBE={nbeUsdBuy:['USD',0],nbeUsdSell:['USD',1],nbeSarBuy:['SAR',0],nbeSarSell:['SAR',1]};
   var URLS={facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب'};
   var touched={};
 
@@ -112,9 +125,13 @@ button:disabled{opacity:.5}
   function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,''))))}
   function enc(s){return btoa(unescape(encodeURIComponent(s)))}
 
+  function cairoNow(){
+    try{var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),o={};
+      p.forEach(function(x){o[x.type]=x.value});return o.day+'-'+o.month+'-'+o.year+' '+o.hour+':'+o.minute}catch(e){return new Date().toISOString()}
+  }
   function mark(id){touched[id]=true;$(id).classList.add('chg')}
   function unmarkAll(){touched={};Object.keys(allIds()).forEach(function(k){$(k).classList.remove('chg')})}
-  function allIds(){var o={};Object.keys(TOP).forEach(function(k){o[k]=1});Object.keys(MAN).forEach(function(k){o[k]=1});Object.keys(URLS).forEach(function(k){o[k]=1});return o}
+  function allIds(){var o={};Object.keys(TOP).forEach(function(k){o[k]=1});Object.keys(MAN).forEach(function(k){o[k]=1});Object.keys(URLS).forEach(function(k){o[k]=1});Object.keys(NBE).forEach(function(k){o[k]=1});return o}
 
   function num(id){
     var v=$(id).value.trim();
@@ -144,6 +161,9 @@ button:disabled{opacity:.5}
     Object.keys(TOP).forEach(function(k){
       $(k).placeholder=(cfg[k]===null||cfg[k]===undefined)?'':'الحالي: '+cfg[k];
     });
+    var nb=(cfg.nbe&&cfg.nbe.rates)||{};
+    Object.keys(NBE).forEach(function(k){var r=nb[NBE[k][0]];var v=r?r[NBE[k][1]]:null;$(k).placeholder=(v===null||v===undefined)?'':'الحالي: '+v});
+    $('c_nbe').textContent=cfg.nbe&&cfg.nbe.updated?'آخر تحديث: '+cfg.nbe.updated:'';
     $('facebookUrl').placeholder=cfg.facebookUrl?'الحالي: '+cfg.facebookUrl:'https://facebook.com/...';
     $('youtubeUrl').placeholder=cfg.youtubeUrl?'الحالي: '+cfg.youtubeUrl:'https://youtube.com/@...';
   }
@@ -163,7 +183,7 @@ button:disabled{opacity:.5}
     try{
       edits={};
       Object.keys(touched).forEach(function(id){
-        if(MAN[id]||TOP[id])edits[id]=num(id);
+        if(MAN[id]||TOP[id]||NBE[id])edits[id]=num(id);
         else edits[id]=$(id).value.trim();
       });
       ['facebookUrl','youtubeUrl'].forEach(function(k){
@@ -178,6 +198,12 @@ button:disabled{opacity:.5}
       var names=[];
       Object.keys(edits).forEach(function(id){
         if(MAN[id]){out.manual[id]=edits[id];names.push(MAN[id]+(edits[id]===null?' (تلقائي)':''))}
+        else if(NBE[id]){
+          var n=out.nbe=out.nbe||{name:'البنك الأهلي المصري',rates:{}};n.rates=n.rates||{};
+          var cc=NBE[id][0],ix=NBE[id][1];n.rates[cc]=n.rates[cc]||[null,null];
+          if(edits[id]!==null)n.rates[cc][ix]=edits[id];
+          n.updated=cairoNow();if(names.indexOf('أسعار الأهلي')<0)names.push('أسعار الأهلي');
+        }
         else if(TOP[id]){out[id]=(edits[id]===null)?TOP[id][1]:edits[id];names.push(TOP[id][0])}
         else{out[id]=edits[id];names.push(URLS[id])}
       });
