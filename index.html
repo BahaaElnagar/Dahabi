@@ -159,7 +159,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 (function(){
   'use strict';
   var OZ = 31.1035;
-  var CFG = {defaultCurrency:'EGP',goldSellPremiumPct:0,goldSpreadPct:0.86,silverSellPremiumPct:0,silverSpreadPct:3.8,barFeePerGram:0,manual:{},refreshSeconds:60};
+  var CFG = {defaultCurrency:'EGP',goldSellPremiumPct:0,goldSpreadPct:0.86,silverSellPremiumPct:0,silverSpreadPct:3.8,barFeePerGram:0,manual:{},refreshSeconds:300};
   var S = {cur:'EGP',tab:'gold',metal:'gold',kind:'bar',weight:1,xau:null,xag:null,rates:null,ratesAt:0,at:0,live:false};
   var GOLD_BARS=[1,2.5,5,10,20,31.1,50,100,116.65,250,500,1000];
   var SILVER_BARS=[1,5,10,15.55,31.1,50,100,250,500,1000];
@@ -227,9 +227,21 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
       S.rates=j.rates;S.ratesAt=Date.now();
     });
   }
+  // ---- الأسعار الأساسية: market.json (بيتحدّث كل 15 دقيقة من Twelve Data عن طريق GitHub Actions) ----
+  var FRESH_MS=45*60*1000;
+  function usdWindow(){          // نفس نافذة السكريبت: الأحد-الخميس 9:00-16:00 بتوقيت القاهرة
+    try{
+      var p={};new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',weekday:'short',hour:'numeric',minute:'numeric',hourCycle:'h23'})
+        .formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
+      var m=(+p.hour)*60+(+p.minute);
+      return p.weekday!=='Fri'&&p.weekday!=='Sat'&&m>=540&&m<=960;
+    }catch(e){return true}
+  }
+  function mp(m,k){return(m&&m[k]&&m[k].price>0)?m[k]:null}
+  function loadMarket(){return getJSON('market.json?t='+Date.now()).catch(function(){return null})}
 
   function refresh(){
-    var errs=[];
+    var errs=[],usedFallback=false,newest=0;
     var pc=getJSON('config.json?'+Date.now()).then(function(c){
       for(var k in c){if(k.charAt(0)!=='_')CFG[k]=c[k]}
       if(c.appName)$('brand').textContent=c.appName;
@@ -237,16 +249,25 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
       ls('social',{fb:c.facebookUrl||'',yt:c.youtubeUrl||''});
       try{renderFx()}catch(e){}
     }).catch(function(){});
-    return pc.then(function(){
-      var closed=marketClosed(),skipX=closed&&!!S.xau,skipG=closed&&!!S.xag;
-      return Promise.all([
-        skipX?Promise.resolve():fetchMetal('XAU').then(function(p){S.xau=p},function(){errs.push('الذهب')}),
-        skipG?Promise.resolve():fetchMetal('XAG').then(function(p){S.xag=p},function(){errs.push('الفضة')}),
-        fetchRates().catch(function(){errs.push('سعر الصرف')})
-      ]).then(function(){S.skipped=skipX&&skipG});
+    return pc.then(loadMarket).then(function(M){
+      var closed=marketClosed();
+      function metal(key,sym,label){
+        var e=mp(M,key),age=e?Date.now()-Date.parse(e.at):Infinity;
+        if(e&&(closed||(age<FRESH_MS&&e.ok!==false))){S[key]=e.price;newest=Math.max(newest,Date.parse(e.at)||0);return Promise.resolve()}
+        if(closed&&S[key])return Promise.resolve();            // السوق مقفول: نفضل على آخر سعر
+        // market.json قديم أو ناقص والسوق مفتوح: احتياطي مباشر
+        return fetchMetal(sym).then(function(p){S[key]=p;usedFallback=true},function(){
+          if(e){S[key]=e.price;newest=Math.max(newest,Date.parse(e.at)||0)}
+          else if(!S[key])errs.push(label);
+        });
+      }
+      var u=mp(M,'usdEgp'),pUsd;
+      if(u&&usdWindow()&&(u.ok===false||Date.now()-Date.parse(u.at)>=FRESH_MS))u=null;   // المفروض يتحدّث كل 15 دقيقة في ساعات البنوك، لو قديم نروح للاحتياطي
+      if(u){S.rates={EGP:u.price,SAR:3.75};S.ratesAt=Date.now();pUsd=Promise.resolve()}   // الريال مربوط بالدولار على 3.75
+      else pUsd=fetchRates().catch(function(){if(!S.rates)errs.push('سعر الصرف')});
+      return Promise.all([metal('xau','XAU','الذهب'),metal('xag','XAG','الفضة'),pUsd]);
     }).then(function(){
-      var gotAny=errs.length<3;
-      if(gotAny&&!S.skipped){S.at=Date.now();}
+      S.at=usedFallback?Date.now():(newest||S.at);
       S.live=errs.length===0;
       ls('cache',{xau:S.xau,xag:S.xag,rates:S.rates,ratesAt:S.ratesAt,at:S.at});
       var e=$('err');
@@ -262,9 +283,16 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
     if(S.cur==='EGP'&&CFG.manual&&CFG.manual.usdRate)return CFG.manual.usdRate;
     return S.rates?S.rates[S.cur]:null;
   }
-  function marketClosed(){
-    var d=new Date(),w=d.getUTCDay(),hr=d.getUTCHours();
-    return w===6||(w===5&&hr>=22)||(w===0&&hr<23);
+  function marketClosed(){      // سوق المعادن العالمي: من الجمعة 5م لحد الأحد 6م (نيويورك) + صيانة يومية 5-6م
+    try{
+      var p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'numeric',hourCycle:'h23'})
+        .formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
+      var m=(+p.hour)*60+(+p.minute),w=p.weekday;
+      if(w==='Sat')return true;
+      if(w==='Fri'&&m>=1020)return true;
+      if(w==='Sun'&&m<1080)return true;
+      return false;
+    }catch(e){var d=new Date(),wd=d.getUTCDay(),h=d.getUTCHours();return wd===6||(wd===5&&h>=22)||(wd===0&&h<23)}
   }
   function prem(metal){
     var g=metal==='gold';
@@ -344,7 +372,8 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
     var d=$('dot'),st=$('stat'),up=$('upd');
     if(!S.at){d.className='dot off';st.textContent='مفيش أسعار';up.textContent='';return}
     var ageMin=(Date.now()-S.at)/60000;
-    if(S.live&&ageMin<5){d.className='dot live';st.textContent='أسعار محدّثة'}
+    if(marketClosed()){d.className='dot stale';st.textContent='السوق مقفول - آخر سعر متاح'}
+    else if(S.live&&ageMin<50){d.className='dot live';st.textContent='أسعار محدّثة'}
     else{d.className='dot stale';st.textContent='آخر تحديث متاح'}
     var dt=new Date(S.at);
     up.textContent=dt.toLocaleDateString('en-GB')+' '+dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});

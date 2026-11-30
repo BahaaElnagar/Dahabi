@@ -1,4 +1,4 @@
-var CACHE = 'dahabi-v3';
+var CACHE = 'dahabi-v4';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
