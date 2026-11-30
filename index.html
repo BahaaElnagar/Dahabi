@@ -393,10 +393,9 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
       var b=banks[k],r=b.rates&&b.rates[FX.cur];
       if(!r||r[0]===null||r[1]===null||r[0]===undefined)return;any=true;
       h+='<div class="trow"><span class="k">'+b.name+'</span><span class="num">'+fmt(r[0],2)+'</span><span class="num">'+fmt(r[1],2)+'</span></div>';
-      note.push('<div>'+b.name+': <bdi dir="ltr">'+fxTime(b.updated)+'</bdi>'+(b.ok===false?' (آخر سعر معروف)':'')+'</div>');
     });
     $('fxRows').innerHTML=any?h:'<div class="trow"><span class="k">لسه مفيش أسعار متاحة</span></div>';
-    $('fxNote').innerHTML=note.length?'<div>آخر تغيير في أسعار البنك:</div>'+note.join('')+(FX.data&&FX.data.fetchedAt?'<div>آخر فحص تلقائي: <bdi dir="ltr">'+fxTime(FX.data.fetchedAt)+'</bdi></div>':''):'';
+    $('fxNote').innerHTML=(any&&FX.data&&FX.data.fetchedAt)?'<div>آخر تحديث لأسعار العملات: <bdi dir="ltr">'+fxTime(FX.data.fetchedAt)+'</bdi></div>':'';
   }
   function loadFx(){
     getJSON('bank-rates.json?t='+Date.now()).then(function(d){FX.data=d;ls('fx',d);renderFx()},function(){renderFx()});
