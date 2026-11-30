@@ -59,6 +59,19 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .plink{text-align:center;margin-top:16px;font-size:13px}
 .plink a{color:var(--muted);text-decoration:underline}
 .err{background:#3b1c1c;color:#fecaca;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:10px;display:none}
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;white-space:nowrap;padding:11px 12px;font-size:15px}
+.zgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.zgrid label{font-size:13px;color:var(--muted)}
+.zin{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;margin-top:4px}
+.zin:focus{outline:2px solid var(--gold)}
+.zstate{margin-top:12px;padding:16px 12px;border-radius:12px;font-weight:800;font-size:20px;text-align:center}
+.zstate small{display:block;font-size:13px;font-weight:500;margin-top:4px}
+.zstate.no{background:var(--panel2);color:var(--ink)}
+.zstate.yes{background:var(--gold);color:#1a1405}
+.zbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:13.5px;line-height:1.7}
+.zbox ul{margin:6px 0 0;padding-inline-start:18px;color:var(--muted)}
+.zwarn{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.7}
 .hide{display:none}
 </style>
 </head>
@@ -86,6 +99,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
     <button data-t="silver">الفضة</button>
     <button data-t="bars">سبيكة وجنيه</button>
     <button data-t="fx">العملات</button>
+    <button data-t="zakat">الزكاة</button>
   </div>
 
   <div class="err" id="err"></div>
@@ -124,6 +138,47 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
     <div class="thead" style="margin-top:10px"><span>البنك</span><span class="num">شراء</span><span class="num">بيع</span></div>
     <div id="fxRows"></div>
     <div class="status" style="margin-top:4px"><span id="fxNote"></span></div>
+  </section>
+
+  <!-- حاسبة الزكاة -->
+  <section id="p-zakat" class="hide">
+    <h2>حاسبة الزكاة</h2>
+    <div class="zbox">
+      <b>معلومات مهمة قبل الحساب</b>
+      <ul>
+        <li>الزكاة على الذهب والفضة المدّخرين أو المعدّين للتجارة، وبيتحوّل أي عيار لمكافئه من عيار ٢٤ الخالص.</li>
+        <li>النصاب ٨٥ جرام ذهب خالص (عيار ٢٤) أو ٥٩٥ جرام فضة، والمقدار ٢٫٥٪.</li>
+        <li>لازم يمرّ على المال سنة هجرية كاملة، ويكون زايد عن الحاجات الأساسية والديون.</li>
+        <li>حلي الزينة المستعمل فيه خلاف بين العلماء، فراجع فيه أهل العلم.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="lbl" style="margin-top:0">الذهب (بالجرام لكل عيار)</div>
+      <div class="zgrid">
+        <label>عيار ٢٤<input class="zin" id="zg24" type="text" inputmode="decimal" placeholder="0"></label>
+        <label>عيار ٢١<input class="zin" id="zg21" type="text" inputmode="decimal" placeholder="0"></label>
+        <label>عيار ١٨<input class="zin" id="zg18" type="text" inputmode="decimal" placeholder="0"></label>
+      </div>
+      <div class="lbl">الفضة (جرام عيار ٩٩٩)</div>
+      <input class="zin" id="zs" type="text" inputmode="decimal" placeholder="0">
+      <div class="lbl">نقدية وحسابات بنكية (<span class="zu"></span>)</div>
+      <input class="zin" id="zc" type="text" inputmode="decimal" placeholder="0">
+      <div class="lbl">عروض تجارة، قيمتها (<span class="zu"></span>)</div>
+      <input class="zin" id="zt" type="text" inputmode="decimal" placeholder="0">
+      <div class="lbl">ديون عليك مستحقة السداد (<span class="zu"></span>)، بتتخصم</div>
+      <input class="zin" id="zd" type="text" inputmode="decimal" placeholder="0">
+      <div class="lbl">النصاب محسوب بـ</div>
+      <div class="seg" id="zNis" style="flex-wrap:wrap">
+        <button data-n="g24">٨٥ جم عيار ٢٤</button>
+        <button data-n="g21">٨٥ جم عيار ٢١</button>
+        <button data-n="s">٥٩٥ جم فضة</button>
+      </div>
+      <div class="result" id="zRes"></div>
+      <div class="zstate no" id="zState">اكتب ما تملكه لحساب الزكاة</div>
+      <div class="zwarn" id="zNote"></div>
+      <div class="zwarn" id="zDiff"></div>
+      <div class="zwarn">الحاسبة استرشادية للحالات العادية (ذهب وفضة ونقدية وعروض تجارة مرّ عليها سنة هجرية كاملة). الحلي المستعمل وحالات الدين والمال المقيّد وغيرها فيها خلاف وتفاصيل، فللحالات الخاصة راجع دار الإفتاء أو عالم موثوق.</div>
+    </div>
   </section>
 
   <!-- السبائك والجنيه -->
@@ -349,6 +404,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 
     renderBars();
     renderStatus();
+    if(S.tab==='zakat')renderZakat();
   }
   function renderBars(){
     var isGold=S.metal==='gold',isPound=S.kind==='pound';
@@ -383,20 +439,29 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
   function setActive(box,attr,val){
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){b.classList.toggle('on',b.getAttribute(attr)===String(val))});
   }
-  $('tabs').addEventListener('click',function(e){
-    var t=e.target.getAttribute('data-t');if(!t)return;
+  var TABS=['gold','silver','bars','fx','zakat'];
+  function setTab(t){
+    if(TABS.indexOf(t)<0)t='gold';
     S.tab=t;setActive($('tabs'),'data-t',t);
-    ['gold','silver','bars','fx'].forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
+    TABS.forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
     $('curBox').classList.toggle('hide',t==='fx');
     if(t==='fx')renderFx();
+    if(t==='zakat')renderZakat();
+    ls('tab',t);
+    try{history.replaceState(null,'','#'+t)}catch(e){}    // التحديث (F5) يفضل في نفس التبويب
+  }
+  function saveUi(){ls('ui',{m:S.metal,k:S.kind,w:S.weight,f:FX.cur})}
+  $('tabs').addEventListener('click',function(e){
+    var t=e.target.getAttribute('data-t');if(!t)return;
+    setTab(t);
   });
   $('curBox').addEventListener('click',function(e){
     var c=e.target.getAttribute('data-c');if(!c)return;
     S.cur=c;ls('cur',c);setActive($('curBox'),'data-c',c);render();
   });
-  $('mSeg').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(!m)return;S.metal=m;setActive($('mSeg'),'data-m',m);renderBars()});
-  $('tSeg').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;S.kind=k;setActive($('tSeg'),'data-k',k);renderBars()});
-  $('wChips').addEventListener('click',function(e){var w=e.target.getAttribute('data-w');if(!w)return;S.weight=parseFloat(w);renderBars()});
+  $('mSeg').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(!m)return;S.metal=m;setActive($('mSeg'),'data-m',m);renderBars();saveUi()});
+  $('tSeg').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;S.kind=k;setActive($('tSeg'),'data-k',k);renderBars();saveUi()});
+  $('wChips').addEventListener('click',function(e){var w=e.target.getAttribute('data-w');if(!w)return;S.weight=parseFloat(w);renderBars();saveUi()});
 
 
   // ---- أسعار البنوك (بيتحدّث كل ساعتين من bank-rates.json) ----
@@ -430,9 +495,69 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
   function loadFx(){
     getJSON('bank-rates.json?t='+Date.now()).then(function(d){FX.data=d;ls('fx',d);renderFx()},function(){renderFx()});
   }
-  $('fxSeg').addEventListener('click',function(e){var f=e.target.getAttribute('data-f');if(!f)return;FX.cur=f;renderFx()});
+  $('fxSeg').addEventListener('click',function(e){var f=e.target.getAttribute('data-f');if(!f)return;FX.cur=f;renderFx();saveUi()});
   FX.data=ls('fx');renderFx();loadFx();
   setInterval(loadFx,30*60*1000);
+
+
+  // ---- حاسبة الزكاة ----
+  var Z={n:null};
+  var ZNIS={g21:['٨٥ جرام عيار ٢١',85,21/24],g24:['٨٥ جرام عيار ٢٤',85,1],s:['٥٩٥ جرام فضة',595,1]};
+  function zNum(id){
+    var t=String($(id).value||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/٫/g,'.').replace(/[,،\s]/g,'');
+    var v=parseFloat(t);return(isFinite(v)&&v>0)?v:0;
+  }
+  function zCalc(v,gb,sb,basis){
+    var needG=(v.g24+v.g21+v.g18)>0,needS=v.s>0;
+    var price=basis==='s'?sb:(gb===null?null:gb*(basis==='g21'?21/24:1));
+    var grams=basis==='s'?595:85;
+    if((needG&&gb===null)||(needS&&sb===null)||price===null)return{err:true};
+    var gold=gb===null?0:(v.g24+v.g21*21/24+v.g18*18/24)*gb;
+    var silver=sb===null?0:v.s*sb;
+    var total=gold+silver+v.c+v.t-v.d;
+    var nisab=grams*price;
+    var any=(v.g24+v.g21+v.g18+v.s+v.c+v.t+v.d)>0;
+    var reached=total>=nisab;
+    return{any:any,total:total,nisab:nisab,price:price,reached:reached,zakat:reached?total*0.025:0,pure:v.g24+v.g21*21/24+v.g18*18/24};
+  }
+  function renderZakat(){
+    var u=CUR_LABEL[S.cur];
+    Array.prototype.forEach.call(document.querySelectorAll('.zu'),function(x){x.textContent=u});
+    var basis=Z.n||'g24';
+    setActive($('zNis'),'data-n',basis);
+    var g=gold24Sell(),s=silverSell();
+    var gb=buyOf(g,CFG.goldSpreadPct),sb=buyOf(s,CFG.silverSpreadPct);
+    var v={g24:zNum('zg24'),g21:zNum('zg21'),g18:zNum('zg18'),s:zNum('zs'),c:zNum('zc'),t:zNum('zt'),d:zNum('zd')};
+    var r=zCalc(v,gb,sb,basis),st=$('zState'),rs=$('zRes'),nt=$('zNote');
+    if(r.err){
+      rs.innerHTML='';$('zDiff').textContent='';st.className='zstate no';st.textContent='أسعار الذهب أو الفضة مش متاحة دلوقتي';nt.textContent='';return;
+    }
+    var N=ZNIS[basis];
+    nt.textContent='النصاب = '+N[0]+' بسعر الشراء الاسترشادي ('+fmt(r.price,2)+' '+u+' للجرام).';
+    if(!r.any){rs.innerHTML='';$('zDiff').textContent='';st.className='zstate no';st.textContent='اكتب ما تملكه لحساب الزكاة';return}
+    rs.innerHTML='<div class="card"><div class="l">إجمالي ما تملكه</div><div class="v">'+fmt(Math.max(r.total,0),0)+' '+u+'</div></div>'+
+                 '<div class="card"><div class="l">قيمة النصاب</div><div class="v">'+fmt(r.nisab,0)+' '+u+'</div></div>'+
+                 (r.pure>0?'<div class="card wide"><div class="l">وزن الذهب الخالص اللي معاك</div><div class="v">'+fmt(r.pure,2)+' جم عيار ٢٤</div></div>':'');
+    var df=$('zDiff');df.textContent='';
+    if(basis!=='s'){
+      var o=zCalc(v,gb,sb,basis==='g24'?'g21':'g24');
+      if(!o.err&&o.reached!==r.reached){
+        df.textContent='ملاحظة: بالرأي '+(basis==='g24'?'المصري (٨٥ جم عيار ٢١)':'السعودي (٨٥ جم عيار ٢٤)')+(o.reached?' بلغ النصاب':' لم يبلغ النصاب')+'. العلماء مختلفين في عيار النصاب، فراجع دار الإفتاء لو حالتك على الحد.';
+      }
+    }
+    if(!r.reached){
+      st.className='zstate no';st.innerHTML='لم يبلغ النصاب<small>الزكاة غير واجبة</small>';
+    }else{
+      st.className='zstate yes';st.innerHTML='الزكاة المستحقة: '+fmt(r.zakat,0)+' '+u+'<small>٢٫٥٪ من إجمالي المال، بشرط مرور سنة هجرية كاملة</small>';
+    }
+  }
+  function saveZk(){
+    var o={n:Z.n};['zg24','zg21','zg18','zs','zc','zt','zd'].forEach(function(id){o[id]=$(id).value});
+    ls('zk',o);
+  }
+  $('p-zakat').addEventListener('input',function(){renderZakat();saveZk()});
+  $('zNis').addEventListener('click',function(e){var n=e.target.getAttribute('data-n');if(!n)return;Z.n=n;renderZakat();saveZk()});
+  (function(){var z=ls('zk');if(!z)return;if(z.n&&ZNIS[z.n])Z.n=z.n;['zg24','zg21','zg18','zs','zc','zt','zd'].forEach(function(id){if(z[id])$(id).value=z[id]})})();
 
   // ---- تشغيل ----
   var c=ls('cache');
@@ -442,7 +567,11 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
   var cc=ls('cur');
   if(cc&&CUR_LABEL[cc])S.cur=cc;
   setActive($('curBox'),'data-c',S.cur);
+  var ui=ls('ui');
+  if(ui){if(ui.m==='gold'||ui.m==='silver')S.metal=ui.m;if(ui.k==='bar'||ui.k==='pound')S.kind=ui.k;if(ui.w>0)S.weight=ui.w;if(ui.f&&FXN[ui.f])FX.cur=ui.f}
+  setActive($('mSeg'),'data-m',S.metal);setActive($('tSeg'),'data-k',S.kind);
   render();
+  setTab((location.hash||'').replace('#','')||ls('tab')||'gold');
   refresh();
   setInterval(function(){refresh()},Math.max(30,CFG.refreshSeconds)*1000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});

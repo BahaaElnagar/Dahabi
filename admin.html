@@ -77,6 +77,8 @@ button:disabled{opacity:.5}
       <div><label>ريال بيع</label><input id="nbeSarSell" type="number" step="any" inputmode="decimal"></div>
     </div>
     <div class="cur" id="c_nbe"></div>
+    <button class="sec" id="clearNbe" type="button">مسح أسعار الأهلي من التطبيق</button>
+    <div class="hint">بيشيل صف البنك الأهلي من تبويب العملات. ممسحش الخانات بس، لأن الخانة الفاضية بتسيب القيمة القديمة زي ما هي.</div>
   </div>
 
   <div class="card">
@@ -226,6 +228,27 @@ button:disabled{opacity:.5}
   Array.prototype.forEach.call(document.querySelectorAll('button[data-auto]'),function(b){
     b.addEventListener('click',function(){var id=b.getAttribute('data-auto');$(id).value='';mark(id);$(id).placeholder='تلقائي (هيتحفظ عند الضغط على حفظ)'});
   });
+  function clearNbe(){
+    if(!confirm('تمسح أسعار البنك الأهلي من التطبيق؟ الصف هيختفي من تبويب العملات.'))return;
+    var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}
+    $('clearNbe').disabled=true;msg('جاري المسح…',true);
+    fetchLatest().then(function(x){
+      if(!x.cfg.nbe)throw new Error('مفيش أسعار أهلي محفوظة أصلاً.');
+      var out=JSON.parse(JSON.stringify(x.cfg));delete out.nbe;
+      var body={message:'تحديث من لوحة التحكم: مسح أسعار الأهلي',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+        return r.json().then(function(j){return {r:r,j:j,out:out}});
+      });
+    }).then(function(y){
+      if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء المسح. جرّب تاني.');
+      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
+      Object.keys(NBE).forEach(function(k){delete touched[k];$(k).value='';$(k).classList.remove('chg')});
+      showCurrent(y.out);setHint();
+      msg('تم مسح أسعار الأهلي. هتختفي من التطبيق خلال دقائق.',true);
+    }).catch(function(e){msg(e.message||'تعذّر الاتصال',false)}).then(function(){$('clearNbe').disabled=false});
+  }
+  $('clearNbe').onclick=clearNbe;
   $('save').onclick=save;
   $('reload').onclick=load;
   if(getTok()){setHint();load()}
