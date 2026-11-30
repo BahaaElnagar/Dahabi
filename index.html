@@ -396,7 +396,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
       note.push('<div>'+b.name+': <bdi dir="ltr">'+fxTime(b.updated)+'</bdi>'+(b.ok===false?' (آخر سعر معروف)':'')+'</div>');
     });
     $('fxRows').innerHTML=any?h:'<div class="trow"><span class="k">لسه مفيش أسعار متاحة</span></div>';
-    $('fxNote').innerHTML=note.length?'<div>آخر تحديث من البنك:</div>'+note.join(''):'';
+    $('fxNote').innerHTML=note.length?'<div>آخر تغيير في أسعار البنك:</div>'+note.join('')+(FX.data&&FX.data.fetchedAt?'<div>آخر فحص تلقائي: <bdi dir="ltr">'+fxTime(FX.data.fetchedAt)+'</bdi></div>':''):'';
   }
   function loadFx(){
     getJSON('bank-rates.json?t='+Date.now()).then(function(d){FX.data=d;ls('fx',d);renderFx()},function(){renderFx()});
