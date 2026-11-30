@@ -8,7 +8,7 @@
   "silverSpreadPct": 3.8,
   "barFeePerGram": 0,
   "manual": {
-    "usdRate": 54.38,
+    "usdRate": null,
     "xauUsd": null,
     "gold24SellPerGram": 6628,
     "silver999SellPerGram": null,
