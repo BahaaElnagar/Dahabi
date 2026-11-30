@@ -358,6 +358,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
     var t=e.target.getAttribute('data-t');if(!t)return;
     S.tab=t;setActive($('tabs'),'data-t',t);
     ['gold','silver','bars','fx'].forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
+    $('curBox').classList.toggle('hide',t==='fx');
     if(t==='fx')renderFx();
   });
   $('curBox').addEventListener('click',function(e){
