@@ -10,7 +10,7 @@
   "manual": {
     "usdRate": null,
     "xauUsd": null,
-    "gold24SellPerGram": null,
+    "gold24SellPerGram": 6628,
     "silver999SellPerGram": null,
     "xagUsd": null
   },
