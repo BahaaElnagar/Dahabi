@@ -5,7 +5,7 @@
   "goldSellPremiumPct": 3.8,
   "goldSpreadPct": 0.86,
   "silverSellPremiumPct": 5.3,
-  "silverSpreadPct": 4,
+  "silverSpreadPct": 4.5,
   "barFeePerGram": 0,
   "manual": {
     "usdRate": 54.38,
