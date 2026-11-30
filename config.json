@@ -11,7 +11,7 @@
     "usdRate": null,
     "xauUsd": null,
     "gold24SellPerGram": null,
-    "silver999SellPerGram": null,
+    "silver999SellPerGram": 43.2,
     "xagUsd": null
   },
   "facebookUrl": "https://www.facebook.com/shahedegy/",
