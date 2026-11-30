@@ -8,11 +8,11 @@
   "silverSpreadPct": 3.8,
   "barFeePerGram": 0,
   "manual": {
-    "usdRate": 54.96,
+    "usdRate": 54.62,
     "xauUsd": null,
     "gold24SellPerGram": null,
     "silver999SellPerGram": null,
-    "xagUsd": 54.62
+    "xagUsd": null
   },
   "facebookUrl": "https://www.facebook.com/shahedegy/",
   "youtubeUrl": "https://www.youtube.com/@shahedalyoum",
