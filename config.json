@@ -4,7 +4,7 @@
   "defaultCurrency": "EGP",
   "goldSellPremiumPct": 3.8,
   "goldSpreadPct": 0.86,
-  "silverSellPremiumPct": 5.3,
+  "silverSellPremiumPct": 0,
   "silverSpreadPct": 3.8,
   "barFeePerGram": 0,
   "manual": {
