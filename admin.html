@@ -49,6 +49,7 @@ button:disabled{opacity:.5}
 .tb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .tb button{width:auto;margin:0;padding:7px 11px;font-size:14px;font-weight:700;background:var(--bg);color:var(--gold);border:1px solid var(--line);border-radius:9px}
 .tb button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.tb button:disabled{opacity:.4;cursor:default}
 .tpanel{border:1px solid var(--gold);border-radius:10px;padding:10px;margin-bottom:8px}
 .tpanel label{margin-top:8px}.tpanel label:first-child{margin-top:0}
 .tpanel .tpb{display:flex;gap:8px}
@@ -150,6 +151,7 @@ button:disabled{opacity:.5}
     <input id="nTitle" type="text" maxlength="120" placeholder="مثال: الذهب يرتفع مع هبوط الدولار">
     <label>النص</label>
     <div class="tb" id="nTb">
+      <button type="button" data-f="undo" id="tbUndo" title="تراجع (Ctrl+Z)" disabled>↶ تراجع</button>
       <button type="button" data-f="b" title="غامق"><b>B</b></button>
       <button type="button" data-f="i" title="مائل"><i>I</i></button>
       <button type="button" data-f="h2">عنوان كبير</button>
@@ -515,13 +517,13 @@ button:disabled{opacity:.5}
   function nEdit(n){
     nEditId=n.id;
     $('nTitle').value=n.title||'';$('nText').value=n.text||'';$('nLink').value=n.link||'';
-    $('nPub').textContent='حفظ التعديل';$('nCancel').style.display='block';panelClose();refreshPrev();
+    $('nPub').textContent='حفظ التعديل';$('nCancel').style.display='block';panelClose();hReset();refreshPrev();
     nmsg('بتعدّل منشور. عدّل واضغط "حفظ التعديل" (التاريخ والوقت بيفضلوا زي ما هم).',true);
     if($('nTitle').scrollIntoView)$('nTitle').scrollIntoView({behavior:'smooth',block:'center'});
   }
   function nReset(){
     nEditId=null;$('nTitle').value='';$('nText').value='';$('nLink').value='';
-    $('nPub').textContent='نشر الخبر';$('nCancel').style.display='none';tbReset();
+    $('nPub').textContent='نشر الخبر';$('nCancel').style.display='none';tbReset();hReset();
   }
   function nLoad(){
     var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}
@@ -565,9 +567,24 @@ button:disabled{opacity:.5}
     if(!ta.value.trim()){b.textContent='المعاينة هتظهر هنا.';return}
     richRender(ta.value,b);
   }
+  // ---- سجل التراجع (بنحتاجه لأن التعديل البرمجي بيمسح تراجع المتصفح الأصلي) ----
+  var hist=[],lastVal='',typeTimer=0;
+  function undoBtn(){$('tbUndo').disabled=!hist.length}
+  function hPush(v,a,b){
+    if(hist.length&&hist[hist.length-1].v===v)return;
+    hist.push({v:v,a:a,b:b});if(hist.length>100)hist.shift();undoBtn();
+  }
+  function hReset(){hist=[];lastVal=ta.value;clearTimeout(typeTimer);typeTimer=0;undoBtn()}
+  function tbUndo(){
+    if(!hist.length)return;
+    var h=hist.pop();clearTimeout(typeTimer);typeTimer=0;
+    ta.value=h.v;lastVal=h.v;ta.focus();ta.setSelectionRange(h.a,h.b);refreshPrev();undoBtn();
+  }
   function tbRep(a,b,str,sa,sb){
+    hPush(ta.value,ta.selectionStart,ta.selectionEnd);clearTimeout(typeTimer);typeTimer=0;
     ta.value=ta.value.slice(0,a)+str+ta.value.slice(b);
-    ta.focus();ta.setSelectionRange(sa,sb);refreshPrev();
+    lastVal=ta.value;
+    ta.focus();ta.setSelectionRange(sa,sb);refreshPrev();undoBtn();
   }
   function tbWrap(l,r,ph){
     var a=ta.selectionStart,b=ta.selectionEnd,t=ta.value.slice(a,b)||ph;
@@ -632,16 +649,22 @@ button:disabled{opacity:.5}
     else if(f==='hr')tbBlock('---');
     else if(f==='link')panelOpen('link');
     else if(f==='video')panelOpen('video');
+    else if(f==='undo')tbUndo();
     else if(f==='prev'){prevOn=!prevOn;bt.classList.toggle('on',prevOn);$('nPrev').style.display=prevOn?'block':'none';refreshPrev()}
   });
   $('pOk').onclick=panelOk;$('pNo').onclick=panelClose;
   $('pUrl').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();panelOk()}});
   $('pText').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('pUrl').focus()}});
-  ta.addEventListener('input',refreshPrev);
+  ta.addEventListener('input',function(){
+    if(!typeTimer)hPush(lastVal,lastVal.length,lastVal.length);   // لقطة قبل أول حرف في كل دفعة كتابة
+    clearTimeout(typeTimer);typeTimer=setTimeout(function(){typeTimer=0},700);
+    lastVal=ta.value;refreshPrev();
+  });
   ta.addEventListener('keydown',function(e){
     if((e.ctrlKey||e.metaKey)&&!e.shiftKey){
       var k=e.key.toLowerCase();
-      if(k==='b'){e.preventDefault();tbWrap('**','**','نص غامق')}
+      if(k==='z'){e.preventDefault();tbUndo()}
+      else if(k==='b'){e.preventDefault();tbWrap('**','**','نص غامق')}
       else if(k==='i'){e.preventDefault();tbWrap('*','*','نص مائل')}
       else if(k==='k'){e.preventDefault();panelOpen('link')}
     }

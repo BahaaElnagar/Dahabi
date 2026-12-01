@@ -20,7 +20,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
 .brand{font-size:26px;font-weight:800;color:var(--gold);letter-spacing:.5px}
 .cur{display:flex;gap:4px;background:var(--panel);border-radius:999px;padding:4px}
-.cur button{border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.cur button{border:0;background:transparent;color:var(--muted);padding:6px 9px;border-radius:999px;font:inherit;font-size:13.5px;cursor:pointer}
 .cur button.on{background:var(--gold);color:#1a1405;font-weight:700}
 .tabs{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:999px;margin-bottom:12px}
 .tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:11px 6px;border-radius:999px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
@@ -164,6 +164,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     <div class="cur" id="curBox">
       <button data-c="EGP">جنيه</button>
       <button data-c="SAR">ريال</button>
+      <button data-c="AED">درهم</button>
       <button data-c="USD">دولار</button>
     </div>
   </header>
@@ -338,7 +339,8 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   var GOLD_BARS=[1,2.5,5,10,20,31.1,50,100,116.65,250,500,1000];
   var SILVER_BARS=[1,5,10,15.55,31.1,50,100,250,500,1000];
   var $=function(i){return document.getElementById(i)};
-  var CUR_LABEL={EGP:'جنيه',SAR:'ريال',USD:'دولار'};
+  var CUR_LABEL={EGP:'جنيه',SAR:'ريال',AED:'درهم',USD:'دولار'};
+  var AED_PEG=3.6725;   // الدرهم مربوط بالدولار رسميًا
 
   var PKG={'facebook.com':'com.facebook.katana','youtube.com':'com.google.android.youtube'};
   function appUrl(u){
@@ -438,7 +440,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       }
       var u=mp(M,'usdEgp'),pUsd;
       if(u&&usdWindow()&&(u.ok===false||Date.now()-Date.parse(u.checked||u.at)>=FRESH_MS))u=null;   // المفروض يتحدّث كل 15 دقيقة في ساعات البنوك، لو قديم نروح للاحتياطي
-      if(u){S.rates={EGP:u.price,SAR:3.75};S.ratesAt=Date.now();pUsd=Promise.resolve()}   // الريال مربوط بالدولار على 3.75
+      if(u){S.rates={EGP:u.price,SAR:3.75,AED:AED_PEG};S.ratesAt=Date.now();pUsd=Promise.resolve()}   // الريال مربوط بالدولار على 3.75
       else pUsd=fetchRates().catch(function(){if(!S.rates)errs.push('سعر الصرف')});
       return Promise.all([metal('xau','XAU','الذهب'),metal('xag','XAG','الفضة'),pUsd]);
     }).then(function(){
@@ -455,6 +457,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   // ---- الحسابات ----
   function fx(){
     if(S.cur==='USD')return 1;
+    if(S.cur==='AED')return AED_PEG;
     if(S.cur==='EGP'&&CFG.manual&&CFG.manual.usdRate)return CFG.manual.usdRate;
     return S.rates?S.rates[S.cur]:null;
   }
@@ -473,9 +476,10 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     var g=metal==='gold';
     if(S.cur===CFG.defaultCurrency)return (g?CFG.goldSellPremiumPct:CFG.silverSellPremiumPct)||0;
     if(S.cur==='SAR')return (g?CFG.goldSellPremiumPctSAR:CFG.silverSellPremiumPctSAR)||0;
+    if(S.cur==='AED')return (g?CFG.goldSellPremiumPctAED:CFG.silverSellPremiumPctAED)||0;
     return 0;
   }
-  function place(){return S.cur==='EGP'?'المصري':(S.cur==='SAR'?'السعودي':'العالمي')}
+  function place(){return S.cur==='EGP'?'المصري':(S.cur==='SAR'?'السعودي':(S.cur==='AED'?'الإماراتي':'العالمي'))}
   function gold24Sell(){
     var m=CFG.manual||{};
     if(m.gold24SellPerGram&&S.cur===CFG.defaultCurrency)return m.gold24SellPerGram;
