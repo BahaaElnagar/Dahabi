@@ -89,6 +89,8 @@ button:disabled{opacity:.5}
     <label>البنك</label>
     <select id="bkSel">
       <option value="nbe">البنك الأهلي المصري</option>
+      <option value="cbe">البنك المركزي المصري</option>
+      <option value="parallel">السوق الموازي</option>
       <option value="banquemisr">بنك مصر</option>
       <option value="alexbank">بنك الإسكندرية</option>
     </select>
@@ -155,7 +157,8 @@ button:disabled{opacity:.5}
   var TOP={goldSellPremiumPct:['هامش الذهب',0],goldSpreadPct:['فرق شراء/بيع الذهب',0.86],silverSellPremiumPct:['هامش الفضة',0],silverSpreadPct:['فرق شراء/بيع الفضة',3.8],barFeePerGram:['مصاريف السبيكة',0]};
   var MAN={xauUsd:'سعر الأونصة',xagUsd:'سعر أونصة الفضة',usdRate:'سعر الدولار',gold24SellPerGram:'سعر جرام عيار 24',silver999SellPerGram:'سعر جرام الفضة'};
   var FXN={USD:'دولار أمريكي',SAR:'ريال سعودي',EUR:'يورو',GBP:'جنيه إسترليني',AED:'درهم إماراتي',KWD:'دينار كويتي',QAR:'ريال قطري',OMR:'ريال عماني',BHD:'دينار بحريني',JOD:'دينار أردني',AUD:'دولار أسترالي'};
-  var BKN={nbe:'البنك الأهلي',banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية'};
+  var OWN={nbe:'البنك الأهلي المصري',parallel:'السوق الموازي'};   // صفوف يدوية بالكامل
+  var BKN={nbe:'البنك الأهلي',cbe:'البنك المركزي',parallel:'السوق الموازي',banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية'};
   var BK={};            // id -> [عملة، 0 شراء / 1 بيع]
   var bkCur='nbe',LAST=null,AUTO=null;
   Object.keys(FXN).forEach(function(c){BK['bk_'+c+'_0']=[c,0];BK['bk_'+c+'_1']=[c,1]});
@@ -215,8 +218,8 @@ button:disabled{opacity:.5}
   function r4(v){return String(Math.round(v*10000)/10000)}
   function bkPh(slug,cc,ix){
     var base=ix?'بيع':'شراء',cfg=LAST||{};
-    if(slug==='nbe'){
-      var r=cfg.nbe&&cfg.nbe.rates&&cfg.nbe.rates[cc],v=r?r[ix]:null;
+    if(OWN[slug]){
+      var r=cfg[slug]&&cfg[slug].rates&&cfg[slug].rates[cc],v=r?r[ix]:null;
       return(v===null||v===undefined)?base:'الحالي '+r4(v);
     }
     var m=cfg.bankManual&&cfg.bankManual[slug]&&cfg.bankManual[slug].rates&&cfg.bankManual[slug].rates[cc],mv=m?m[ix]:null;
@@ -234,13 +237,13 @@ button:disabled{opacity:.5}
   }
   function bkRefresh(){
     Object.keys(BK).forEach(function(k){$(k).placeholder=bkPh(bkCur,BK[k][0],BK[k][1])});
-    var cfg=LAST||{},up=bkCur==='nbe'?(cfg.nbe&&cfg.nbe.updated):(cfg.bankManual&&cfg.bankManual[bkCur]&&cfg.bankManual[bkCur].updated);
+    var cfg=LAST||{},up=OWN[bkCur]?(cfg[bkCur]&&cfg[bkCur].updated):(cfg.bankManual&&cfg.bankManual[bkCur]&&cfg.bankManual[bkCur].updated);
     $('c_nbe').textContent=up?'آخر تعديل يدوي: '+up:'';
-    $('bkHelp').textContent=bkCur==='nbe'
-      ?'الأهلي مفيش له تحديث تلقائي، فاللي تكتبه هو اللي بيظهر. اكتب الشراء والبيع معًا لكل عملة.'
+    $('bkHelp').textContent=OWN[bkCur]
+      ?BKN[bkCur]+' مفيش له تحديث تلقائي، فاللي تكتبه هو اللي بيظهر. اكتب الشراء والبيع معًا لكل عملة.'
       :'الأرقام التلقائية بتتحدث كل ساعة. اللي تكتبه هنا بيغلب التلقائي للخانة دي بس، وبيفضل ثابت لحد ما تمسحه بزر "مسح". المكتوب بـ "تلقائي" قدام الخانة هو الرقم الحالي من التحديث التلقائي.';
     $('clearNbe').textContent='مسح كل التعديلات اليدوية لـ'+BKN[bkCur];
-    $('bkClearHint').textContent=bkCur==='nbe'?'بيشيل صف الأهلي كله من تبويب العملات.':'بيرجّع '+BKN[bkCur]+' للأرقام التلقائية بالكامل.';
+    $('bkClearHint').textContent=OWN[bkCur]?'بيشيل صف '+BKN[bkCur]+' كله من تبويب العملات.':'بيرجّع '+BKN[bkCur]+' للأرقام التلقائية بالكامل.';
   }
   function bkTouched(){return Object.keys(touched).some(function(k){return BK[k]})}
   function bkLoadAuto(){
@@ -259,15 +262,15 @@ button:disabled{opacity:.5}
   function applyBank(out,slug,E){
     var touchedCc={};
     Object.keys(E).forEach(function(id){touchedCc[BK[id][0]]=1});
-    if(slug==='nbe'){
-      var n=out.nbe=out.nbe||{name:'البنك الأهلي المصري',rates:{}};n.rates=n.rates||{};
+    if(OWN[slug]){
+      var n=out[slug]=out[slug]||{name:OWN[slug],rates:{}};n.rates=n.rates||{};
       Object.keys(E).forEach(function(id){var cc=BK[id][0];n.rates[cc]=n.rates[cc]||[null,null];n.rates[cc][BK[id][1]]=E[id]});
       Object.keys(n.rates).forEach(function(cc){
         var r=n.rates[cc];
         if(r[0]===null&&r[1]===null){delete n.rates[cc];return}
-        if(touchedCc[cc]&&(r[0]===null||r[1]===null))throw new Error('الأهلي: اكتب الشراء والبيع معًا لعملة '+FXN[cc]+'.');
+        if(touchedCc[cc]&&(r[0]===null||r[1]===null))throw new Error(BKN[slug]+': اكتب الشراء والبيع معًا لعملة '+FXN[cc]+'.');
       });
-      if(Object.keys(n.rates).length)n.updated=cairoNow();else delete out.nbe;
+      if(Object.keys(n.rates).length)n.updated=cairoNow();else delete out[slug];
     }else{
       var m=out.bankManual=out.bankManual||{},b=m[slug]=m[slug]||{rates:{}};b.rates=b.rates||{};
       Object.keys(E).forEach(function(id){var cc=BK[id][0];b.rates[cc]=b.rates[cc]||[null,null];b.rates[cc][BK[id][1]]=E[id]});
@@ -333,7 +336,7 @@ button:disabled{opacity:.5}
     $('clearNbe').disabled=true;msg('جاري المسح…',true);
     fetchLatest().then(function(x){
       var out=JSON.parse(JSON.stringify(x.cfg));
-      if(slug==='nbe'){if(!out.nbe)throw new Error('مفيش أسعار أهلي محفوظة أصلاً.');delete out.nbe}
+      if(OWN[slug]){if(!out[slug])throw new Error('مفيش أسعار محفوظة لـ'+BKN[slug]+' أصلاً.');delete out[slug]}
       else{
         if(!(out.bankManual&&out.bankManual[slug]))throw new Error('مفيش تعديلات يدوية محفوظة لـ'+BKN[slug]+'.');
         delete out.bankManual[slug];if(!Object.keys(out.bankManual).length)delete out.bankManual;

@@ -78,10 +78,12 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .menubtn svg{width:24px;height:24px}
 .mdot{position:absolute;top:7px;inset-inline-end:7px;width:10px;height:10px;border-radius:50%;background:var(--down);border:2px solid var(--panel);display:none}
 .mdot.on{display:block}
-.dov{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.dov{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .3s;z-index:50}
 .dov.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;bottom:0;right:0;width:min(90vw,380px);background:var(--bg);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .25s,visibility .25s;visibility:hidden;z-index:51;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+.drawer{position:fixed;top:0;bottom:0;right:0;width:min(90vw,380px);background:var(--bg);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .32s cubic-bezier(.22,.8,.3,1),visibility .32s;touch-action:pan-y;overscroll-behavior:contain;will-change:transform;visibility:hidden;z-index:51;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
 .drawer.on{transform:none;visibility:visible}
+.drawer.drag{transition:none}
+.dov.drag{transition:none}
 .dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .dhead b{font-size:22px;color:var(--gold)}
 .dclose{width:38px;height:38px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}
@@ -400,7 +402,7 @@ details.news>summary::-webkit-details-marker{display:none}
     return pc.then(loadMarket).then(function(M){
       var closed=marketClosed();
       function metal(key,sym,label){
-        var e=mp(M,key),age=e?Date.now()-Date.parse(e.at):Infinity;
+        var e=mp(M,key),age=e?Date.now()-Date.parse(e.checked||e.at):Infinity;
         if(e&&(closed||(age<FRESH_MS&&e.ok!==false))){S[key]=e.price;newest=Math.max(newest,Date.parse(e.at)||0);return Promise.resolve()}
         if(closed&&S[key])return Promise.resolve();            // السوق مقفول: نفضل على آخر سعر
         // market.json قديم أو ناقص والسوق مفتوح: احتياطي مباشر
@@ -410,7 +412,7 @@ details.news>summary::-webkit-details-marker{display:none}
         });
       }
       var u=mp(M,'usdEgp'),pUsd;
-      if(u&&usdWindow()&&(u.ok===false||Date.now()-Date.parse(u.at)>=FRESH_MS))u=null;   // المفروض يتحدّث كل 15 دقيقة في ساعات البنوك، لو قديم نروح للاحتياطي
+      if(u&&usdWindow()&&(u.ok===false||Date.now()-Date.parse(u.checked||u.at)>=FRESH_MS))u=null;   // المفروض يتحدّث كل 15 دقيقة في ساعات البنوك، لو قديم نروح للاحتياطي
       if(u){S.rates={EGP:u.price,SAR:3.75};S.ratesAt=Date.now();pUsd=Promise.resolve()}   // الريال مربوط بالدولار على 3.75
       else pUsd=fetchRates().catch(function(){if(!S.rates)errs.push('سعر الصرف')});
       return Promise.all([metal('xau','XAU','الذهب'),metal('xag','XAG','الفضة'),pUsd]);
@@ -564,7 +566,8 @@ details.news>summary::-webkit-details-marker{display:none}
   // ---- أسعار البنوك (بيتحدّث كل ساعتين من bank-rates.json) ----
   var FXN={USD:'دولار أمريكي',SAR:'ريال سعودي',EUR:'يورو',GBP:'جنيه إسترليني',AED:'درهم إماراتي',KWD:'دينار كويتي',QAR:'ريال قطري',OMR:'ريال عماني',BHD:'دينار بحريني',JOD:'دينار أردني',AUD:'دولار أسترالي'};
   var FX={cur:'USD',data:null};
-  var BNAME={banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية'};
+  var BNAME={banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية',cbe:'البنك المركزي المصري'};
+  var ALWAYS={cbe:'البنك المركزي المصري',parallel:'السوق الموازي'};   // صفوف بتظهر دايمًا حتى لو لسه فاضية
   function fxTime(u){
     if(!u)return '—';
     var m=/^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})/.exec(u);
@@ -592,14 +595,25 @@ details.news>summary::-webkit-details-marker{display:none}
         b.rates[c]=[(typeof o[0]==='number'&&o[0]>0)?o[0]:cur[0],(typeof o[1]==='number'&&o[1]>0)?o[1]:cur[1]];
       });
     });
-    if(CFG.nbe&&CFG.nbe.rates)banks.nbe={name:CFG.nbe.name||'البنك الأهلي المصري',updated:CFG.nbe.updated,ok:true,rates:CFG.nbe.rates};
+    [['nbe','البنك الأهلي المصري'],['parallel','السوق الموازي']].forEach(function(o){   // صفوف بتتملى يدوي من لوحة التحكم، وبتظهر أول ما تتكتب أسعارها
+      var c=CFG[o[0]];
+      if(c&&c.rates)banks[o[0]]={name:c.name||o[1],updated:c.updated,ok:true,rates:c.rates};
+    });
     var h='',any=false,note=[];
-    Object.keys(banks).forEach(function(k){
-      var b=banks[k],r=b.rates&&b.rates[FX.cur];
-      if(!r||r[0]===null||r[1]===null||r[0]===undefined||r[1]===undefined)return;any=true;
+    Object.keys(ALWAYS).forEach(function(k){if(!banks[k])banks[k]={name:ALWAYS[k],ok:true,rates:{}}});
+    var order=['banquemisr','alexbank','nbe','cbe','parallel'];
+    Object.keys(banks).forEach(function(k){if(order.indexOf(k)<0)order.push(k)});
+    order.forEach(function(k){
+      var b=banks[k];if(!b)return;
+      var r=b.rates&&b.rates[FX.cur];
+      if(!r||r[0]===null||r[1]===null||r[0]===undefined||r[1]===undefined){
+        if(ALWAYS[k])h+='<div class="trow"><span class="k">'+b.name+'</span><span class="num">—</span><span class="num">—</span></div>';
+        return;
+      }
+      any=true;
       h+='<div class="trow"><span class="k">'+b.name+'</span><span class="num">'+fmt(r[0],2)+'</span><span class="num">'+fmt(r[1],2)+'</span></div>';
     });
-    $('fxRows').innerHTML=any?h:'<div class="trow"><span class="k">لسه مفيش أسعار متاحة</span></div>';
+    $('fxRows').innerHTML=h?h:'<div class="trow"><span class="k">لسه مفيش أسعار متاحة</span></div>';
     $('fxNote').innerHTML=(any&&FX.data&&FX.data.fetchedAt)?'<div>آخر تحديث لأسعار العملات: <bdi dir="ltr">'+fxTime(FX.data.fetchedAt)+'</bdi></div>':'';
   }
   function loadFx(){
@@ -719,6 +733,37 @@ details.news>summary::-webkit-details-marker{display:none}
   $('dmContact').addEventListener('click',function(){closeDrawer();setTab('contact')});
   $('dOv').addEventListener('click',closeDrawer);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer()});
+  // سحب القائمة لليمين لقفلها: بتتحرك مع صباعك وبعدين تكمل بانسيابية
+  (function(){
+    var d=$('drawer'),ov=$('dOv'),x0=0,y0=0,t0=0,dx=0,mode=0,w=1;   // mode: 0 لسه، 1 سحب أفقي، 2 تمرير رأسي
+    d.addEventListener('touchstart',function(e){
+      if(!d.classList.contains('on')||e.touches.length!==1)return;
+      var t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();dx=0;mode=0;w=d.offsetWidth||1;
+    },{passive:true});
+    d.addEventListener('touchmove',function(e){
+      if(!d.classList.contains('on')||e.touches.length!==1||mode===2)return;
+      var t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
+      if(mode===0){
+        if(Math.abs(mx)<8&&Math.abs(my)<8)return;
+        if(Math.abs(my)>Math.abs(mx)||mx<0){mode=2;return}
+        mode=1;d.classList.add('drag');ov.classList.add('drag');
+      }
+      dx=Math.max(0,mx);
+      d.style.transform='translateX('+dx+'px)';
+      ov.style.opacity=String(Math.max(0,1-dx/w));
+    },{passive:true});
+    function end(){
+      if(mode!==1){mode=0;return}
+      mode=0;
+      var v=dx/Math.max(1,Date.now()-t0);
+      var shut=dx>w*0.3||(v>0.5&&dx>30);
+      d.classList.remove('drag');ov.classList.remove('drag');
+      d.style.transform='';ov.style.opacity='';
+      if(shut)closeDrawer();
+    }
+    d.addEventListener('touchend',end,{passive:true});
+    d.addEventListener('touchcancel',end,{passive:true});
+  })();
 
   // شارت الذهب: ودجت TradingView المجاني (شموع يومية OANDA:XAUUSD). بيتحمّل مرة واحدة أول ما تفتح الصفحة
   var CHART={done:false};
