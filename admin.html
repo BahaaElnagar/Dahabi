@@ -16,6 +16,12 @@ h2{font-size:16px;margin:0 0 6px}
 label{display:block;font-size:13.5px;color:var(--muted);margin:12px 0 3px}
 input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
 input:focus{outline:2px solid var(--gold)}
+textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;resize:vertical;line-height:1.7}
+textarea:focus{outline:2px solid var(--gold)}
+.nitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.nitem .nd{font-size:12px;color:var(--muted)}
+.nitem .nt{font-weight:700;margin:2px 0 8px;word-break:break-word}
+button.del{width:auto;margin:0;padding:8px 14px;font-size:14px;background:transparent;color:var(--bad);border:1px solid var(--bad)}
 input.chg{border-color:var(--gold)}
 .hint{font-size:12.5px;color:var(--muted);margin-top:2px}
 .fr{display:flex;gap:8px;align-items:stretch}
@@ -99,6 +105,22 @@ button:disabled{opacity:.5}
     <input id="facebookUrl" type="url" inputmode="url" placeholder="https://facebook.com/...">
     <label>رابط قناة يوتيوب</label>
     <input id="youtubeUrl" type="url" inputmode="url" placeholder="https://youtube.com/@...">
+  </div>
+
+  <div class="card" id="newsCard">
+    <h2>٥) أخبار الذهب</h2>
+    <div class="hint">اكتب منشور وانشره، وهيظهر أول القائمة في تبويب "الأخبار" في التطبيق. بيتحفظ آخر ٣٠ منشور بس، والأقدم بيتشال لوحده. النشر هنا مستقل عن زر "حفظ ونشر" بتاع الأسعار.</div>
+    <label>العنوان</label>
+    <input id="nTitle" type="text" maxlength="120" placeholder="مثال: الذهب يرتفع مع هبوط الدولار">
+    <label>النص</label>
+    <textarea id="nText" rows="6" maxlength="3000" placeholder="اكتب الخبر أو التحليل هنا"></textarea>
+    <label>رابط (اختياري، مثلًا فيديو على يوتيوب)</label>
+    <input id="nLink" type="url" inputmode="url" placeholder="https://youtube.com/...">
+    <button id="nPub" type="button">نشر الخبر</button>
+    <div class="msg" id="nmsg"></div>
+    <h2 style="margin-top:18px">المنشورات الحالية <span id="nCount" class="hint"></span></h2>
+    <div id="nList" class="hint">اكتب المفتاح أولًا ثم اضغط "تحديث القائمة".</div>
+    <button class="sec" id="nReload" type="button">تحديث القائمة</button>
   </div>
 
   <button id="save">حفظ ونشر</button>
@@ -248,6 +270,83 @@ button:disabled{opacity:.5}
       msg('تم مسح أسعار الأهلي. هتختفي من التطبيق خلال دقائق.',true);
     }).catch(function(e){msg(e.message||'تعذّر الاتصال',false)}).then(function(){$('clearNbe').disabled=false});
   }
+
+  // ---- الأخبار (news.json) ----
+  var NAPI='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/news.json';
+  var MAXN=30;
+  function nmsg(t,ok){var m=$('nmsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+  function nAdd(items,item){return [item].concat(items||[]).slice(0,MAXN)}
+  function nDel(items,id){return (items||[]).filter(function(x){return String(x.id)!==String(id)})}
+  function nDate(iso){
+    try{return new Date(iso).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+    catch(e){return String(iso||'')}
+  }
+  function nFetch(){
+    if(!getTok())return Promise.reject(new Error('اكتب مفتاح GitHub الأول.'));
+    return fetch(NAPI+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
+      if(r.status===404)return {sha:null,items:[]};
+      if(r.status===401||r.status===403)throw new Error('المفتاح غير صحيح أو ماله صلاحية. اعمل مفتاح جديد.');
+      if(!r.ok)throw new Error('خطأ '+r.status);
+      return r.json().then(function(j){
+        var d;try{d=JSON.parse(dec(j.content))}catch(e){d=null}
+        return {sha:j.sha,items:(d&&Array.isArray(d.items))?d.items:[]};
+      });
+    });
+  }
+  function nPut(x,items,message){
+    var body={message:message,content:enc(JSON.stringify({items:items},null,2)+'\n'),branch:'main'};
+    if(x.sha)body.sha=x.sha;
+    return fetch(NAPI,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+      return r.json().then(function(j){
+        if(r.status===409||r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. جرّب تاني.');
+        if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+        if(!r.ok)throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
+        return items;
+      });
+    });
+  }
+  function nRender(items){
+    var box=$('nList');box.innerHTML='';box.className='';
+    $('nCount').textContent='('+items.length+' من '+MAXN+')';
+    if(!items.length){box.className='hint';box.textContent='مفيش منشورات لسه.';return}
+    items.forEach(function(n){
+      var c=document.createElement('div');c.className='nitem';
+      var d=document.createElement('div');d.className='nd';d.textContent=nDate(n.date);c.appendChild(d);
+      var t=document.createElement('div');t.className='nt';t.textContent=String(n.title||'(بدون عنوان)');c.appendChild(t);
+      var b=document.createElement('button');b.type='button';b.className='del';b.textContent='حذف';
+      b.addEventListener('click',function(){nDelete(n.id,n.title)});
+      c.appendChild(b);box.appendChild(c);
+    });
+  }
+  function nLoad(){
+    var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}
+    return nFetch().then(function(x){nRender(x.items)}).catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)});
+  }
+  function nPublish(){
+    var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}
+    var title=$('nTitle').value.trim(),text=$('nText').value.trim(),link=$('nLink').value.trim();
+    if(!title&&!text){nmsg('اكتب عنوان أو نص الأول.',false);return}
+    if(link&&!/^https?:\/\//i.test(link)){nmsg('الرابط لازم يبدأ بـ https://',false);return}
+    $('nPub').disabled=true;nmsg('جاري النشر…',true);
+    nFetch().then(function(x){
+      var item={id:Date.now(),date:new Date().toISOString(),title:title,text:text,link:link};
+      return nPut(x,nAdd(x.items,item),'نشر خبر: '+(title||text).slice(0,40));
+    }).then(function(items){
+      $('nTitle').value='';$('nText').value='';$('nLink').value='';
+      nRender(items);nmsg('تم النشر. هيظهر في التطبيق خلال دقائق (بعد تحديث الصفحة).',true);
+    }).catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)}).then(function(){$('nPub').disabled=false});
+  }
+  function nDelete(id,title){
+    if(!confirm('تحذف المنشور ده؟\n'+(title||'')))return;
+    nmsg('جاري الحذف…',true);
+    nFetch().then(function(x){
+      return nPut(x,nDel(x.items,id),'حذف خبر');
+    }).then(function(items){nRender(items);nmsg('تم الحذف.',true)})
+      .catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)});
+  }
+  $('nPub').onclick=nPublish;
+  $('nReload').onclick=function(){nmsg('جاري التحميل…',true);nLoad().then(function(){if($('nmsg').textContent==='جاري التحميل…')$('nmsg').className='msg'})};
+  if(getTok())nLoad();
   $('clearNbe').onclick=clearNbe;
   $('save').onclick=save;
   $('reload').onclick=load;

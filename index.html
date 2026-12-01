@@ -72,6 +72,12 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .zbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:13.5px;line-height:1.7}
 .zbox ul{margin:6px 0 0;padding-inline-start:18px;color:var(--muted)}
 .zwarn{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.7}
+.news{background:var(--panel);border-radius:14px;padding:14px;margin-bottom:10px}
+.news .nd{font-size:12.5px;color:var(--muted)}
+.news .nt{font-size:18px;font-weight:800;margin:4px 0 6px;line-height:1.5}
+.news .nb{white-space:pre-wrap;font-size:16px;line-height:1.9;word-break:break-word}
+.news a{display:inline-block;margin-top:10px;background:var(--gold);color:#1a1405;padding:9px 16px;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px}
+.nempty{background:var(--panel);border-radius:14px;padding:22px 14px;text-align:center;color:var(--muted)}
 .hide{display:none}
 </style>
 </head>
@@ -100,6 +106,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
     <button data-t="bars">سبيكة وجنيه</button>
     <button data-t="fx">العملات</button>
     <button data-t="zakat">الزكاة</button>
+    <button data-t="news">الأخبار</button>
   </div>
 
   <div class="err" id="err"></div>
@@ -138,6 +145,13 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
     <div class="thead" style="margin-top:10px"><span>البنك</span><span class="num">شراء</span><span class="num">بيع</span></div>
     <div id="fxRows"></div>
     <div class="status" style="margin-top:4px"><span id="fxNote"></span></div>
+  </section>
+
+  <!-- الأخبار -->
+  <section id="p-news" class="hide">
+    <h2>أخبار الذهب</h2>
+    <div id="newsList"></div>
+    <div class="zwarn">المحتوى للمعلومات والتحليل فقط وليس نصيحة استثمارية أو دعوة للشراء أو البيع. القرار قرارك وعلى مسؤوليتك.</div>
   </section>
 
   <!-- حاسبة الزكاة -->
@@ -439,14 +453,15 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
   function setActive(box,attr,val){
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){b.classList.toggle('on',b.getAttribute(attr)===String(val))});
   }
-  var TABS=['gold','silver','bars','fx','zakat'];
+  var TABS=['gold','silver','bars','fx','zakat','news'];
   function setTab(t){
     if(TABS.indexOf(t)<0)t='gold';
     S.tab=t;setActive($('tabs'),'data-t',t);
     TABS.forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
-    $('curBox').classList.toggle('hide',t==='fx');
+    $('curBox').classList.toggle('hide',t==='fx'||t==='news');
     if(t==='fx')renderFx();
     if(t==='zakat')renderZakat();
+    if(t==='news')loadNews();
     ls('tab',t);
     try{history.replaceState(null,'','#'+t)}catch(e){}    // التحديث (F5) يفضل في نفس التبويب
   }
@@ -558,6 +573,37 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
   $('p-zakat').addEventListener('input',function(){renderZakat();saveZk()});
   $('zNis').addEventListener('click',function(e){var n=e.target.getAttribute('data-n');if(!n)return;Z.n=n;renderZakat();saveZk()});
   (function(){var z=ls('zk');if(!z)return;if(z.n&&ZNIS[z.n])Z.n=z.n;['zg24','zg21','zg18','zs','zc','zt','zd'].forEach(function(id){if(z[id])$(id).value=z[id]})})();
+
+  // ---- الأخبار (news.json: آخر 30 منشور بس، بتنشرها من لوحة التحكم) ----
+  var NEWS={items:null};
+  function newsDate(iso){
+    try{return new Date(iso).toLocaleDateString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'long',year:'numeric'})}
+    catch(e){return String(iso||'').slice(0,10)}
+  }
+  function renderNews(){
+    var box=$('newsList');box.innerHTML='';
+    var it=NEWS.items;
+    if(!it){var l=document.createElement('div');l.className='nempty';l.textContent='جاري التحميل…';box.appendChild(l);return}
+    if(!it.length){var e=document.createElement('div');e.className='nempty';e.textContent='مفيش أخبار لسه. تابعنا قريبًا.';box.appendChild(e);return}
+    it.forEach(function(n){
+      var c=document.createElement('article');c.className='news';
+      var d=document.createElement('div');d.className='nd';d.textContent=newsDate(n.date);c.appendChild(d);
+      if(n.title){var t=document.createElement('div');t.className='nt';t.textContent=String(n.title);c.appendChild(t)}
+      if(n.text){var b=document.createElement('div');b.className='nb';b.textContent=String(n.text);c.appendChild(b)}
+      if(n.link&&/^https?:\/\//i.test(String(n.link))){
+        var a=document.createElement('a');a.href=String(n.link);a.target='_blank';a.rel='noopener noreferrer';a.textContent='شاهد التفاصيل';c.appendChild(a);
+      }
+      box.appendChild(c);
+    });
+  }
+  function loadNews(){
+    if(NEWS.items===null){var old=ls('news');if(Array.isArray(old))NEWS.items=old}
+    renderNews();
+    getJSON('news.json?t='+Date.now()).then(function(d){
+      NEWS.items=(d&&Array.isArray(d.items))?d.items.slice(0,30):[];
+      ls('news',NEWS.items);renderNews();
+    },function(){if(NEWS.items===null)NEWS.items=[];renderNews()});
+  }
 
   // ---- تشغيل ----
   var c=ls('cache');
