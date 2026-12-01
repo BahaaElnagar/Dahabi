@@ -21,6 +21,16 @@ textarea:focus{outline:2px solid var(--gold)}
 .nitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
 .nitem .nd{font-size:12px;color:var(--muted)}
 .nitem .nt{font-weight:700;margin:2px 0 8px;word-break:break-word}
+button.edit{width:auto;margin:0;padding:8px 14px;font-size:14px;background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.nitem .nrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.nitem .nrow .nt{flex:1 1 55%}
+.nbtns{display:flex;gap:8px}
+select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
+.bkrow{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.bkn{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700}
+.bkn button.mini{padding:4px 12px;font-size:13px}
+.bkin{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bkin input{min-width:0}
 button.del{width:auto;margin:0;padding:8px 14px;font-size:14px;background:transparent;color:var(--bad);border:1px solid var(--bad)}
 input.chg{border-color:var(--gold)}
 .hint{font-size:12.5px;color:var(--muted);margin-top:2px}
@@ -74,17 +84,19 @@ button:disabled{opacity:.5}
   </div>
 
   <div class="card">
-    <h2>أسعار البنك الأهلي (يدوي)</h2>
-    <div class="hint">اكتب اللي عايز تغيّره بس. وقت التحديث بيتسجل لوحده.</div>
-    <div class="grid">
-      <div><label>دولار شراء</label><input id="nbeUsdBuy" type="number" step="any" inputmode="decimal"></div>
-      <div><label>دولار بيع</label><input id="nbeUsdSell" type="number" step="any" inputmode="decimal"></div>
-      <div><label>ريال شراء</label><input id="nbeSarBuy" type="number" step="any" inputmode="decimal"></div>
-      <div><label>ريال بيع</label><input id="nbeSarSell" type="number" step="any" inputmode="decimal"></div>
-    </div>
+    <h2>أسعار البنوك (يدوي)</h2>
+    <div class="hint">اختار البنك واكتب اللي عايز تغيّره بس، وباقي الخانات بتفضل زي ما هي. كل العملات (١١ عملة) متاحة.</div>
+    <label>البنك</label>
+    <select id="bkSel">
+      <option value="nbe">البنك الأهلي المصري</option>
+      <option value="banquemisr">بنك مصر</option>
+      <option value="alexbank">بنك الإسكندرية</option>
+    </select>
+    <div class="hint" id="bkHelp"></div>
+    <div id="bkGrid"></div>
     <div class="cur" id="c_nbe"></div>
-    <button class="sec" id="clearNbe" type="button">مسح أسعار الأهلي من التطبيق</button>
-    <div class="hint">بيشيل صف البنك الأهلي من تبويب العملات. ممسحش الخانات بس، لأن الخانة الفاضية بتسيب القيمة القديمة زي ما هي.</div>
+    <button class="sec" id="clearNbe" type="button">مسح التعديلات اليدوية</button>
+    <div class="hint" id="bkClearHint"></div>
   </div>
 
   <div class="card">
@@ -100,11 +112,14 @@ button:disabled{opacity:.5}
   </div>
 
   <div class="card">
-    <h2>٤) روابط التواصل</h2>
+    <h2>٤) روابط التواصل والرسائل</h2>
     <label>رابط صفحة فيسبوك</label>
     <input id="facebookUrl" type="url" inputmode="url" placeholder="https://facebook.com/...">
     <label>رابط قناة يوتيوب</label>
     <input id="youtubeUrl" type="url" inputmode="url" placeholder="https://youtube.com/@...">
+    <label>مفتاح نموذج "تواصل معنا" (Web3Forms)</label>
+    <input id="contactKey" type="text" dir="ltr" autocomplete="off" placeholder="الصق المفتاح اللي وصلك على الإيميل">
+    <div class="hint">من web3forms.com اكتب إيميلك واضغط Create Access Key، هيوصلك المفتاح على الإيميل. المفتاح ده ليس سرّي، وبيخلّي رسائل الزوار توصل لإيميلك من غير ما الإيميل يظهر في التطبيق. سيبه فاضي لو عايز توقف النموذج.</div>
   </div>
 
   <div class="card" id="newsCard">
@@ -117,6 +132,7 @@ button:disabled{opacity:.5}
     <label>رابط (اختياري، مثلًا فيديو على يوتيوب)</label>
     <input id="nLink" type="url" inputmode="url" placeholder="https://youtube.com/...">
     <button id="nPub" type="button">نشر الخبر</button>
+    <button class="sec" id="nCancel" type="button" style="display:none">إلغاء التعديل</button>
     <div class="msg" id="nmsg"></div>
     <h2 style="margin-top:18px">المنشورات الحالية <span id="nCount" class="hint"></span></h2>
     <div id="nList" class="hint">اكتب المفتاح أولًا ثم اضغط "تحديث القائمة".</div>
@@ -138,8 +154,12 @@ button:disabled{opacity:.5}
 
   var TOP={goldSellPremiumPct:['هامش الذهب',0],goldSpreadPct:['فرق شراء/بيع الذهب',0.86],silverSellPremiumPct:['هامش الفضة',0],silverSpreadPct:['فرق شراء/بيع الفضة',3.8],barFeePerGram:['مصاريف السبيكة',0]};
   var MAN={xauUsd:'سعر الأونصة',xagUsd:'سعر أونصة الفضة',usdRate:'سعر الدولار',gold24SellPerGram:'سعر جرام عيار 24',silver999SellPerGram:'سعر جرام الفضة'};
-  var NBE={nbeUsdBuy:['USD',0],nbeUsdSell:['USD',1],nbeSarBuy:['SAR',0],nbeSarSell:['SAR',1]};
-  var URLS={facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب'};
+  var FXN={USD:'دولار أمريكي',SAR:'ريال سعودي',EUR:'يورو',GBP:'جنيه إسترليني',AED:'درهم إماراتي',KWD:'دينار كويتي',QAR:'ريال قطري',OMR:'ريال عماني',BHD:'دينار بحريني',JOD:'دينار أردني',AUD:'دولار أسترالي'};
+  var BKN={nbe:'البنك الأهلي',banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية'};
+  var BK={};            // id -> [عملة، 0 شراء / 1 بيع]
+  var bkCur='nbe',LAST=null,AUTO=null;
+  Object.keys(FXN).forEach(function(c){BK['bk_'+c+'_0']=[c,0];BK['bk_'+c+'_1']=[c,1]});
+  var URLS={facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب',contactKey:'مفتاح نموذج التواصل'};
   var touched={};
 
   function getTok(){try{return localStorage.getItem('gh_token')||''}catch(e){return ''}}
@@ -155,7 +175,7 @@ button:disabled{opacity:.5}
   }
   function mark(id){touched[id]=true;$(id).classList.add('chg')}
   function unmarkAll(){touched={};Object.keys(allIds()).forEach(function(k){$(k).classList.remove('chg')})}
-  function allIds(){var o={};Object.keys(TOP).forEach(function(k){o[k]=1});Object.keys(MAN).forEach(function(k){o[k]=1});Object.keys(URLS).forEach(function(k){o[k]=1});Object.keys(NBE).forEach(function(k){o[k]=1});return o}
+  function allIds(){var o={};Object.keys(TOP).forEach(function(k){o[k]=1});Object.keys(MAN).forEach(function(k){o[k]=1});Object.keys(URLS).forEach(function(k){o[k]=1});Object.keys(BK).forEach(function(k){o[k]=1});return o}
 
   function num(id){
     var v=$(id).value.trim();
@@ -185,11 +205,46 @@ button:disabled{opacity:.5}
     Object.keys(TOP).forEach(function(k){
       $(k).placeholder=(cfg[k]===null||cfg[k]===undefined)?'':'الحالي: '+cfg[k];
     });
-    var nb=(cfg.nbe&&cfg.nbe.rates)||{};
-    Object.keys(NBE).forEach(function(k){var r=nb[NBE[k][0]];var v=r?r[NBE[k][1]]:null;$(k).placeholder=(v===null||v===undefined)?'':'الحالي: '+v});
-    $('c_nbe').textContent=cfg.nbe&&cfg.nbe.updated?'آخر تحديث: '+cfg.nbe.updated:'';
+    LAST=cfg;bkRefresh();
+    $('contactKey').placeholder=cfg.contactKey?'الحالي: '+String(cfg.contactKey).slice(0,8)+'…':'الصق المفتاح اللي وصلك على الإيميل';
     $('facebookUrl').placeholder=cfg.facebookUrl?'الحالي: '+cfg.facebookUrl:'https://facebook.com/...';
     $('youtubeUrl').placeholder=cfg.youtubeUrl?'الحالي: '+cfg.youtubeUrl:'https://youtube.com/@...';
+  }
+
+  // ---- أسعار البنوك اليدوية ----
+  function r4(v){return String(Math.round(v*10000)/10000)}
+  function bkPh(slug,cc,ix){
+    var base=ix?'بيع':'شراء',cfg=LAST||{};
+    if(slug==='nbe'){
+      var r=cfg.nbe&&cfg.nbe.rates&&cfg.nbe.rates[cc],v=r?r[ix]:null;
+      return(v===null||v===undefined)?base:'الحالي '+r4(v);
+    }
+    var m=cfg.bankManual&&cfg.bankManual[slug]&&cfg.bankManual[slug].rates&&cfg.bankManual[slug].rates[cc],mv=m?m[ix]:null;
+    if(mv!==null&&mv!==undefined)return 'يدوي '+r4(mv);
+    var a=AUTO&&AUTO.banks&&AUTO.banks[slug]&&AUTO.banks[slug].rates&&AUTO.banks[slug].rates[cc],av=a?a[ix]:null;
+    return(av===null||av===undefined)?base:'تلقائي '+r4(av);
+  }
+  function bkBuild(){
+    var h='';
+    Object.keys(FXN).forEach(function(c){
+      h+='<div class="bkrow"><div class="bkn"><span>'+FXN[c]+'</span><button type="button" class="mini" data-bkclr="'+c+'">مسح</button></div>'+
+         '<div class="bkin"><input id="bk_'+c+'_0" type="number" step="any" inputmode="decimal"><input id="bk_'+c+'_1" type="number" step="any" inputmode="decimal"></div></div>';
+    });
+    $('bkGrid').innerHTML=h;
+  }
+  function bkRefresh(){
+    Object.keys(BK).forEach(function(k){$(k).placeholder=bkPh(bkCur,BK[k][0],BK[k][1])});
+    var cfg=LAST||{},up=bkCur==='nbe'?(cfg.nbe&&cfg.nbe.updated):(cfg.bankManual&&cfg.bankManual[bkCur]&&cfg.bankManual[bkCur].updated);
+    $('c_nbe').textContent=up?'آخر تعديل يدوي: '+up:'';
+    $('bkHelp').textContent=bkCur==='nbe'
+      ?'الأهلي مفيش له تحديث تلقائي، فاللي تكتبه هو اللي بيظهر. اكتب الشراء والبيع معًا لكل عملة.'
+      :'الأرقام التلقائية بتتحدث كل ساعة. اللي تكتبه هنا بيغلب التلقائي للخانة دي بس، وبيفضل ثابت لحد ما تمسحه بزر "مسح". المكتوب بـ "تلقائي" قدام الخانة هو الرقم الحالي من التحديث التلقائي.';
+    $('clearNbe').textContent='مسح كل التعديلات اليدوية لـ'+BKN[bkCur];
+    $('bkClearHint').textContent=bkCur==='nbe'?'بيشيل صف الأهلي كله من تبويب العملات.':'بيرجّع '+BKN[bkCur]+' للأرقام التلقائية بالكامل.';
+  }
+  function bkTouched(){return Object.keys(touched).some(function(k){return BK[k]})}
+  function bkLoadAuto(){
+    return fetch('bank-rates.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){AUTO=d;bkRefresh()}).catch(function(){});
   }
 
   function load(){
@@ -200,6 +255,28 @@ button:disabled{opacity:.5}
   }
   function setHint(){if(getTok())$('tokHint').textContent='المفتاح محفوظ على جهازك.'}
 
+  // يطبّق تعديلات البنك على نسخة الإعدادات. الخانة الفاضية = مسح القيمة (مصر/الإسكندرية: يرجع تلقائي)
+  function applyBank(out,slug,E){
+    var touchedCc={};
+    Object.keys(E).forEach(function(id){touchedCc[BK[id][0]]=1});
+    if(slug==='nbe'){
+      var n=out.nbe=out.nbe||{name:'البنك الأهلي المصري',rates:{}};n.rates=n.rates||{};
+      Object.keys(E).forEach(function(id){var cc=BK[id][0];n.rates[cc]=n.rates[cc]||[null,null];n.rates[cc][BK[id][1]]=E[id]});
+      Object.keys(n.rates).forEach(function(cc){
+        var r=n.rates[cc];
+        if(r[0]===null&&r[1]===null){delete n.rates[cc];return}
+        if(touchedCc[cc]&&(r[0]===null||r[1]===null))throw new Error('الأهلي: اكتب الشراء والبيع معًا لعملة '+FXN[cc]+'.');
+      });
+      if(Object.keys(n.rates).length)n.updated=cairoNow();else delete out.nbe;
+    }else{
+      var m=out.bankManual=out.bankManual||{},b=m[slug]=m[slug]||{rates:{}};b.rates=b.rates||{};
+      Object.keys(E).forEach(function(id){var cc=BK[id][0];b.rates[cc]=b.rates[cc]||[null,null];b.rates[cc][BK[id][1]]=E[id]});
+      Object.keys(b.rates).forEach(function(cc){var r=b.rates[cc];if(r[0]===null&&r[1]===null)delete b.rates[cc]});
+      if(Object.keys(b.rates).length)b.updated=cairoNow();else delete m[slug];
+      if(!Object.keys(m).length)delete out.bankManual;
+    }
+  }
+
   function save(){
     var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}
     if(!Object.keys(touched).length){msg('ما غيّرتش أي خانة.',false);return}
@@ -207,30 +284,28 @@ button:disabled{opacity:.5}
     try{
       edits={};
       Object.keys(touched).forEach(function(id){
-        if(MAN[id]||TOP[id]||NBE[id])edits[id]=num(id);
+        if(MAN[id]||TOP[id]||BK[id])edits[id]=num(id);
         else edits[id]=$(id).value.trim();
       });
       ['facebookUrl','youtubeUrl'].forEach(function(k){
         if(edits[k]&&!/^https?:\/\//i.test(edits[k]))throw new Error('الرابط لازم يبدأ بـ https://');
       });
+      if(edits.contactKey&&!/^[\w-]{16,64}$/.test(edits.contactKey))throw new Error('مفتاح التواصل غير صحيح. انسخه كامل من إيميل Web3Forms.');
+      Object.keys(edits).forEach(function(id){if(BK[id]&&edits[id]!==null&&!(edits[id]>0))throw new Error('اكتب رقم أكبر من صفر في أسعار البنك.')});
     }catch(e){msg(e.message,false);return}
 
     $('save').disabled=true;msg('جاري الحفظ…',true);
     fetchLatest().then(function(x){
       var out=JSON.parse(JSON.stringify(x.cfg));
       out.manual=out.manual||{};
-      var names=[];
+      var names=[],bkE={};
       Object.keys(edits).forEach(function(id){
         if(MAN[id]){out.manual[id]=edits[id];names.push(MAN[id]+(edits[id]===null?' (تلقائي)':''))}
-        else if(NBE[id]){
-          var n=out.nbe=out.nbe||{name:'البنك الأهلي المصري',rates:{}};n.rates=n.rates||{};
-          var cc=NBE[id][0],ix=NBE[id][1];n.rates[cc]=n.rates[cc]||[null,null];
-          if(edits[id]!==null)n.rates[cc][ix]=edits[id];
-          n.updated=cairoNow();if(names.indexOf('أسعار الأهلي')<0)names.push('أسعار الأهلي');
-        }
+        else if(BK[id]){bkE[id]=edits[id]}
         else if(TOP[id]){out[id]=(edits[id]===null)?TOP[id][1]:edits[id];names.push(TOP[id][0])}
         else{out[id]=edits[id];names.push(URLS[id])}
       });
+      if(Object.keys(bkE).length){applyBank(out,bkCur,bkE);names.push('أسعار '+BKN[bkCur])}
       var body={message:'تحديث من لوحة التحكم: '+names.join('، '),content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
       return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
         return r.json().then(function(j){return {r:r,j:j,names:names,out:out}});
@@ -246,18 +321,24 @@ button:disabled{opacity:.5}
     }).catch(function(e){msg(e.message||'تعذّر الاتصال',false)}).then(function(){$('save').disabled=false});
   }
 
+  bkBuild();
   Object.keys(allIds()).forEach(function(id){$(id).addEventListener('input',function(){mark(id)})});
   Array.prototype.forEach.call(document.querySelectorAll('button[data-auto]'),function(b){
     b.addEventListener('click',function(){var id=b.getAttribute('data-auto');$(id).value='';mark(id);$(id).placeholder='تلقائي (هيتحفظ عند الضغط على حفظ)'});
   });
-  function clearNbe(){
-    if(!confirm('تمسح أسعار البنك الأهلي من التطبيق؟ الصف هيختفي من تبويب العملات.'))return;
+  function clearBank(){
+    var slug=bkCur;
+    if(!confirm('تمسح كل التعديلات اليدوية لـ'+BKN[slug]+'؟'))return;
     var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}
     $('clearNbe').disabled=true;msg('جاري المسح…',true);
     fetchLatest().then(function(x){
-      if(!x.cfg.nbe)throw new Error('مفيش أسعار أهلي محفوظة أصلاً.');
-      var out=JSON.parse(JSON.stringify(x.cfg));delete out.nbe;
-      var body={message:'تحديث من لوحة التحكم: مسح أسعار الأهلي',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      var out=JSON.parse(JSON.stringify(x.cfg));
+      if(slug==='nbe'){if(!out.nbe)throw new Error('مفيش أسعار أهلي محفوظة أصلاً.');delete out.nbe}
+      else{
+        if(!(out.bankManual&&out.bankManual[slug]))throw new Error('مفيش تعديلات يدوية محفوظة لـ'+BKN[slug]+'.');
+        delete out.bankManual[slug];if(!Object.keys(out.bankManual).length)delete out.bankManual;
+      }
+      var body={message:'تحديث من لوحة التحكم: مسح أسعار '+BKN[slug]+' اليدوية',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
       return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
         return r.json().then(function(j){return {r:r,j:j,out:out}});
       });
@@ -265,15 +346,23 @@ button:disabled{opacity:.5}
       if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء المسح. جرّب تاني.');
       if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
       if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
-      Object.keys(NBE).forEach(function(k){delete touched[k];$(k).value='';$(k).classList.remove('chg')});
+      Object.keys(BK).forEach(function(k){delete touched[k];$(k).value='';$(k).classList.remove('chg')});
       showCurrent(y.out);setHint();
-      msg('تم مسح أسعار الأهلي. هتختفي من التطبيق خلال دقائق.',true);
+      msg('تم مسح التعديلات اليدوية لـ'+BKN[slug]+'. التغيير هيظهر في التطبيق خلال دقائق.',true);
     }).catch(function(e){msg(e.message||'تعذّر الاتصال',false)}).then(function(){$('clearNbe').disabled=false});
   }
+  $('bkSel').addEventListener('change',function(){
+    if(bkTouched()&&!confirm('فيه تعديلات على البنك الحالي لسه ماتحفظتش. تتجاهلها وتبدّل البنك؟')){$('bkSel').value=bkCur;return}
+    Object.keys(BK).forEach(function(k){delete touched[k];$(k).value='';$(k).classList.remove('chg')});
+    bkCur=$('bkSel').value;bkRefresh();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-bkclr]'),function(b){
+    b.addEventListener('click',function(){var c=b.getAttribute('data-bkclr');[0,1].forEach(function(i){var id='bk_'+c+'_'+i;$(id).value='';mark(id)})});
+  });
 
   // ---- الأخبار (news.json) ----
   var NAPI='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/news.json';
-  var MAXN=30;
+  var MAXN=30,nEditId=null;
   function nmsg(t,ok){var m=$('nmsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function nAdd(items,item){return [item].concat(items||[]).slice(0,MAXN)}
   function nDel(items,id){return (items||[]).filter(function(x){return String(x.id)!==String(id)})}
@@ -311,12 +400,28 @@ button:disabled{opacity:.5}
     if(!items.length){box.className='hint';box.textContent='مفيش منشورات لسه.';return}
     items.forEach(function(n){
       var c=document.createElement('div');c.className='nitem';
-      var d=document.createElement('div');d.className='nd';d.textContent=nDate(n.date);c.appendChild(d);
-      var t=document.createElement('div');t.className='nt';t.textContent=String(n.title||'(بدون عنوان)');c.appendChild(t);
+      var row=document.createElement('div');row.className='nrow';
+      var t=document.createElement('div');t.className='nt';t.textContent=String(n.title||'(بدون عنوان)');row.appendChild(t);
+      var d=document.createElement('div');d.className='nd';d.textContent=nDate(n.date);row.appendChild(d);
+      c.appendChild(row);
+      var bw=document.createElement('div');bw.className='nbtns';
+      var e=document.createElement('button');e.type='button';e.className='edit';e.textContent='تعديل';
+      e.addEventListener('click',function(){nEdit(n)});bw.appendChild(e);
       var b=document.createElement('button');b.type='button';b.className='del';b.textContent='حذف';
       b.addEventListener('click',function(){nDelete(n.id,n.title)});
-      c.appendChild(b);box.appendChild(c);
+      bw.appendChild(b);c.appendChild(bw);box.appendChild(c);
     });
+  }
+  function nEdit(n){
+    nEditId=n.id;
+    $('nTitle').value=n.title||'';$('nText').value=n.text||'';$('nLink').value=n.link||'';
+    $('nPub').textContent='حفظ التعديل';$('nCancel').style.display='block';
+    nmsg('بتعدّل منشور. عدّل واضغط "حفظ التعديل" (التاريخ والوقت بيفضلوا زي ما هم).',true);
+    if($('nTitle').scrollIntoView)$('nTitle').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  function nReset(){
+    nEditId=null;$('nTitle').value='';$('nText').value='';$('nLink').value='';
+    $('nPub').textContent='نشر الخبر';$('nCancel').style.display='none';
   }
   function nLoad(){
     var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}
@@ -327,13 +432,21 @@ button:disabled{opacity:.5}
     var title=$('nTitle').value.trim(),text=$('nText').value.trim(),link=$('nLink').value.trim();
     if(!title&&!text){nmsg('اكتب عنوان أو نص الأول.',false);return}
     if(link&&!/^https?:\/\//i.test(link)){nmsg('الرابط لازم يبدأ بـ https://',false);return}
-    $('nPub').disabled=true;nmsg('جاري النشر…',true);
+    var editing=nEditId!==null,eid=nEditId;
+    $('nPub').disabled=true;nmsg(editing?'جاري حفظ التعديل…':'جاري النشر…',true);
     nFetch().then(function(x){
+      if(editing){
+        var idx=-1;x.items.forEach(function(it,i){if(String(it.id)===String(eid))idx=i});
+        if(idx<0)throw new Error('المنشور ده اتحذف أو مش موجود. اضغط "إلغاء التعديل".');
+        var items=x.items.slice();
+        items[idx]=Object.assign({},items[idx],{title:title,text:text,link:link,edited:new Date().toISOString()});
+        return nPut(x,items,'تعديل خبر: '+(title||text).slice(0,40));
+      }
       var item={id:Date.now(),date:new Date().toISOString(),title:title,text:text,link:link};
       return nPut(x,nAdd(x.items,item),'نشر خبر: '+(title||text).slice(0,40));
     }).then(function(items){
-      $('nTitle').value='';$('nText').value='';$('nLink').value='';
-      nRender(items);nmsg('تم النشر. هيظهر في التطبيق خلال دقائق (بعد تحديث الصفحة).',true);
+      nReset();
+      nRender(items);nmsg(editing?'تم حفظ التعديل. هيظهر في التطبيق خلال دقائق.':'تم النشر. هيظهر في التطبيق خلال دقائق (بعد تحديث الصفحة).',true);
     }).catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)}).then(function(){$('nPub').disabled=false});
   }
   function nDelete(id,title){
@@ -341,15 +454,17 @@ button:disabled{opacity:.5}
     nmsg('جاري الحذف…',true);
     nFetch().then(function(x){
       return nPut(x,nDel(x.items,id),'حذف خبر');
-    }).then(function(items){nRender(items);nmsg('تم الحذف.',true)})
+    }).then(function(items){if(nEditId!==null&&String(nEditId)===String(id))nReset();nRender(items);nmsg('تم الحذف.',true)})
       .catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)});
   }
   $('nPub').onclick=nPublish;
+  $('nCancel').onclick=function(){nReset();nmsg('اتلغى التعديل.',true)};
   $('nReload').onclick=function(){nmsg('جاري التحميل…',true);nLoad().then(function(){if($('nmsg').textContent==='جاري التحميل…')$('nmsg').className='msg'})};
   if(getTok())nLoad();
-  $('clearNbe').onclick=clearNbe;
+  $('clearNbe').onclick=clearBank;
   $('save').onclick=save;
   $('reload').onclick=load;
+  bkLoadAuto();
   if(getTok()){setHint();load()}
 })();
 </script>
