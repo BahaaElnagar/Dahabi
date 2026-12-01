@@ -16,5 +16,6 @@
   },
   "facebookUrl": "https://www.facebook.com/shahedegy/",
   "youtubeUrl": "https://www.youtube.com/@shahedalyoum",
-  "refreshSeconds": 300
+  "refreshSeconds": 300,
+  "contactKey": "4cbafcbc-3749-4104-946d-2316e9a0f35c"
 }
