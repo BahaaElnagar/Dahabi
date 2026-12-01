@@ -10,6 +10,7 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / "bank-rates.json"
 BANKS = [("banquemisr", "بنك مصر"), ("alexbank", "بنك الإسكندرية")]
 CURS = {"USD", "SAR", "EUR", "GBP", "AED", "KWD", "QAR", "OMR", "BHD", "JOD", "AUD"}
 BASE = "https://allratestoday.com/api/v1/bank-rates/eg/"
+CBE_URL = "https://allratestoday.com/api/v1/central-bank/cbe/latest"
 
 def in_window(now):
     wd = now.weekday()                     # الاثنين=0 ... الأحد=6
@@ -32,6 +33,29 @@ def parse_board(j):
         if c in CURS and sane(b, s):
             rates[c] = [float(b), float(s)]
     return j.get("bank_updated_at"), rates
+
+def parse_cbe(j):
+    """البنك المركزي بيرجّع صفوف {base, quote, type: buy|sell, value}، فنجمّعها شراء/بيع لكل عملة مقابل الجنيه."""
+    items = j.get("rates") if isinstance(j, dict) else None
+    if not isinstance(items, list):
+        raise ValueError("شكل رد المركزي غير متوقع (مفيش rates)")
+    tmp = {}
+    for it in items:
+        if str(it.get("quote") or "").upper() != "EGP":
+            continue
+        c = str(it.get("base") or "").upper()
+        t = str(it.get("type") or "").lower()
+        v = it.get("value")
+        if c in CURS and t in ("buy", "sell") and isinstance(v, (int, float)) and v > 0:
+            tmp.setdefault(c, {})[t] = float(v)
+    rates = {c: [d["buy"], d["sell"]] for c, d in tmp.items() if "buy" in d and "sell" in d and sane(d["buy"], d["sell"])}
+    return j.get("rate_date"), rates
+
+def call_url(url, key):
+    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + key,
+                                 "Accept": "application/json", "User-Agent": "dahabi-rates"})
+    with urllib.request.urlopen(req, timeout=40) as r:
+        return json.loads(r.read().decode("utf-8"))
 
 def call(slug, key):
     req = urllib.request.Request(BASE + slug, headers={"Authorization": "Bearer " + key,
@@ -67,6 +91,19 @@ def main():
         if new != banks.get(slug):
             changed = True
         banks[slug] = new
+    # البنك المركزي المصري: سعره الرسمي بيتنشر مرة كل يوم عمل. لو فشل بيفضل آخر سعر ويتعلّم ok=false
+    prev = banks.get("cbe", {"name": "البنك المركزي المصري", "updated": None, "rates": {}})
+    try:
+        d, rates = parse_cbe(call_url(CBE_URL, key))
+        if not rates.get("USD"):
+            raise ValueError("مفيش سعر دولار")
+        new = {"name": "البنك المركزي المصري", "updated": d, "ok": True, "rates": rates}
+    except Exception as e:
+        print("cbe فشل:", e, file=sys.stderr)
+        new = dict(prev, name="البنك المركزي المصري", ok=False)
+    if new != banks.get("cbe"):
+        changed = True
+    banks["cbe"] = new
     if True:
         out = {"fetchedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"), "banks": banks}
         OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
