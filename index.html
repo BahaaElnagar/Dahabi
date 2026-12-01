@@ -85,6 +85,10 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .dhead b{font-size:22px;color:var(--gold)}
 .dclose{width:38px;height:38px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}
+.chartbox{height:68vh;min-height:420px;background:var(--panel);border-radius:14px;overflow:hidden;padding:0}
+.chartbox .tradingview-widget-container,.chartbox .tradingview-widget-container__widget{height:100%;width:100%}
+.tvcopy{text-align:center;margin-top:8px;font-size:12.5px}
+.tvcopy a{color:var(--muted);text-decoration:underline}
 .dbtn{width:100%;border:0;font:inherit;font-size:17px;cursor:pointer;text-align:start;position:relative}
 .dbtn span{flex:1}
 .mdot2{width:10px;height:10px;border-radius:50%;background:var(--down);display:none}
@@ -249,6 +253,14 @@ details.news>summary::-webkit-details-marker{display:none}
     <div class="zwarn">المحتوى للمعلومات والتحليل فقط وليس نصيحة استثمارية أو دعوة للشراء أو البيع. القرار قرارك وعلى مسؤوليتك.</div>
   </section>
 
+  <!-- شارت الذهب (ودجت TradingView، بيتحمّل أول ما تفتح الصفحة بس) -->
+  <section id="p-chart" class="hide">
+    <h2>شارت الذهب الفوري (دولار / أونصة)</h2>
+    <div class="chartbox" id="chartBox"><div class="cnote" id="chartMsg">جاري تحميل الشارت…</div></div>
+    <div class="tvcopy"><a href="https://www.tradingview.com/symbols/XAUUSD/" rel="noopener nofollow" target="_blank">شارت XAUUSD من TradingView</a></div>
+    <div class="zwarn">الشارت للعرض فقط ومصدره TradingView، وسعره بالدولار للأونصة العالمية، فممكن يختلف عن أسعار الذهب المصري في التطبيق. وليس نصيحة استثمارية.</div>
+  </section>
+
   <!-- تواصل معنا (صفحة منفصلة) -->
   <section id="p-contact" class="hide">
     <h2>تواصل معنا</h2>
@@ -280,6 +292,7 @@ details.news>summary::-webkit-details-marker{display:none}
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="القائمة">
   <div class="dhead"><b>القائمة</b><button class="dclose" id="dClose" type="button" aria-label="إغلاق">✕</button></div>
   <button class="dlink dbtn" id="dmNews" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#f2bf2a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h12a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>آخر الأخبار</span><i class="mdot2" id="newsDot"></i></button>
+  <button class="dlink dbtn" id="dmChart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#f2bf2a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 8H5v6h2M17 3v18M17 7h-2v8h2M12 6v13M12 10h-2v5h2"/></svg><span>شارت الذهب</span></button>
   <button class="dlink dbtn" id="dmContact" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#f2bf2a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>تواصل معنا</span></button>
   <div style="padding-top:6px">
     <div style="font-weight:800;font-size:17px;margin:6px 2px 10px">تابعنا</div>
@@ -519,15 +532,16 @@ details.news>summary::-webkit-details-marker{display:none}
   function setActive(box,attr,val){
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){b.classList.toggle('on',b.getAttribute(attr)===String(val))});
   }
-  var TABS=['gold','silver','bars','fx','zakat','news','contact'];
+  var TABS=['gold','silver','bars','fx','zakat','news','contact','chart'];
   function setTab(t){
     if(TABS.indexOf(t)<0)t='gold';
     S.tab=t;setActive($('tabs'),'data-t',t);
     TABS.forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
-    $('curBox').classList.toggle('hide',t==='fx'||t==='news'||t==='contact');
+    $('curBox').classList.toggle('hide',t==='fx'||t==='news'||t==='contact'||t==='chart');
     if(t==='fx')renderFx();
     if(t==='zakat')renderZakat();
     NEWS.view=(t==='news');
+    if(t==='chart')loadChart();
     if(t==='news'){loadNews();ls('newsSeen',newsLatest());updDot()}
     window.scrollTo(0,0);
     ls('tab',t);
@@ -701,9 +715,24 @@ details.news>summary::-webkit-details-marker{display:none}
   $('menuBtn').addEventListener('click',function(){$('drawer').classList.contains('on')?closeDrawer():openDrawer()});
   $('dClose').addEventListener('click',closeDrawer);
   $('dmNews').addEventListener('click',function(){closeDrawer();setTab('news')});
+  $('dmChart').addEventListener('click',function(){closeDrawer();setTab('chart')});
   $('dmContact').addEventListener('click',function(){closeDrawer();setTab('contact')});
   $('dOv').addEventListener('click',closeDrawer);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer()});
+
+  // شارت الذهب: ودجت TradingView المجاني (شموع يومية OANDA:XAUUSD). بيتحمّل مرة واحدة أول ما تفتح الصفحة
+  var CHART={done:false};
+  function loadChart(){
+    if(CHART.done)return;CHART.done=true;
+    var box=$('chartBox');box.innerHTML='';
+    var w=document.createElement('div');w.className='tradingview-widget-container';
+    var inner=document.createElement('div');inner.className='tradingview-widget-container__widget';w.appendChild(inner);
+    var sc=document.createElement('script');
+    sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';sc.async=true;
+    sc.text=JSON.stringify({autosize:true,symbol:'OANDA:XAUUSD',interval:'D',timezone:'Africa/Cairo',theme:'dark',style:'1',locale:'ar_AE',allow_symbol_change:false,hide_side_toolbar:true,calendar:false,support_host:'https://www.tradingview.com'});
+    sc.onerror=function(){CHART.done=false;box.innerHTML='';var m=document.createElement('div');m.className='cnote';m.style.padding='20px';m.textContent='تعذّر تحميل الشارت. تأكد من النت وافتح الصفحة تاني.';box.appendChild(m)};
+    w.appendChild(sc);box.appendChild(w);
+  }
 
   // نموذج التواصل: Web3Forms (مفتاح عام، بيوصّل الرسالة لإيميلك من غير ما الإيميل يظهر في الكود)
   function sendContact(e){
