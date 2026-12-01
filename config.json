@@ -17,5 +17,55 @@
   "facebookUrl": "https://www.facebook.com/shahedegy/",
   "youtubeUrl": "https://www.youtube.com/@shahedalyoum",
   "refreshSeconds": 300,
-  "contactKey": "4cbafcbc-3749-4104-946d-2316e9a0f35c"
+  "contactKey": "4cbafcbc-3749-4104-946d-2316e9a0f35c",
+  "nbe": {
+    "name": "البنك الأهلي المصري",
+    "rates": {
+      "USD": [
+        53.97,
+        54.07
+      ],
+      "SAR": [
+        14.31,
+        14.41
+      ],
+      "EUR": [
+        58.73,
+        59.07
+      ],
+      "GBP": [
+        70.36,
+        70.8
+      ],
+      "AED": [
+        14.68,
+        14.72
+      ],
+      "KWD": [
+        169.61,
+        174.93
+      ],
+      "QAR": [
+        13.7,
+        14.83
+      ],
+      "OMR": [
+        138.08,
+        140.44
+      ],
+      "BHD": [
+        140.89,
+        143.4
+      ],
+      "JOD": [
+        75.25,
+        76.37
+      ],
+      "AUD": [
+        35.67,
+        35.99
+      ]
+    },
+    "updated": "01-12-2026 16:39"
+  }
 }
