@@ -85,6 +85,10 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .dhead b{font-size:22px;color:var(--gold)}
 .dclose{width:38px;height:38px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}
+.dbtn{width:100%;border:0;font:inherit;font-size:17px;cursor:pointer;text-align:start;position:relative}
+.dbtn span{flex:1}
+.mdot2{width:10px;height:10px;border-radius:50%;background:var(--down);display:none}
+.mdot2.on{display:inline-block}
 .dsec{background:var(--panel);border-radius:14px;margin-bottom:10px;padding:0 12px}
 .dsec>summary{list-style:none;cursor:pointer;padding:14px 0;font-weight:800;font-size:17px;display:flex;justify-content:space-between;align-items:center}
 .dsec>summary::-webkit-details-marker{display:none}
@@ -211,13 +215,11 @@ details.news>summary::-webkit-details-marker{display:none}
       <div class="lbl">النصاب محسوب بـ</div>
       <div class="seg" id="zNis" style="flex-wrap:wrap">
         <button data-n="g24">٨٥ جم عيار ٢٤</button>
-        <button data-n="g21">٨٥ جم عيار ٢١</button>
         <button data-n="s">٥٩٥ جم فضة</button>
       </div>
       <div class="result" id="zRes"></div>
       <div class="zstate no" id="zState">اكتب ما تملكه لحساب الزكاة</div>
       <div class="zwarn" id="zNote"></div>
-      <div class="zwarn" id="zDiff"></div>
       <div class="zwarn">الحاسبة استرشادية للحالات العادية (ذهب وفضة ونقدية وعروض تجارة مرّ عليها سنة هجرية كاملة). الحلي المستعمل وحالات الدين والمال المقيّد وغيرها فيها خلاف وتفاصيل، فللحالات الخاصة راجع دار الإفتاء أو عالم موثوق.</div>
     </div>
   </section>
@@ -240,6 +242,29 @@ details.news>summary::-webkit-details-marker{display:none}
     </div>
   </section>
 
+  <!-- الأخبار (صفحة منفصلة، بتفتح من القائمة ☰) -->
+  <section id="p-news" class="hide">
+    <h2>آخر الأخبار</h2>
+    <div id="newsList"></div>
+    <div class="zwarn">المحتوى للمعلومات والتحليل فقط وليس نصيحة استثمارية أو دعوة للشراء أو البيع. القرار قرارك وعلى مسؤوليتك.</div>
+  </section>
+
+  <!-- تواصل معنا (صفحة منفصلة) -->
+  <section id="p-contact" class="hide">
+    <h2>تواصل معنا</h2>
+    <div class="panel">
+      <form class="cform" id="cForm" novalidate>
+        <input id="cName" type="text" maxlength="60" placeholder="الاسم (اختياري)" autocomplete="name">
+        <input id="cMail" type="email" maxlength="100" placeholder="بريدك للرد عليك (اختياري)" autocomplete="email" dir="ltr">
+        <textarea id="cMsg" rows="6" maxlength="1500" placeholder="اكتب رسالتك هنا"></textarea>
+        <input id="cBot" type="checkbox" class="hide" tabindex="-1" autocomplete="off">
+        <button type="submit" id="cSend">إرسال</button>
+        <div class="cstate" id="cState" role="status"></div>
+        <div class="cnote">رسالتك بتوصل لإدارة التطبيق مباشرة. لا تكتب فيها بيانات حساسة.</div>
+      </form>
+    </div>
+  </section>
+
   <div class="social" id="social">
     <a id="fb" href="#" target="_blank" rel="noopener" aria-label="فيسبوك" style="display:none">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path d="M13.4 19v-6h2l.4-2.4h-2.4V9.3c0-.7.3-1.2 1.3-1.2h1.2V6c-.2 0-.9-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.6H9v2.4h2.1v6z" fill="#fff"/></svg>
@@ -254,29 +279,10 @@ details.news>summary::-webkit-details-marker{display:none}
 <div class="dov" id="dOv"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="القائمة">
   <div class="dhead"><b>القائمة</b><button class="dclose" id="dClose" type="button" aria-label="إغلاق">✕</button></div>
-  <details class="dsec" id="dNews" open>
-    <summary>آخر الأخبار</summary>
-    <div class="dbody">
-      <div id="newsList"></div>
-      <div class="zwarn">المحتوى للمعلومات والتحليل فقط وليس نصيحة استثمارية أو دعوة للشراء أو البيع. القرار قرارك وعلى مسؤوليتك.</div>
-    </div>
-  </details>
-  <details class="dsec" id="dContact">
-    <summary>تواصل معنا</summary>
-    <div class="dbody">
-      <form class="cform" id="cForm" novalidate>
-        <input id="cName" type="text" maxlength="60" placeholder="الاسم (اختياري)" autocomplete="name">
-        <input id="cMail" type="email" maxlength="100" placeholder="بريدك للرد عليك (اختياري)" autocomplete="email" dir="ltr">
-        <textarea id="cMsg" rows="5" maxlength="1500" placeholder="اكتب رسالتك هنا"></textarea>
-        <input id="cBot" type="checkbox" class="hide" tabindex="-1" autocomplete="off">
-        <button type="submit" id="cSend">إرسال</button>
-        <div class="cstate" id="cState" role="status"></div>
-        <div class="cnote">رسالتك بتوصل لإدارة التطبيق مباشرة. لا تكتب فيها بيانات حساسة.</div>
-      </form>
-    </div>
-  </details>
-  <div class="dsec" style="padding-top:12px">
-    <div style="font-weight:800;font-size:17px;margin-bottom:10px">تابعنا</div>
+  <button class="dlink dbtn" id="dmNews" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#f2bf2a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h12a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>آخر الأخبار</span><i class="mdot2" id="newsDot"></i></button>
+  <button class="dlink dbtn" id="dmContact" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#f2bf2a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>تواصل معنا</span></button>
+  <div style="padding-top:6px">
+    <div style="font-weight:800;font-size:17px;margin:6px 2px 10px">تابعنا</div>
     <a class="dlink" id="dfb" href="#" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path d="M13.4 19v-6h2l.4-2.4h-2.4V9.3c0-.7.3-1.2 1.3-1.2h1.2V6c-.2 0-.9-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.6H9v2.4h2.1v6z" fill="#fff"/></svg><span>فيسبوك</span></a>
     <a class="dlink" id="dyt" href="#" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="4" fill="#ff0000"/><polygon points="10,9 16,12 10,15" fill="#fff"/></svg><span>يوتيوب</span></a>
   </div>
@@ -513,14 +519,17 @@ details.news>summary::-webkit-details-marker{display:none}
   function setActive(box,attr,val){
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){b.classList.toggle('on',b.getAttribute(attr)===String(val))});
   }
-  var TABS=['gold','silver','bars','fx','zakat'];
+  var TABS=['gold','silver','bars','fx','zakat','news','contact'];
   function setTab(t){
     if(TABS.indexOf(t)<0)t='gold';
     S.tab=t;setActive($('tabs'),'data-t',t);
     TABS.forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
-    $('curBox').classList.toggle('hide',t==='fx');
+    $('curBox').classList.toggle('hide',t==='fx'||t==='news'||t==='contact');
     if(t==='fx')renderFx();
     if(t==='zakat')renderZakat();
+    NEWS.view=(t==='news');
+    if(t==='news'){loadNews();ls('newsSeen',newsLatest());updDot()}
+    window.scrollTo(0,0);
     ls('tab',t);
     try{history.replaceState(null,'','#'+t)}catch(e){}    // التحديث (F5) يفضل في نفس التبويب
   }
@@ -589,14 +598,14 @@ details.news>summary::-webkit-details-marker{display:none}
 
   // ---- حاسبة الزكاة ----
   var Z={n:null};
-  var ZNIS={g21:['٨٥ جرام عيار ٢١',85,21/24],g24:['٨٥ جرام عيار ٢٤',85,1],s:['٥٩٥ جرام فضة',595,1]};
+  var ZNIS={g24:['٨٥ جرام عيار ٢٤',85,1],s:['٥٩٥ جرام فضة',595,1]};
   function zNum(id){
     var t=String($(id).value||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/٫/g,'.').replace(/[,،\s]/g,'');
     var v=parseFloat(t);return(isFinite(v)&&v>0)?v:0;
   }
   function zCalc(v,gb,sb,basis){
     var needG=(v.g24+v.g21+v.g18)>0,needS=v.s>0;
-    var price=basis==='s'?sb:(gb===null?null:gb*(basis==='g21'?21/24:1));
+    var price=basis==='s'?sb:(gb===null?null:gb);
     var grams=basis==='s'?595:85;
     if((needG&&gb===null)||(needS&&sb===null)||price===null)return{err:true};
     var gold=gb===null?0:(v.g24+v.g21*21/24+v.g18*18/24)*gb;
@@ -617,21 +626,14 @@ details.news>summary::-webkit-details-marker{display:none}
     var v={g24:zNum('zg24'),g21:zNum('zg21'),g18:zNum('zg18'),s:zNum('zs'),c:zNum('zc'),t:zNum('zt'),d:zNum('zd')};
     var r=zCalc(v,gb,sb,basis),st=$('zState'),rs=$('zRes'),nt=$('zNote');
     if(r.err){
-      rs.innerHTML='';$('zDiff').textContent='';st.className='zstate no';st.textContent='أسعار الذهب أو الفضة مش متاحة دلوقتي';nt.textContent='';return;
+      rs.innerHTML='';st.className='zstate no';st.textContent='أسعار الذهب أو الفضة مش متاحة دلوقتي';nt.textContent='';return;
     }
     var N=ZNIS[basis];
     nt.textContent='النصاب = '+N[0]+' بسعر الشراء الاسترشادي ('+fmt(r.price,2)+' '+u+' للجرام).';
-    if(!r.any){rs.innerHTML='';$('zDiff').textContent='';st.className='zstate no';st.textContent='اكتب ما تملكه لحساب الزكاة';return}
+    if(!r.any){rs.innerHTML='';st.className='zstate no';st.textContent='اكتب ما تملكه لحساب الزكاة';return}
     rs.innerHTML='<div class="card"><div class="l">إجمالي ما تملكه</div><div class="v">'+fmt(Math.max(r.total,0),0)+' '+u+'</div></div>'+
                  '<div class="card"><div class="l">قيمة النصاب</div><div class="v">'+fmt(r.nisab,0)+' '+u+'</div></div>'+
                  (r.pure>0?'<div class="card wide"><div class="l">وزن الذهب الخالص اللي معاك</div><div class="v">'+fmt(r.pure,2)+' جم عيار ٢٤</div></div>':'');
-    var df=$('zDiff');df.textContent='';
-    if(basis!=='s'){
-      var o=zCalc(v,gb,sb,basis==='g24'?'g21':'g24');
-      if(!o.err&&o.reached!==r.reached){
-        df.textContent='ملاحظة: بالرأي '+(basis==='g24'?'المصري (٨٥ جم عيار ٢١)':'السعودي (٨٥ جم عيار ٢٤)')+(o.reached?' بلغ النصاب':' لم يبلغ النصاب')+'. العلماء مختلفين في عيار النصاب، فراجع دار الإفتاء لو حالتك على الحد.';
-      }
-    }
     if(!r.reached){
       st.className='zstate no';st.innerHTML='لم يبلغ النصاب<small>الزكاة غير واجبة</small>';
     }else{
@@ -674,7 +676,7 @@ details.news>summary::-webkit-details-marker{display:none}
   function newsLatest(){var it=NEWS.items;return(it&&it.length)?String(it[0].id||it[0].date||''):''}
   function updDot(){
     var l=newsLatest(),on=!!l&&l!==String(ls('newsSeen')||'');
-    $('menuDot').classList.toggle('on',on);
+    $('menuDot').classList.toggle('on',on);$('newsDot').classList.toggle('on',on);
   }
   function loadNews(){
     if(NEWS.items===null){var old=ls('news');if(Array.isArray(old))NEWS.items=old}
@@ -682,14 +684,14 @@ details.news>summary::-webkit-details-marker{display:none}
     return getJSON('news.json?t='+Date.now()).then(function(d){
       NEWS.items=(d&&Array.isArray(d.items))?d.items.slice(0,30):[];
       ls('news',NEWS.items);renderNews();updDot();
-      if($('drawer').classList.contains('on'))ls('newsSeen',newsLatest());
+      if(NEWS.view){ls('newsSeen',newsLatest());updDot()}
     },function(){if(NEWS.items===null)NEWS.items=[];renderNews();updDot()});
   }
   function openDrawer(){
     $('drawer').classList.add('on');$('dOv').classList.add('on');
     $('drawer').setAttribute('aria-hidden','false');$('menuBtn').setAttribute('aria-expanded','true');
     document.body.style.overflow='hidden';
-    ls('newsSeen',newsLatest());updDot();loadNews();
+    loadNews();
   }
   function closeDrawer(){
     $('drawer').classList.remove('on');$('dOv').classList.remove('on');
@@ -698,6 +700,8 @@ details.news>summary::-webkit-details-marker{display:none}
   }
   $('menuBtn').addEventListener('click',function(){$('drawer').classList.contains('on')?closeDrawer():openDrawer()});
   $('dClose').addEventListener('click',closeDrawer);
+  $('dmNews').addEventListener('click',function(){closeDrawer();setTab('news')});
+  $('dmContact').addEventListener('click',function(){closeDrawer();setTab('contact')});
   $('dOv').addEventListener('click',closeDrawer);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer()});
 
