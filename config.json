@@ -9,7 +9,7 @@
   "barFeePerGram": 0,
   "manual": {
     "usdRate": null,
-    "xauUsd": null,
+    "xauUsd": 6622,
     "gold24SellPerGram": 6628,
     "silver999SellPerGram": null,
     "xagUsd": null
