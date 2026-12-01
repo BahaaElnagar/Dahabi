@@ -5,6 +5,7 @@
     (من الجمعة 5 مساءً لحد الأحد 6 مساءً بتوقيت نيويورك، وفترة الصيانة اليومية 5-6 مساءً).
   * الدولار: الأحد-الخميس بس، من 9:00 لحد 16:00 بتوقيت القاهرة.
 - لو رمز فشل بيفضل آخر سعر معروف له ويتعلّم ok=false.
+- "checked" = وقت آخر فحص ناجح (حتى لو السعر ما اتغيرش)، والتطبيق بيعتمد عليه عشان ما يرجعش لمصدر احتياطي لمجرد إن السعر ثابت.
 - المفتاح من متغير البيئة TWELVE_KEY (GitHub Secret).
 - الحصة المجانية 800 طلب في اليوم: أقصى استهلاك هنا 3 طلبات × 96 مرة = 288."""
 import json, os, sys, datetime, pathlib, urllib.request, urllib.parse
@@ -92,9 +93,10 @@ def main():
             print(k, "فشل:", err, file=sys.stderr)
             new = dict(prev, ok=False)
         elif prev.get("price") == price:
-            new = dict(prev, ok=True)                          # نفس السعر: "at" بيفضل وقت آخر تغيّر
+            new = dict(prev, ok=True, checked=stamp)           # نفس السعر: "at" وقت آخر تغيّر، و"checked" وقت آخر فحص ناجح
+            changed = True
         else:
-            new = {"price": price, "at": stamp, "ok": True}
+            new = {"price": price, "at": stamp, "checked": stamp, "ok": True}
             changed = True
         data[k] = new
 
