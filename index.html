@@ -102,12 +102,27 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .dsec[open]>summary::after{content:"−"}
 .dsec>.dbody{padding-bottom:12px}
 details.news{background:var(--panel2);border-radius:12px;padding:0 12px;margin-bottom:8px}
-details.news>summary{list-style:none;cursor:pointer;padding:11px 0;display:flex;gap:8px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+details.news>summary{list-style:none;cursor:pointer;padding:11px 0;padding-inline-start:34px;position:relative;display:flex;gap:8px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
 details.news>summary::-webkit-details-marker{display:none}
+.news .nchev{position:absolute;inset-inline-start:0;top:9px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--gold);transition:transform .2s}
+.news .nchev svg{width:14px;height:14px}
+details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold);color:#1a1405;border-color:var(--gold)}
 .news .nt{font-size:16px;font-weight:800;line-height:1.5;margin:0;flex:1 1 60%}
 .news .ntime{font-size:12px;color:var(--muted);white-space:nowrap}
-.news .nb{white-space:pre-wrap;font-size:15px;line-height:1.9;word-break:break-word;padding-bottom:4px}
+.news .nb{font-size:15px;line-height:1.9;word-break:break-word;padding-bottom:4px}
+.news .nb p{margin:0 0 .8em;white-space:pre-wrap}
+.news .nb .nh1{font-size:19px;font-weight:800;color:var(--gold);margin:1em 0 .4em;line-height:1.5}
+.news .nb .nh2{font-size:16.5px;font-weight:800;color:var(--gold);margin:1em 0 .3em;line-height:1.5}
+.news .nb ul{margin:0 0 .8em;padding-inline-start:22px}
+.news .nb blockquote{margin:0 0 .8em;padding:6px 12px;border-inline-start:3px solid var(--gold);background:rgba(242,191,42,.08);border-radius:6px;white-space:pre-wrap}
+.news .nb hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.news .nb .nvid{position:relative;aspect-ratio:16/9;margin:0 0 .9em;border-radius:10px;overflow:hidden;background:#000}
+.news .nb .nvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.news .nb .nvmp4{width:100%;border-radius:10px;margin:0 0 .9em;background:#000}
 .news a{display:inline-block;margin:8px 0 12px;background:var(--gold);color:#1a1405;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px}
+.news .nb a{display:inline;margin:0;padding:0;background:none;border-radius:0;color:var(--gold);font-weight:700;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.news .nb a.nvlink{display:inline-block;margin:0 0 .9em;padding:8px 14px;background:var(--gold);color:#1a1405;border-radius:10px;text-decoration:none;font-size:14px}
+.news .nclose{display:block;width:100%;margin:6px 0 12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--gold);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .cform input,.cform textarea{width:100%;margin-bottom:8px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
 .cform textarea{resize:vertical;line-height:1.7}
 .cform input:focus,.cform textarea:focus{outline:2px solid var(--gold)}
@@ -683,6 +698,63 @@ details.news>summary::-webkit-details-marker{display:none}
       return d.toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
     catch(e){return String(iso||'').slice(0,16)}
   }
+  // ---- عرض تنسيق الأخبار (آمن: بيبني عناصر مش innerHTML) ----
+  // الصيغة: ## عنوان كبير | ### عنوان فرعي | **غامق** | *مائل* | - نقطة | > اقتباس | --- فاصل | [نص](رابط) | {{video:رابط}}
+  function nvVideo(u){
+    var m;
+    if((m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i)))return {t:'f',src:'https://www.youtube-nocookie.com/embed/'+m[1]};
+    if(/^https?:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.watch)\//i.test(u))return {t:'f',src:'https://www.facebook.com/plugins/video.php?show_text=false&href='+encodeURIComponent(u)};
+    if(/\.(mp4|webm)(\?.*)?$/i.test(u))return {t:'v',src:u};
+    return null;
+  }
+  function richInline(s,p){
+    var re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+?)\*\*|\*([^*\n]+?)\*/g,last=0,m,el;
+    while((m=re.exec(s))){
+      if(m.index>last)p.appendChild(document.createTextNode(s.slice(last,m.index)));
+      if(m[2]){el=document.createElement('a');el.href=m[2];el.target='_blank';el.rel='noopener noreferrer';richInline(m[1],el)}
+      else if(m[3]!==undefined){el=document.createElement('strong');richInline(m[3],el)}
+      else{el=document.createElement('em');el.textContent=m[4]}
+      p.appendChild(el);last=re.lastIndex;
+    }
+    if(last<s.length)p.appendChild(document.createTextNode(s.slice(last)));
+  }
+  function richRender(text,box){
+    var lines=String(text||'').replace(/\r/g,'').split('\n'),i=0,m;
+    var RH=/^(#{2,3})\s+(.+)$/,RL=/^[-•]\s+/,RQ=/^>\s?/,RV=/^\{\{video:(https?:\/\/[^\s}]+)\}\}\s*$/,RR=/^-{3,}\s*$/;
+    function mk(tag,cls){var e=document.createElement(tag);if(cls)e.className=cls;box.appendChild(e);return e}
+    function isBlock(L){return !L.trim()||RH.test(L)||RL.test(L)||RQ.test(L)||RV.test(L)||RR.test(L)}
+    while(i<lines.length){
+      var L=lines[i];
+      if(!L.trim()){i++;continue}
+      if((m=L.match(RH))){richInline(m[2],mk(m[1].length===2?'h3':'h4','nh'+(m[1].length-1)));i++;continue}
+      if(RR.test(L)){mk('hr');i++;continue}
+      if((m=L.match(RV))){
+        var v=nvVideo(m[1]),w;
+        if(v&&v.t==='f'){
+          w=mk('div','nvid');var f=document.createElement('iframe');f.src=v.src;f.loading='lazy';f.allowFullscreen=true;
+          f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
+          f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.title='فيديو';w.appendChild(f);
+        }else if(v){
+          var vd=mk('video','nvmp4');vd.src=v.src;vd.controls=true;vd.preload='metadata';
+        }else{
+          var a=mk('a','nvlink');a.href=m[1];a.target='_blank';a.rel='noopener noreferrer';a.textContent='شاهد الفيديو';
+        }
+        i++;continue;
+      }
+      if(RL.test(L)){
+        var ul=mk('ul');
+        while(i<lines.length&&RL.test(lines[i])){richInline(lines[i].replace(RL,''),ul.appendChild(document.createElement('li')));i++}
+        continue;
+      }
+      if(RQ.test(L)){
+        var q=[];while(i<lines.length&&RQ.test(lines[i])){q.push(lines[i].replace(RQ,''));i++}
+        richInline(q.join('\n'),mk('blockquote'));continue;
+      }
+      var ps=[];while(i<lines.length&&!isBlock(lines[i])){ps.push(lines[i]);i++}
+      richInline(ps.join('\n'),mk('p'));
+    }
+  }
+  var CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   function renderNews(){
     var box=$('newsList');box.innerHTML='';
     var it=NEWS.items;
@@ -691,13 +763,17 @@ details.news>summary::-webkit-details-marker{display:none}
     it.forEach(function(n,i){
       var c=document.createElement('details');c.className='news';if(i===0)c.open=true;
       var h=document.createElement('summary');
+      var ch=document.createElement('span');ch.className='nchev';ch.setAttribute('aria-hidden','true');ch.innerHTML=CHEV;h.appendChild(ch);
       var t=document.createElement('span');t.className='nt';t.textContent=String(n.title||'(بدون عنوان)');h.appendChild(t);
       var d=document.createElement('span');d.className='ntime';d.textContent=newsDT(n.date);h.appendChild(d);
       c.appendChild(h);
-      if(n.text){var b=document.createElement('div');b.className='nb';b.textContent=String(n.text);c.appendChild(b)}
+      if(n.text){var b=document.createElement('div');b.className='nb';richRender(n.text,b);c.appendChild(b)}
       if(n.link&&/^https?:\/\//i.test(String(n.link))){
         var a=document.createElement('a');a.href=String(n.link);a.target='_blank';a.rel='noopener noreferrer';a.textContent='شاهد التفاصيل';c.appendChild(a);
       }
+      var x=document.createElement('button');x.type='button';x.className='nclose';x.textContent='إغلاق الخبر ✕';
+      x.addEventListener('click',function(){c.open=false;if(h.scrollIntoView)h.scrollIntoView({block:'nearest',behavior:'smooth'})});
+      c.appendChild(x);
       box.appendChild(c);
     });
   }

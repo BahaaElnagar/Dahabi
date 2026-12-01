@@ -46,6 +46,25 @@ button:disabled{opacity:.5}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:480px){.grid{grid-template-columns:1fr}}
 .cur{font-size:12px;color:var(--muted);margin-top:3px}
+.tb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.tb button{width:auto;margin:0;padding:7px 11px;font-size:14px;font-weight:700;background:var(--bg);color:var(--gold);border:1px solid var(--line);border-radius:9px}
+.tb button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.tpanel{border:1px solid var(--gold);border-radius:10px;padding:10px;margin-bottom:8px}
+.tpanel label{margin-top:8px}.tpanel label:first-child{margin-top:0}
+.tpanel .tpb{display:flex;gap:8px}
+.tpanel .tpb button{margin:8px 0 0;padding:10px;font-size:15px}
+.pv{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15px;line-height:1.9;word-break:break-word}
+.pv p{margin:0 0 .8em;white-space:pre-wrap}
+.pv .nh1{font-size:19px;font-weight:800;color:var(--gold);margin:.6em 0 .4em;line-height:1.5}
+.pv .nh2{font-size:16.5px;font-weight:800;color:var(--gold);margin:.6em 0 .3em;line-height:1.5}
+.pv ul{margin:0 0 .8em;padding-inline-start:22px}
+.pv blockquote{margin:0 0 .8em;padding:6px 12px;border-inline-start:3px solid var(--gold);background:rgba(242,191,42,.08);border-radius:6px;white-space:pre-wrap}
+.pv hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.pv a{color:var(--gold);font-weight:700}
+.pv .nvid{position:relative;aspect-ratio:16/9;margin:0 0 .9em;border-radius:10px;overflow:hidden;background:#000}
+.pv .nvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pv .nvmp4{width:100%;border-radius:10px;margin:0 0 .9em}
+.pv a.nvlink{display:inline-block;margin:0 0 .9em;padding:8px 14px;background:var(--gold);color:#1a1405;border-radius:10px;text-decoration:none;font-size:14px}
 </style>
 </head>
 <body>
@@ -130,7 +149,28 @@ button:disabled{opacity:.5}
     <label>العنوان</label>
     <input id="nTitle" type="text" maxlength="120" placeholder="مثال: الذهب يرتفع مع هبوط الدولار">
     <label>النص</label>
-    <textarea id="nText" rows="6" maxlength="3000" placeholder="اكتب الخبر أو التحليل هنا"></textarea>
+    <div class="tb" id="nTb">
+      <button type="button" data-f="b" title="غامق"><b>B</b></button>
+      <button type="button" data-f="i" title="مائل"><i>I</i></button>
+      <button type="button" data-f="h2">عنوان كبير</button>
+      <button type="button" data-f="h3">عنوان فرعي</button>
+      <button type="button" data-f="ul">• قائمة</button>
+      <button type="button" data-f="q">اقتباس</button>
+      <button type="button" data-f="hr">فاصل</button>
+      <button type="button" data-f="link">رابط</button>
+      <button type="button" data-f="video">فيديو</button>
+      <button type="button" data-f="prev">معاينة</button>
+    </div>
+    <div class="tpanel" id="nPanel" style="display:none">
+      <div id="pTextRow"><label for="pText">النص اللي هيظهر على الرابط</label>
+      <input id="pText" type="text" placeholder="مثال: اضغط هنا لمشاهدة التفاصيل"></div>
+      <label for="pUrl" id="pUrlLbl">الرابط</label>
+      <input id="pUrl" type="url" inputmode="url" dir="ltr" placeholder="https://...">
+      <div class="hint" id="pHint"></div>
+      <div class="tpb"><button type="button" id="pOk">إضافة</button><button type="button" class="sec" id="pNo">إلغاء</button></div>
+    </div>
+    <textarea id="nText" rows="10" maxlength="8000" placeholder="اكتب الخبر أو التحليل هنا. حدّد كلمة واضغط على زر التنسيق."></textarea>
+    <div class="pv" id="nPrev" style="display:none"></div>
     <label>رابط (اختياري، مثلًا فيديو على يوتيوب)</label>
     <input id="nLink" type="url" inputmode="url" placeholder="https://youtube.com/...">
     <button id="nPub" type="button">نشر الخبر</button>
@@ -363,6 +403,63 @@ button:disabled{opacity:.5}
     b.addEventListener('click',function(){var c=b.getAttribute('data-bkclr');[0,1].forEach(function(i){var id='bk_'+c+'_'+i;$(id).value='';mark(id)})});
   });
 
+  // ---- عرض تنسيق الأخبار (آمن: بيبني عناصر مش innerHTML) ----
+  // الصيغة: ## عنوان كبير | ### عنوان فرعي | **غامق** | *مائل* | - نقطة | > اقتباس | --- فاصل | [نص](رابط) | {{video:رابط}}
+  function nvVideo(u){
+    var m;
+    if((m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i)))return {t:'f',src:'https://www.youtube-nocookie.com/embed/'+m[1]};
+    if(/^https?:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.watch)\//i.test(u))return {t:'f',src:'https://www.facebook.com/plugins/video.php?show_text=false&href='+encodeURIComponent(u)};
+    if(/\.(mp4|webm)(\?.*)?$/i.test(u))return {t:'v',src:u};
+    return null;
+  }
+  function richInline(s,p){
+    var re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+?)\*\*|\*([^*\n]+?)\*/g,last=0,m,el;
+    while((m=re.exec(s))){
+      if(m.index>last)p.appendChild(document.createTextNode(s.slice(last,m.index)));
+      if(m[2]){el=document.createElement('a');el.href=m[2];el.target='_blank';el.rel='noopener noreferrer';richInline(m[1],el)}
+      else if(m[3]!==undefined){el=document.createElement('strong');richInline(m[3],el)}
+      else{el=document.createElement('em');el.textContent=m[4]}
+      p.appendChild(el);last=re.lastIndex;
+    }
+    if(last<s.length)p.appendChild(document.createTextNode(s.slice(last)));
+  }
+  function richRender(text,box){
+    var lines=String(text||'').replace(/\r/g,'').split('\n'),i=0,m;
+    var RH=/^(#{2,3})\s+(.+)$/,RL=/^[-•]\s+/,RQ=/^>\s?/,RV=/^\{\{video:(https?:\/\/[^\s}]+)\}\}\s*$/,RR=/^-{3,}\s*$/;
+    function mk(tag,cls){var e=document.createElement(tag);if(cls)e.className=cls;box.appendChild(e);return e}
+    function isBlock(L){return !L.trim()||RH.test(L)||RL.test(L)||RQ.test(L)||RV.test(L)||RR.test(L)}
+    while(i<lines.length){
+      var L=lines[i];
+      if(!L.trim()){i++;continue}
+      if((m=L.match(RH))){richInline(m[2],mk(m[1].length===2?'h3':'h4','nh'+(m[1].length-1)));i++;continue}
+      if(RR.test(L)){mk('hr');i++;continue}
+      if((m=L.match(RV))){
+        var v=nvVideo(m[1]),w;
+        if(v&&v.t==='f'){
+          w=mk('div','nvid');var f=document.createElement('iframe');f.src=v.src;f.loading='lazy';f.allowFullscreen=true;
+          f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
+          f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.title='فيديو';w.appendChild(f);
+        }else if(v){
+          var vd=mk('video','nvmp4');vd.src=v.src;vd.controls=true;vd.preload='metadata';
+        }else{
+          var a=mk('a','nvlink');a.href=m[1];a.target='_blank';a.rel='noopener noreferrer';a.textContent='شاهد الفيديو';
+        }
+        i++;continue;
+      }
+      if(RL.test(L)){
+        var ul=mk('ul');
+        while(i<lines.length&&RL.test(lines[i])){richInline(lines[i].replace(RL,''),ul.appendChild(document.createElement('li')));i++}
+        continue;
+      }
+      if(RQ.test(L)){
+        var q=[];while(i<lines.length&&RQ.test(lines[i])){q.push(lines[i].replace(RQ,''));i++}
+        richInline(q.join('\n'),mk('blockquote'));continue;
+      }
+      var ps=[];while(i<lines.length&&!isBlock(lines[i])){ps.push(lines[i]);i++}
+      richInline(ps.join('\n'),mk('p'));
+    }
+  }
+
   // ---- الأخبار (news.json) ----
   var NAPI='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/news.json';
   var MAXN=30,nEditId=null;
@@ -418,13 +515,13 @@ button:disabled{opacity:.5}
   function nEdit(n){
     nEditId=n.id;
     $('nTitle').value=n.title||'';$('nText').value=n.text||'';$('nLink').value=n.link||'';
-    $('nPub').textContent='حفظ التعديل';$('nCancel').style.display='block';
+    $('nPub').textContent='حفظ التعديل';$('nCancel').style.display='block';panelClose();refreshPrev();
     nmsg('بتعدّل منشور. عدّل واضغط "حفظ التعديل" (التاريخ والوقت بيفضلوا زي ما هم).',true);
     if($('nTitle').scrollIntoView)$('nTitle').scrollIntoView({behavior:'smooth',block:'center'});
   }
   function nReset(){
     nEditId=null;$('nTitle').value='';$('nText').value='';$('nLink').value='';
-    $('nPub').textContent='نشر الخبر';$('nCancel').style.display='none';
+    $('nPub').textContent='نشر الخبر';$('nCancel').style.display='none';tbReset();
   }
   function nLoad(){
     var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}
@@ -460,6 +557,96 @@ button:disabled{opacity:.5}
     }).then(function(items){if(nEditId!==null&&String(nEditId)===String(id))nReset();nRender(items);nmsg('تم الحذف.',true)})
       .catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)});
   }
+  // ---- شريط أدوات تنسيق الخبر ----
+  var ta=$('nText'),pMode=null,pRange=[0,0],prevOn=false;
+  function refreshPrev(){
+    if(!prevOn)return;
+    var b=$('nPrev');b.innerHTML='';
+    if(!ta.value.trim()){b.textContent='المعاينة هتظهر هنا.';return}
+    richRender(ta.value,b);
+  }
+  function tbRep(a,b,str,sa,sb){
+    ta.value=ta.value.slice(0,a)+str+ta.value.slice(b);
+    ta.focus();ta.setSelectionRange(sa,sb);refreshPrev();
+  }
+  function tbWrap(l,r,ph){
+    var a=ta.selectionStart,b=ta.selectionEnd,t=ta.value.slice(a,b)||ph;
+    tbRep(a,b,l+t+r,a+l.length,a+l.length+t.length);
+  }
+  function tbLines(prefix,ph){
+    var v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
+    var ls=v.lastIndexOf('\n',a-1)+1,le=v.indexOf('\n',b);if(le<0)le=v.length;
+    var strip=/^(#{2,3}\s+|[-•]\s+|>\s?)/;
+    var out=v.slice(ls,le).split('\n').map(function(l){
+      if(l.indexOf(prefix)===0)return l.slice(prefix.length);          // ضغطة تانية بتشيل التنسيق
+      l=l.replace(strip,'');
+      if(!l.trim()&&ph)l=ph;
+      return l.trim()?prefix+l:l;
+    }).join('\n');
+    tbRep(ls,le,out,ls,ls+out.length);
+  }
+  function tbBlock(str){
+    var v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
+    var before=v.slice(0,a),after=v.slice(b);
+    var pre=!before?'':/\n\n$/.test(before)?'':/\n$/.test(before)?'\n':'\n\n';
+    var post=!after?'\n':/^\n\n/.test(after)?'':/^\n/.test(after)?'\n':'\n\n';
+    var ins=pre+str+post,p=a+ins.length;
+    tbRep(a,b,ins,p,p);
+  }
+  function panelOpen(mode){
+    pMode=mode;pRange=[ta.selectionStart,ta.selectionEnd];
+    var sel=ta.value.slice(pRange[0],pRange[1]).replace(/\n/g,' ');
+    $('nPanel').style.display='block';
+    $('pTextRow').style.display=mode==='link'?'block':'none';
+    $('pUrlLbl').textContent=mode==='link'?'الرابط':'رابط الفيديو';
+    $('pText').value=mode==='link'?sel:'';$('pUrl').value='';
+    $('pHint').textContent=mode==='link'?'اكتب الكلمة اللي عايزها تظهر للقارئ، والرابط اللي هتفتحه.':'يدعم يوتيوب وفيسبوك وروابط mp4. أي رابط تاني هيظهر كزر "شاهد الفيديو".';
+    setTimeout(function(){(mode==='link'&&!sel?$('pText'):$('pUrl')).focus()},0);
+  }
+  function panelClose(){pMode=null;$('nPanel').style.display='none'}
+  function panelOk(){
+    var url=$('pUrl').value.trim();
+    if(!/^https?:\/\//i.test(url)){nmsg('الرابط لازم يبدأ بـ https://',false);$('pUrl').focus();return}
+    url=url.replace(/\s/g,'%20').replace(/\)/g,'%29').replace(/\}/g,'%7D');
+    if(pMode==='link'){
+      var t=$('pText').value.trim().replace(/[\[\]\n]/g,' ')||url;
+      var ins='['+t+']('+url+')',a=pRange[0],b=pRange[1],p=a+ins.length;
+      tbRep(a,b,ins,p,p);
+    }else{
+      ta.setSelectionRange(pRange[1],pRange[1]);
+      tbBlock('{{video:'+url+'}}');
+    }
+    panelClose();$('nmsg').className='msg';
+  }
+  function tbReset(){panelClose();prevOn=false;$('nPrev').style.display='none';
+    Array.prototype.forEach.call($('nTb').querySelectorAll('button'),function(x){x.classList.remove('on')})}
+  $('nTb').addEventListener('click',function(e){
+    var bt=e.target.closest?e.target.closest('button[data-f]'):null;if(!bt)return;
+    var f=bt.getAttribute('data-f');
+    if(f==='b')tbWrap('**','**','نص غامق');
+    else if(f==='i')tbWrap('*','*','نص مائل');
+    else if(f==='h2')tbLines('## ','عنوان');
+    else if(f==='h3')tbLines('### ','عنوان فرعي');
+    else if(f==='ul')tbLines('- ','');
+    else if(f==='q')tbLines('> ','');
+    else if(f==='hr')tbBlock('---');
+    else if(f==='link')panelOpen('link');
+    else if(f==='video')panelOpen('video');
+    else if(f==='prev'){prevOn=!prevOn;bt.classList.toggle('on',prevOn);$('nPrev').style.display=prevOn?'block':'none';refreshPrev()}
+  });
+  $('pOk').onclick=panelOk;$('pNo').onclick=panelClose;
+  $('pUrl').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();panelOk()}});
+  $('pText').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('pUrl').focus()}});
+  ta.addEventListener('input',refreshPrev);
+  ta.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&!e.shiftKey){
+      var k=e.key.toLowerCase();
+      if(k==='b'){e.preventDefault();tbWrap('**','**','نص غامق')}
+      else if(k==='i'){e.preventDefault();tbWrap('*','*','نص مائل')}
+      else if(k==='k'){e.preventDefault();panelOpen('link')}
+    }
+  });
+
   $('nPub').onclick=nPublish;
   $('nCancel').onclick=function(){nReset();nmsg('اتلغى التعديل.',true)};
   $('nReload').onclick=function(){nmsg('جاري التحميل…',true);nLoad().then(function(){if($('nmsg').textContent==='جاري التحميل…')$('nmsg').className='msg'})};
