@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.bahaaelnagar.twa",
+        "sha256_cert_fingerprints": ["04:D9:54:64:7E:A3:7B:BD:57:A9:D6:6C:A5:A5:DB:B5:2E:51:F1:03:7B:E3:4A:44:67:DF:E2:B9:D7:FC:04:C2"]
+      }
+    }]
