@@ -82,7 +82,7 @@ button:disabled{opacity:.5}
     <h2>تحديث يدوي عبر GitHub Actions</h2>
     <div class="hint">شغّل أي سير عمل مباشرة من لوحة التحكم دون الحاجة لفتح تبويب Actions.</div>
     <button id="runMarketAction" type="button">تحديث أسعار السوق الآن (market.yml)</button>
-    <button class="sec" id="runAllRatesAction" type="button">تحديث أسعار Allrates الآن</button>
+    <button class="sec" id="runAllRatesAction" type="button">تحديث أسعار البنوك الآن (rates.yml)</button>
     <div class="msg" id="actionMsg"></div>
   </div>
 
@@ -717,7 +717,7 @@ button:disabled{opacity:.5}
     });
   }
   $('runMarketAction').onclick=function(){triggerWorkflow('market.yml','تحديث أسعار السوق (market.yml)','runMarketAction')};
-  $('runAllRatesAction').onclick=function(){triggerWorkflow('allrates.yml','تحديث أسعار Allrates (allrates.yml)','runAllRatesAction')};
+  $('runAllRatesAction').onclick=function(){triggerWorkflow('rates.yml','تحديث أسعار البنوك (rates.yml)','runAllRatesAction')};
   if(getTok()){setHint();load()}
 })();
 </script>
