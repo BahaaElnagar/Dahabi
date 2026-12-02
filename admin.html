@@ -78,6 +78,13 @@ button:disabled{opacity:.5}
     <div class="hint" id="tokHint">بيتحفظ على جهازك بس. ما تبعتوش لأي حد.</div>
   </div>
 
+  <div class="card" id="actionBox">
+    <h2>تحديث يدوي عبر GitHub Actions</h2>
+    <div class="hint">يشغّل سير العمل (market.yml) مباشرة لتحديث الأسعار من المصدر دون الحاجة لفتح تبويب Actions.</div>
+    <button id="runMarketAction" type="button">تحديث الأسعار الآن (Action)</button>
+    <div class="msg" id="actionMsg"></div>
+  </div>
+
   <div class="card">
     <h2>٢) الأسعار</h2>
     <div class="hint">اكتب في الخانة اللي عايز تغيّرها بس، والباقي بيفضل زي ما هو. زر "تلقائي" بيخلّي التطبيق يحسب الخانة دي من الإنترنت.</div>
@@ -678,6 +685,34 @@ button:disabled{opacity:.5}
   $('save').onclick=save;
   $('reload').onclick=load;
   bkLoadAuto();
+  function actionMsg(t,ok){var m=$('actionMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+  function runMarketAction(){
+    var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}
+    if(!getTok()){actionMsg('اكتب مفتاح GitHub الأول.',false);return}
+    $('runMarketAction').disabled=true;
+    actionMsg('جاري إرسال أمر التشغيل إلى GitHub Actions…',true);
+    var url='https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/market.yml/dispatches';
+    fetch(url,{
+      method:'POST',
+      headers:Object.assign({'Content-Type':'application/json'},hdr()),
+      body:JSON.stringify({ref:'main'})
+    }).then(function(r){
+      if(r.status===204){
+        actionMsg('تم إرسال أمر التحديث بنجاح؛ سيظهر التشغيل في GitHub Actions ويحدّث market.json خلال لحظات.',true);
+        return null;
+      }
+      return r.json().catch(function(){return {}}).then(function(j){
+        if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية تشغيل Actions (لازم صلاحية Actions: Read and write).');
+        if(r.status===404)throw new Error('تعذّر العثور على market.yml أو المستودع.');
+        throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
+      });
+    }).catch(function(e){
+      actionMsg(e.message||'تعذّر الاتصال',false);
+    }).then(function(){
+      $('runMarketAction').disabled=false;
+    });
+  }
+  $('runMarketAction').onclick=runMarketAction;
   if(getTok()){setHint();load()}
 })();
 </script>
