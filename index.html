@@ -382,8 +382,12 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
   }
   function timeout(ms){return new Promise(function(_,r){setTimeout(function(){r(new Error('timeout'))},ms)})}
+  function withCacheBust(url){
+    var sep=url.indexOf('?')>=0?'&':'?';
+    return url+sep+'v='+Date.now();
+  }
   function getJSON(url){
-    return Promise.race([fetch(url,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}),timeout(9000)]);
+    return Promise.race([fetch(withCacheBust(url),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}),timeout(9000)]);
   }
 
   // ---- مصادر الأسعار (الأوقية بالدولار) ----
@@ -425,6 +429,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       setSocial(c.facebookUrl,c.youtubeUrl);ls('ckey',c.contactKey||'');
       ls('social',{fb:c.facebookUrl||'',yt:c.youtubeUrl||''});
       try{renderFx()}catch(e){}
+      scheduleRefresh();
     }).catch(function(){});
     return pc.then(loadMarket).then(function(M){
       var closed=marketClosed();
@@ -923,8 +928,13 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   render();
   setTab((location.hash||'').replace('#','')||ls('tab')||'gold');
   loadNews();setInterval(loadNews,10*60*1000);
-  refresh();
-  setInterval(function(){refresh()},Math.max(30,CFG.refreshSeconds)*1000);
+  var refreshTimer=null;
+  function scheduleRefresh(){
+    if(refreshTimer)clearInterval(refreshTimer);
+    var sec=Math.max(30,Number(CFG.refreshSeconds)||300);
+    refreshTimer=setInterval(function(){refresh()},sec*1000);
+  }
+  refresh().then(scheduleRefresh,scheduleRefresh);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
 
   if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
