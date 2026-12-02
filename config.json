@@ -17,39 +17,5 @@
   "facebookUrl": "https://www.facebook.com/shahedegy/",
   "youtubeUrl": "https://www.youtube.com/@shahedalyoum",
   "refreshSeconds": 300,
-  "contactKey": "4cbafcbc-3749-4104-946d-2316e9a0f35c",
-  "parallel": {
-    "name": "السوق الموازي",
-    "rates": {
-      "USD": [
-        55.78,
-        56.83
-      ],
-      "SAR": [
-        15.05,
-        15.2
-      ],
-      "EUR": [
-        61.85,
-        62.8
-      ],
-      "GBP": [
-        72.4,
-        73.55
-      ],
-      "AED": [
-        15.1,
-        15.35
-      ],
-      "KWD": [
-        180.25,
-        183.05
-      ],
-      "QAR": [
-        15.4,
-        15.6
-      ]
-    },
-    "updated": "01-12-2026 21:07"
-  }
+  "contactKey": "4cbafcbc-3749-4104-946d-2316e9a0f35c"
 }
