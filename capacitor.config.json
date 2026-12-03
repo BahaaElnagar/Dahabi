@@ -1,0 +1,7 @@
+{
+  "appId": "com.bahaa.dahabi",
+  "appName": "ذهبي",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

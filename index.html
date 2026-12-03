@@ -382,12 +382,11 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
   }
   function timeout(ms){return new Promise(function(_,r){setTimeout(function(){r(new Error('timeout'))},ms)})}
-  function withCacheBust(url){
-    var sep=url.indexOf('?')>=0?'&':'?';
-    return url+sep+'v='+Date.now();
-  }
+  var NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+  var DATA_BASE=NATIVE?'https://bahaaelnagar.github.io/Dahabi/':'';
   function getJSON(url){
-    return Promise.race([fetch(withCacheBust(url),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}),timeout(9000)]);
+    if(url.indexOf('http')!==0)url=DATA_BASE+url;
+    return Promise.race([fetch(url,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}),timeout(9000)]);
   }
 
   // ---- مصادر الأسعار (الأوقية بالدولار) ----
@@ -429,7 +428,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       setSocial(c.facebookUrl,c.youtubeUrl);ls('ckey',c.contactKey||'');
       ls('social',{fb:c.facebookUrl||'',yt:c.youtubeUrl||''});
       try{renderFx()}catch(e){}
-      scheduleRefresh();
     }).catch(function(){});
     return pc.then(loadMarket).then(function(M){
       var closed=marketClosed();
@@ -927,17 +925,27 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   setActive($('mSeg'),'data-m',S.metal);setActive($('tSeg'),'data-k',S.kind);
   render();
   setTab((location.hash||'').replace('#','')||ls('tab')||'gold');
-  loadNews();setInterval(loadNews,10*60*1000);
-  var refreshTimer=null;
-  function scheduleRefresh(){
-    if(refreshTimer)clearInterval(refreshTimer);
-    var sec=Math.max(30,Number(CFG.refreshSeconds)||300);
-    refreshTimer=setInterval(function(){refresh()},sec*1000);
+
+  // ---- إعلانات AdMob (داخل تطبيق Capacitor فقط). المعرّفات التالية تجريبية: استبدلها بمعرّفاتك الحقيقية قبل النشر ----
+  var ADMOB={banner:'ca-app-pub-3940256099942544/9214589741',interstitial:'ca-app-pub-3940256099942544/1033173712'};
+  function initAds(){
+    var A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!A)return;
+    A.initialize({initializeForTesting:false}).then(function(){
+      return A.requestConsentInfo().then(function(i){
+        if(i&&i.isConsentFormAvailable&&i.status==='REQUIRED')return A.showConsentForm();
+      }).catch(function(){});
+    }).then(function(){
+      A.addListener('bannerAdSizeChanged',function(sz){document.body.style.paddingBottom=(sz&&sz.height?sz.height:0)+'px'});
+      return A.showBanner({adId:ADMOB.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0});
+    }).catch(function(){});
   }
-  refresh().then(scheduleRefresh,scheduleRefresh);
+  loadNews();setInterval(loadNews,10*60*1000);
+  refresh();
+  setInterval(function(){refresh()},Math.max(30,CFG.refreshSeconds)*1000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
 
-  if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
+  if(NATIVE){initAds()}
+  else if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   }
 })();

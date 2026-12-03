@@ -78,14 +78,6 @@ button:disabled{opacity:.5}
     <div class="hint" id="tokHint">بيتحفظ على جهازك بس. ما تبعتوش لأي حد.</div>
   </div>
 
-  <div class="card" id="actionBox">
-    <h2>تحديث يدوي عبر GitHub Actions</h2>
-    <div class="hint">شغّل أي سير عمل مباشرة من لوحة التحكم دون الحاجة لفتح تبويب Actions.</div>
-    <button id="runMarketAction" type="button">تحديث أسعار السوق الآن (market.yml)</button>
-    <button class="sec" id="runAllRatesAction" type="button">تحديث أسعار البنوك الآن (rates.yml)</button>
-    <div class="msg" id="actionMsg"></div>
-  </div>
-
   <div class="card">
     <h2>٢) الأسعار</h2>
     <div class="hint">اكتب في الخانة اللي عايز تغيّرها بس، والباقي بيفضل زي ما هو. زر "تلقائي" بيخلّي التطبيق يحسب الخانة دي من الإنترنت.</div>
@@ -686,38 +678,6 @@ button:disabled{opacity:.5}
   $('save').onclick=save;
   $('reload').onclick=load;
   bkLoadAuto();
-  function actionMsg(t,ok){var m=$('actionMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
-  function triggerWorkflow(workflowFile,label,btnId){
-    var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}
-    if(!getTok()){actionMsg('اكتب مفتاح GitHub الأول.',false);return}
-    var mBtn=$('runMarketAction'),aBtn=$('runAllRatesAction');
-    if(mBtn)mBtn.disabled=true;
-    if(aBtn)aBtn.disabled=true;
-    actionMsg('جاري إرسال أمر تشغيل '+label+' إلى GitHub Actions…',true);
-    var url='https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+encodeURIComponent(workflowFile)+'/dispatches';
-    fetch(url,{
-      method:'POST',
-      headers:Object.assign({'Content-Type':'application/json'},hdr()),
-      body:JSON.stringify({ref:'main'})
-    }).then(function(r){
-      if(r.status===204){
-        actionMsg('تم إرسال أمر تشغيل '+label+' بنجاح؛ سيظهر التشغيل في GitHub Actions خلال لحظات.',true);
-        return null;
-      }
-      return r.json().catch(function(){return {}}).then(function(j){
-        if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية تشغيل Actions (لازم صلاحية Actions: Read and write).');
-        if(r.status===404)throw new Error('تعذّر العثور على '+workflowFile+' أو المستودع.');
-        throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
-      });
-    }).catch(function(e){
-      actionMsg(e.message||'تعذّر الاتصال',false);
-    }).then(function(){
-      if(mBtn)mBtn.disabled=false;
-      if(aBtn)aBtn.disabled=false;
-    });
-  }
-  $('runMarketAction').onclick=function(){triggerWorkflow('market.yml','تحديث أسعار السوق (market.yml)','runMarketAction')};
-  $('runAllRatesAction').onclick=function(){triggerWorkflow('rates.yml','تحديث أسعار البنوك (rates.yml)','runAllRatesAction')};
   if(getTok()){setHint();load()}
 })();
 </script>

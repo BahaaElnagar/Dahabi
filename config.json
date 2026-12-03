@@ -3,19 +3,103 @@
   "appName": "ذهبي",
   "defaultCurrency": "EGP",
   "goldSellPremiumPct": 3.8,
-  "goldSpreadPct": 0.69,
+  "goldSpreadPct": 0.86,
   "silverSellPremiumPct": 5.3,
   "silverSpreadPct": 3.8,
   "barFeePerGram": 0,
   "manual": {
     "usdRate": null,
     "xauUsd": null,
-    "gold24SellPerGram": 6571,
+    "gold24SellPerGram": 6560,
     "silver999SellPerGram": null,
     "xagUsd": null
   },
   "facebookUrl": "https://www.facebook.com/shahedegy/",
   "youtubeUrl": "https://www.youtube.com/@shahedalyoum",
   "refreshSeconds": 300,
-  "contactKey": "4cbafcbc-3749-4104-946d-2316e9a0f35c"
+  "contactKey": "4cbafcbc-3749-4104-946d-2316e9a0f35c",
+  "nbe": {
+    "name": "البنك الأهلي المصري",
+    "rates": {
+      "USD": [
+        53.97,
+        54.07
+      ],
+      "SAR": [
+        14.31,
+        14.41
+      ],
+      "EUR": [
+        58.73,
+        59.07
+      ],
+      "GBP": [
+        70.36,
+        70.8
+      ],
+      "AED": [
+        14.68,
+        14.72
+      ],
+      "KWD": [
+        169.61,
+        174.93
+      ],
+      "QAR": [
+        13.7,
+        14.83
+      ],
+      "OMR": [
+        138.08,
+        140.44
+      ],
+      "BHD": [
+        140.89,
+        143.4
+      ],
+      "JOD": [
+        75.25,
+        76.37
+      ],
+      "AUD": [
+        35.67,
+        35.99
+      ]
+    },
+    "updated": "01-12-2026 16:39"
+  },
+  "parallel": {
+    "name": "السوق الموازي",
+    "rates": {
+      "USD": [
+        55.78,
+        56.83
+      ],
+      "SAR": [
+        15.05,
+        15.2
+      ],
+      "EUR": [
+        61.85,
+        62.8
+      ],
+      "GBP": [
+        72.4,
+        73.55
+      ],
+      "AED": [
+        15.1,
+        15.35
+      ],
+      "KWD": [
+        180.25,
+        183.05
+      ],
+      "QAR": [
+        15.4,
+        15.6
+      ]
+    },
+    "updated": "01-12-2026 21:07"
+  }
 }
