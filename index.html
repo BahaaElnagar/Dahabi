@@ -1264,6 +1264,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   var initTab=(location.hash||'').replace('#','')||ls('tab')||'gold';
   if(initTab==='chart')initTab='gold';
   setTab(initTab);
+  if(initTab==='fx'||initTab==='news'||initTab==='contact')$('curBox').classList.add('hide');
 
   // ---- إعلانات AdMob (داخل تطبيق Capacitor فقط). المعرّفات التالية تجريبية: استبدلها بمعرّفاتك الحقيقية قبل النشر ----
   var ADMOB={banner:'ca-app-pub-3940256099942544/9214589741',interstitial:'ca-app-pub-3940256099942544/1033173712'};
