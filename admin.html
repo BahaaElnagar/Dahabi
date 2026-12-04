@@ -78,6 +78,14 @@ button:disabled{opacity:.5}
     <div class="hint" id="tokHint">بيتحفظ على جهازك بس. ما تبعتوش لأي حد.</div>
   </div>
 
+  <div class="card" id="actionsBox">
+    <h2>تحديث يدوي عبر GitHub Actions</h2>
+    <div class="hint">شغّل أي سير عمل مباشرة من لوحة التحكم دون الحاجة لفتح تبويب Actions.</div>
+    <button type="button" id="runMarket">تحديث أسعار السوق الآن (market.yml)</button>
+    <button type="button" class="sec" id="runRates">تحديث أسعار البنوك الآن (rates.yml)</button>
+    <div class="msg" id="wfMsg"></div>
+  </div>
+
   <div class="card">
     <h2>٢) الأسعار</h2>
     <div class="hint">اكتب في الخانة اللي عايز تغيّرها بس، والباقي بيفضل زي ما هو. زر "تلقائي" بيخلّي التطبيق يحسب الخانة دي من الإنترنت.</div>
@@ -211,8 +219,37 @@ button:disabled{opacity:.5}
   function setTok(t){try{localStorage.setItem('gh_token',t)}catch(e){}}
   function msg(t,ok){var m=$('msg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function hdr(){return {'Authorization':'Bearer '+getTok(),'Accept':'application/vnd.github+json'}}
-  function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,''))))}
+  function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/
+/g,''))))}
   function enc(s){return btoa(unescape(encodeURIComponent(s)))}
+
+  // ---- تشغيل GitHub Actions يدوياً (market.yml / rates.yml) ----
+  function wfMsg(t,ok){var m=$('wfMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+  function runWorkflow(wfFile,label,btn){
+    var t=$('tok').value.trim();if(t){setTok(t);$('tok').value='';setHint()}
+    if(!getTok()){wfMsg('اكتب مفتاح GitHub الأول في خانة مفتاح الدخول.',false);return}
+    var orig=btn.textContent;
+    btn.disabled=true;btn.textContent='جاري إرسال أمر التشغيل…';
+    fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/dispatches',{
+      method:'POST',
+      headers:Object.assign({'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},hdr()),
+      body:JSON.stringify({ref:'main'})
+    }).then(function(r){
+      if(r.status===204){
+        wfMsg('تم إرسال أمر تشغيل '+label+' ('+wfFile+') بنجاح؛ سيظهر التشغيل في GitHub Actions خلال لحظات.',true);
+        return;
+      }
+      return r.json().catch(function(){return {}}).then(function(j){
+        if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية تشغيل Actions. تأكد من تفعيل صلاحية workflow.');
+        if(r.status===404)throw new Error('ملف '+wfFile+' مش موجود في المستودع أو فرع main.');
+        throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
+      });
+    }).catch(function(e){
+      wfMsg(e.message||'تعذّر الاتصال بـ GitHub',false);
+    }).then(function(){
+      btn.disabled=false;btn.textContent=orig;
+    });
+  }
 
   function cairoNow(){
     try{var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),o={};
@@ -351,7 +388,8 @@ button:disabled{opacity:.5}
         else{out[id]=edits[id];names.push(URLS[id])}
       });
       if(Object.keys(bkE).length){applyBank(out,bkCur,bkE);names.push('أسعار '+BKN[bkCur])}
-      var body={message:'تحديث من لوحة التحكم: '+names.join('، '),content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      var body={message:'تحديث من لوحة التحكم: '+names.join('، '),content:enc(JSON.stringify(out,null,2)+'
+'),sha:x.sha,branch:'main'};
       return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
         return r.json().then(function(j){return {r:r,j:j,names:names,out:out}});
       });
@@ -383,7 +421,8 @@ button:disabled{opacity:.5}
         if(!(out.bankManual&&out.bankManual[slug]))throw new Error('مفيش تعديلات يدوية محفوظة لـ'+BKN[slug]+'.');
         delete out.bankManual[slug];if(!Object.keys(out.bankManual).length)delete out.bankManual;
       }
-      var body={message:'تحديث من لوحة التحكم: مسح أسعار '+BKN[slug]+' اليدوية',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      var body={message:'تحديث من لوحة التحكم: مسح أسعار '+BKN[slug]+' اليدوية',content:enc(JSON.stringify(out,null,2)+'
+'),sha:x.sha,branch:'main'};
       return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
         return r.json().then(function(j){return {r:r,j:j,out:out}});
       });
@@ -415,7 +454,8 @@ button:disabled{opacity:.5}
     return null;
   }
   function richInline(s,p){
-    var re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+?)\*\*|\*([^*\n]+?)\*/g,last=0,m,el;
+    var re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+?)\*\*|\*([^*
+]+?)\*/g,last=0,m,el;
     while((m=re.exec(s))){
       if(m.index>last)p.appendChild(document.createTextNode(s.slice(last,m.index)));
       if(m[2]){el=document.createElement('a');el.href=m[2];el.target='_blank';el.rel='noopener noreferrer';richInline(m[1],el)}
@@ -426,7 +466,8 @@ button:disabled{opacity:.5}
     if(last<s.length)p.appendChild(document.createTextNode(s.slice(last)));
   }
   function richRender(text,box){
-    var lines=String(text||'').replace(/\r/g,'').split('\n'),i=0,m;
+    var lines=String(text||'').replace(//g,'').split('
+'),i=0,m;
     var RH=/^(#{2,3})\s+(.+)$/,RL=/^[-•]\s+/,RQ=/^>\s?/,RV=/^\{\{video:(https?:\/\/[^\s}]+)\}\}\s*$/,RR=/^-{3,}\s*$/;
     function mk(tag,cls){var e=document.createElement(tag);if(cls)e.className=cls;box.appendChild(e);return e}
     function isBlock(L){return !L.trim()||RH.test(L)||RL.test(L)||RQ.test(L)||RV.test(L)||RR.test(L)}
@@ -455,10 +496,12 @@ button:disabled{opacity:.5}
       }
       if(RQ.test(L)){
         var q=[];while(i<lines.length&&RQ.test(lines[i])){q.push(lines[i].replace(RQ,''));i++}
-        richInline(q.join('\n'),mk('blockquote'));continue;
+        richInline(q.join('
+'),mk('blockquote'));continue;
       }
       var ps=[];while(i<lines.length&&!isBlock(lines[i])){ps.push(lines[i]);i++}
-      richInline(ps.join('\n'),mk('p'));
+      richInline(ps.join('
+'),mk('p'));
     }
   }
 
@@ -485,7 +528,8 @@ button:disabled{opacity:.5}
     });
   }
   function nPut(x,items,message){
-    var body={message:message,content:enc(JSON.stringify({items:items},null,2)+'\n'),branch:'main'};
+    var body={message:message,content:enc(JSON.stringify({items:items},null,2)+'
+'),branch:'main'};
     if(x.sha)body.sha=x.sha;
     return fetch(NAPI,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
       return r.json().then(function(j){
@@ -552,7 +596,8 @@ button:disabled{opacity:.5}
     }).catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)}).then(function(){$('nPub').disabled=false});
   }
   function nDelete(id,title){
-    if(!confirm('تحذف المنشور ده؟\n'+(title||'')))return;
+    if(!confirm('تحذف المنشور ده؟
+'+(title||'')))return;
     nmsg('جاري الحذف…',true);
     nFetch().then(function(x){
       return nPut(x,nDel(x.items,id),'حذف خبر');
@@ -592,27 +637,45 @@ button:disabled{opacity:.5}
   }
   function tbLines(prefix,ph){
     var v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
-    var ls=v.lastIndexOf('\n',a-1)+1,le=v.indexOf('\n',b);if(le<0)le=v.length;
+    var ls=v.lastIndexOf('
+',a-1)+1,le=v.indexOf('
+',b);if(le<0)le=v.length;
     var strip=/^(#{2,3}\s+|[-•]\s+|>\s?)/;
-    var out=v.slice(ls,le).split('\n').map(function(l){
+    var out=v.slice(ls,le).split('
+').map(function(l){
       if(l.indexOf(prefix)===0)return l.slice(prefix.length);          // ضغطة تانية بتشيل التنسيق
       l=l.replace(strip,'');
       if(!l.trim()&&ph)l=ph;
       return l.trim()?prefix+l:l;
-    }).join('\n');
+    }).join('
+');
     tbRep(ls,le,out,ls,ls+out.length);
   }
   function tbBlock(str){
     var v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
     var before=v.slice(0,a),after=v.slice(b);
-    var pre=!before?'':/\n\n$/.test(before)?'':/\n$/.test(before)?'\n':'\n\n';
-    var post=!after?'\n':/^\n\n/.test(after)?'':/^\n/.test(after)?'\n':'\n\n';
+    var pre=!before?'':/
+
+$/.test(before)?'':/
+$/.test(before)?'
+':'
+
+';
+    var post=!after?'
+':/^
+
+/.test(after)?'':/^
+/.test(after)?'
+':'
+
+';
     var ins=pre+str+post,p=a+ins.length;
     tbRep(a,b,ins,p,p);
   }
   function panelOpen(mode){
     pMode=mode;pRange=[ta.selectionStart,ta.selectionEnd];
-    var sel=ta.value.slice(pRange[0],pRange[1]).replace(/\n/g,' ');
+    var sel=ta.value.slice(pRange[0],pRange[1]).replace(/
+/g,' ');
     $('nPanel').style.display='block';
     $('pTextRow').style.display=mode==='link'?'block':'none';
     $('pUrlLbl').textContent=mode==='link'?'الرابط':'رابط الفيديو';
@@ -626,7 +689,8 @@ button:disabled{opacity:.5}
     if(!/^https?:\/\//i.test(url)){nmsg('الرابط لازم يبدأ بـ https://',false);$('pUrl').focus();return}
     url=url.replace(/\s/g,'%20').replace(/\)/g,'%29').replace(/\}/g,'%7D');
     if(pMode==='link'){
-      var t=$('pText').value.trim().replace(/[\[\]\n]/g,' ')||url;
+      var t=$('pText').value.trim().replace(/[\[\]
+]/g,' ')||url;
       var ins='['+t+']('+url+')',a=pRange[0],b=pRange[1],p=a+ins.length;
       tbRep(a,b,ins,p,p);
     }else{
@@ -670,6 +734,8 @@ button:disabled{opacity:.5}
     }
   });
 
+  $('runMarket').onclick=function(){runWorkflow('market.yml','تحديث أسعار السوق',this)};
+  $('runRates').onclick=function(){runWorkflow('rates.yml','تحديث أسعار البنوك',this)};
   $('nPub').onclick=nPublish;
   $('nCancel').onclick=function(){nReset();nmsg('اتلغى التعديل.',true)};
   $('nReload').onclick=function(){nmsg('جاري التحميل…',true);nLoad().then(function(){if($('nmsg').textContent==='جاري التحميل…')$('nmsg').className='msg'})};
