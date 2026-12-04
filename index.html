@@ -101,6 +101,15 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .tvcopy{text-align:center;margin-top:8px;font-size:12.5px}
 .tvcopy a{color:var(--muted);text-decoration:underline}
 .dbtn{width:100%;border:0;font:inherit;font-size:17px;cursor:pointer;text-align:start;position:relative}
+.dnav-title{font-weight:800;font-size:15px;color:var(--muted);margin:4px 2px 8px}
+.dnav-btn.on{background:var(--gold);color:#1a1405}
+.dnav-btn.on svg{color:#1a1405}
+.fxbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.fxquick{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+.fxquick button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:11px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.fxquick button.on{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
+.fxsel{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:11px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;min-width:138px}
+.fxsel:focus{outline:2px solid var(--gold)}
 .dbtn span{flex:1}
 .mdot2{width:10px;height:10px;border-radius:50%;background:var(--down);display:none}
 .mdot2.on{display:inline-block}
@@ -174,14 +183,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     </div>
   </header>
 
-  <div class="tabs" id="tabs">
-    <button data-t="gold" class="on">الذهب</button>
-    <button data-t="silver">الفضة</button>
-    <button data-t="bars">سبيكة وجنيه</button>
-    <button data-t="fx">العملات</button>
-    <button data-t="zakat">الزكاة</button>
-  </div>
-
   <div class="err" id="err"></div>
   <div class="status"><span><span class="dot" id="dot"></span><span id="stat">جاري التحميل…</span></span></div>
 
@@ -217,7 +218,10 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   <section id="p-fx" class="hide">
     <div class="status" style="margin-top:0"><span></span><span id="fxNote"></span></div>
     <h2>أسعار العملات في البنوك</h2>
-    <div class="seg" id="fxSeg" style="flex-wrap:wrap"></div>
+    <div class="fxbar" id="fxBar">
+      <div class="fxquick" id="fxQuick"></div>
+      <select class="fxsel" id="fxMore" aria-label="عملات أخرى"></select>
+    </div>
     <div class="thead" style="margin-top:10px"><span>البنك</span><span class="num">شراء</span><span class="num">بيع</span></div>
     <div id="fxRows"></div>
   </section>
@@ -328,6 +332,14 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 <div class="dov" id="dOv"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="القائمة">
   <div class="dhead"><b>القائمة</b><button class="dclose" id="dClose" type="button" aria-label="إغلاق">✕</button></div>
+  <div class="dnav" id="dNav">
+    <div class="dnav-title">الأقسام</div>
+    <button class="dlink dbtn dnav-btn on" data-nav="gold" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h5"/></svg><span>أسعار الذهب</span></button>
+    <button class="dlink dbtn dnav-btn" data-nav="silver" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg><span>أسعار الفضة</span></button>
+    <button class="dlink dbtn dnav-btn" data-nav="fx" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>أسعار الدولار والعملات</span></button>
+    <button class="dlink dbtn dnav-btn" data-nav="bars" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17 9 7h6l3 10Z"/><path d="M4 20h16"/></svg><span>أسعار السبائك والجنيهات الذهب</span></button>
+    <button class="dlink dbtn dnav-btn" data-nav="zakat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/></svg><span>حاسبة الزكاة</span></button>
+  </div>
   <button class="dlink dbtn" id="dmTheme" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>الوضع الفاتح</span><i class="tsw" aria-hidden="true"></i></button>
   <button class="dlink dbtn" id="dmNews" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h12a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>آخر الأخبار</span><i class="mdot2" id="newsDot"></i></button>
   <button class="dlink dbtn" id="dmChart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 8H5v6h2M17 3v18M17 7h-2v8h2M12 6v13M12 10h-2v5h2"/></svg><span>ذهب مباشر</span></button>
@@ -636,12 +648,21 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){b.classList.toggle('on',b.getAttribute(attr)===String(val))});
   }
   var TABS=['gold','silver','bars','fx','zakat','news','contact','chart'];
+  function syncDrawerNav(t){
+    var box=$('dNav');
+    if(!box)return;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-nav]'),function(b){
+      b.classList.toggle('on',b.getAttribute('data-nav')===t);
+    });
+  }
   function setTab(t,fromPop){
     if(TABS.indexOf(t)<0)t='gold';
     var prevTab=S.tab;
-    S.tab=t;setActive($('tabs'),'data-t',t);
+    S.tab=t;
+    if($('tabs'))setActive($('tabs'),'data-t',t);
+    syncDrawerNav(t);
     TABS.forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
-    $('curBox').classList.toggle('hide',t==='fx'||t==='news'||t==='contact'||t==='chart');
+    $('curBox').classList.toggle('hide',t!=='fx');
     if(t==='fx')renderFx();
     if(t==='zakat')renderZakat();
     NEWS.view=(t==='news');
@@ -683,12 +704,29 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     if(m)return m[1]+'/'+m[2]+'/'+m[3]+' '+m[4]+':'+m[5];
     return u;
   }
-  function renderFx(){
-    var seg=$('fxSeg');
-    if(!seg.firstChild){
-      seg.innerHTML=Object.keys(FXN).map(function(k){return '<button data-f="'+k+'"'+(k===FX.cur?' class="on"':'')+'>'+FXN[k]+'</button>'}).join('');
+  var FX_PIN=['USD','SAR','EUR'];
+  function initFxControls(){
+    var q=$('fxQuick'),sel=$('fxMore');
+    if(q&&!q.firstChild){
+      q.innerHTML=FX_PIN.map(function(k){return '<button type="button" data-f="'+k+'"'+(k===FX.cur?' class="on"':'')+'>'+FXN[k]+'</button>'}).join('');
     }
-    setActive(seg,'data-f',FX.cur);
+    if(sel&&!sel.firstChild){
+      var others=Object.keys(FXN).filter(function(k){return FX_PIN.indexOf(k)<0});
+      sel.innerHTML='<option value="">عملات أخرى…</option>'+others.map(function(k){return '<option value="'+k+'">'+FXN[k]+'</option>'}).join('');
+    }
+  }
+  function syncFxControls(){
+    initFxControls();
+    var q=$('fxQuick'),sel=$('fxMore');
+    if(q)setActive(q,'data-f',FX.cur);
+    if(sel){
+      var isOther=FX_PIN.indexOf(FX.cur)<0;
+      sel.value=isOther?FX.cur:'';
+      sel.classList.toggle('on',isOther);
+    }
+  }
+  function renderFx(){
+    syncFxControls();
     var banks={};
     var src=(FX.data&&FX.data.banks)||{};
     Object.keys(src).forEach(function(k){var b=src[k];banks[k]=Object.assign({},b,{rates:Object.assign({},b.rates||{})})});
@@ -727,7 +765,15 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   function loadFx(){
     getJSON('bank-rates.json?t='+Date.now()).then(function(d){FX.data=d;ls('fx',d);renderFx()},function(){renderFx()});
   }
-  $('fxSeg').addEventListener('click',function(e){var f=e.target.getAttribute('data-f');if(!f)return;FX.cur=f;renderFx();saveUi()});
+  if($('fxQuick'))$('fxQuick').addEventListener('click',function(e){
+    var b=e.target.closest('[data-f]');if(!b)return;
+    var f=b.getAttribute('data-f');if(!f)return;
+    FX.cur=f;renderFx();saveUi();
+  });
+  if($('fxMore'))$('fxMore').addEventListener('change',function(){
+    var f=this.value;if(!f)return;
+    FX.cur=f;renderFx();saveUi();
+  });
   FX.data=ls('fx');renderFx();loadFx();
   setInterval(loadFx,30*60*1000);
 
@@ -897,6 +943,13 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   }
   $('menuBtn').addEventListener('click',function(){$('drawer').classList.contains('on')?closeDrawer():openDrawer()});
   $('dClose').addEventListener('click',closeDrawer);
+  if($('dNav'))$('dNav').addEventListener('click',function(e){
+    var b=e.target.closest('[data-nav]');
+    if(!b)return;
+    var target=b.getAttribute('data-nav');
+    closeDrawer();
+    setTab(target);
+  });
   $('dmNews').addEventListener('click',function(){closeDrawer();setTab('news')});
   $('dmChart').addEventListener('click',function(){closeDrawer();setTab('chart')});
   if($('chartBack'))$('chartBack').addEventListener('click',function(){
