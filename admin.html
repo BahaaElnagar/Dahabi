@@ -143,6 +143,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <div class="fr"><input id="silver999SellPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 79.75"><button type="button" class="mini" data-auto="silver999SellPerGram">تلقائي</button></div>
     <div class="cur" id="c_silver999SellPerGram"></div>
 
+    <label>سعر جرام الفضة عيار 999 شراء</label>
+    <div class="fr"><input id="silver999BuyPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 76.72"><button type="button" class="mini" data-auto="silver999BuyPerGram">تلقائي</button></div>
+    <div class="cur" id="c_silver999BuyPerGram"></div>
+
     <div class="calcBox" id="gold24Calc">الحساب التقديري لعيار 24 بالجنيه: جاري الحساب…</div>
 
     <h2 style="margin-top:16px">٣) الهامش والفروق (٪)</h2>
@@ -158,7 +162,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
   <div class="card" id="banksCard">
     <h2>أسعار البنوك (يدوي)</h2>
-    <div class="hint">اختار البنك واكتب اللي عايز تغيّره بس، وباقي الخانات بتفضل زي ما هي. كل العملات (١١ عملة) متاحة.</div>
+    <div class="hint">اختار البنك واكتب اللي عايز تغيّره بس، وباقي الخانات بتفضل زي ما هي. الدولار والريال والدرهم والجنيه وباقي العملات متاحة.</div>
     <label>البنك</label>
     <select id="bkSel">
       <option value="nbe">البنك الأهلي المصري</option>
@@ -251,9 +255,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
     usdRate:'سعر الدولار',
     gold24SellPerGram:'سعر جرام عيار 24 بيع',
     gold24BuyPerGram:'سعر جرام عيار 24 شراء',
-    silver999SellPerGram:'سعر جرام الفضة'
+    silver999SellPerGram:'سعر جرام الفضة عيار 999 بيع',
+    silver999BuyPerGram:'سعر جرام الفضة عيار 999 شراء'
   };
-  var FXN={USD:'دولار أمريكي',SAR:'ريال سعودي',EUR:'يورو',GBP:'جنيه إسترليني',AED:'درهم إماراتي',KWD:'دينار كويتي',QAR:'ريال قطري',OMR:'ريال عماني',BHD:'دينار بحريني',JOD:'دينار أردني',AUD:'دولار أسترالي'};
+  var FXN={
+    USD:'دولار أمريكي (USD)',
+    SAR:'ريال سعودي (SAR)',
+    AED:'درهم إماراتي (AED)',
+    EGP:'جنيه مصري (EGP)',
+    EUR:'يورو (EUR)',
+    GBP:'جنيه إسترليني (GBP)',
+    KWD:'دينار كويتي (KWD)',
+    QAR:'ريال قطري (QAR)',
+    OMR:'ريال عماني (OMR)',
+    BHD:'دينار بحريني (BHD)',
+    JOD:'دينار أردني (JOD)',
+    AUD:'دولار أسترالي (AUD)'
+  };
   var OWN={nbe:'البنك الأهلي المصري',parallel:'السوق الموازي'};
   var BKN={nbe:'البنك الأهلي',cbe:'البنك المركزي',parallel:'السوق الموازي',banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية'};
   var BK={};

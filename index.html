@@ -161,6 +161,11 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 #dmTheme[aria-checked="true"] .tsw::after{background:#fff;transform:translateX(-18px)}
 #dmTheme:focus-visible{outline:2px solid var(--gold)}
 .dplink{display:block;text-align:center;margin-top:10px;font-size:13px;color:var(--muted)}
+
+.flagIc{display:inline-flex;align-items:center;justify-content:center;width:20px;height:14px;border-radius:3px;overflow:hidden;flex:0 0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.16);vertical-align:middle}
+.flagIc svg{width:100%;height:100%;display:block}
+.cur button{display:inline-flex;align-items:center;gap:5px}
+.fxLabelBox{display:inline-flex;align-items:center;gap:7px}
 </style>
 </head>
 <body>
@@ -180,10 +185,10 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       <span class="brand" id="brand">ذهبي</span>
     </div>
     <div class="cur" id="curBox">
-      <button data-c="EGP">جنيه</button>
-      <button data-c="SAR">ريال</button>
-      <button data-c="AED">درهم</button>
-      <button data-c="USD">دولار</button>
+      <button data-c="EGP"><span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="5.34" fill="#ce1126"/><rect y="5.34" width="24" height="5.33" fill="#fff"/><rect y="10.67" width="24" height="5.33" fill="#000"/><circle cx="12" cy="8" r="1.9" fill="#c09300"/></svg></span><span>جنيه</span></button>
+      <button data-c="SAR"><span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#165b33"/><path d="M5 6.4h14M6.5 4.9h11M7.5 11.4h9" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><rect x="6" y="12.5" width="12" height="1.1" fill="#fff"/></svg></span><span>ريال</span></button>
+      <button data-c="AED"><span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="5.34" fill="#00732f"/><rect y="5.34" width="24" height="5.33" fill="#fff"/><rect y="10.67" width="24" height="5.33" fill="#000"/><rect width="6.2" height="16" fill="#ff0000"/></svg></span><span>درهم</span></button>
+      <button data-c="USD"><span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#b22234"/><path d="M0 2.3h24M0 5.4h24M0 8.5h24M0 11.6h24M0 14.7h24" stroke="#fff" stroke-width="1.3"/><rect width="10.5" height="8.6" fill="#3c3b6e"/><circle cx="3" cy="2.5" r=".9" fill="#fff"/><circle cx="7.5" cy="2.5" r=".9" fill="#fff"/><circle cx="5.2" cy="4.3" r=".9" fill="#fff"/><circle cx="3" cy="6.1" r=".9" fill="#fff"/><circle cx="7.5" cy="6.1" r=".9" fill="#fff"/></svg></span><span>دولار</span></button>
     </div>
   </header>
 
@@ -229,7 +234,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     <div class="status" style="margin-top:0"><span></span><span id="fxNote"></span></div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 8px">
       <h2 style="margin:0">أسعار العملات في البنوك</h2>
-      <span id="fxCurLabel" style="font-size:15px;font-weight:800;color:var(--gold)">دولار أمريكي</span>
+      <span class="fxLabelBox" id="fxCurLabel" style="font-size:15px;font-weight:800;color:var(--gold)">دولار أمريكي</span>
     </div>
     <div class="fxbar" id="fxBar">
       <select class="fxsel" id="fxMore" style="width:100%" aria-label="اختر العملة"></select>
@@ -732,7 +737,15 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 
 
   // ---- أسعار البنوك (بيتحدّث كل ساعتين من bank-rates.json) ----
-  var FXN={USD:'دولار أمريكي',SAR:'ريال سعودي',EUR:'يورو',GBP:'جنيه إسترليني',AED:'درهم إماراتي',KWD:'دينار كويتي',QAR:'ريال قطري',OMR:'ريال عماني',BHD:'دينار بحريني',JOD:'دينار أردني',AUD:'دولار أسترالي'};
+  var FXN={USD:'دولار أمريكي (USD)',SAR:'ريال سعودي (SAR)',AED:'درهم إماراتي (AED)',EGP:'جنيه مصري (EGP)',EUR:'يورو',GBP:'جنيه إسترليني',KWD:'دينار كويتي',QAR:'ريال قطري',OMR:'ريال عماني',BHD:'دينار بحريني',JOD:'دينار أردني',AUD:'دولار أسترالي'};
+  var FX_FLAGS={
+    USD:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#b22234"/><path d="M0 2.3h24M0 5.4h24M0 8.5h24M0 11.6h24M0 14.7h24" stroke="#fff" stroke-width="1.3"/><rect width="10.5" height="8.6" fill="#3c3b6e"/><circle cx="3" cy="2.5" r=".9" fill="#fff"/><circle cx="7.5" cy="2.5" r=".9" fill="#fff"/><circle cx="5.2" cy="4.3" r=".9" fill="#fff"/><circle cx="3" cy="6.1" r=".9" fill="#fff"/><circle cx="7.5" cy="6.1" r=".9" fill="#fff"/></svg></span>',
+    SAR:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#165b33"/><path d="M5 6.4h14M6.5 4.9h11M7.5 11.4h9" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><rect x="6" y="12.5" width="12" height="1.1" fill="#fff"/></svg></span>',
+    AED:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="5.34" fill="#00732f"/><rect y="5.34" width="24" height="5.33" fill="#fff"/><rect y="10.67" width="24" height="5.33" fill="#000"/><rect width="6.2" height="16" fill="#ff0000"/></svg></span>',
+    EGP:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="5.34" fill="#ce1126"/><rect y="5.34" width="24" height="5.33" fill="#fff"/><rect y="10.67" width="24" height="5.33" fill="#000"/><circle cx="12" cy="8" r="1.9" fill="#c09300"/></svg></span>',
+    EUR:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#003399"/><circle cx="12" cy="8" r="4.5" fill="none" stroke="#ffcc00" stroke-width="1.3" stroke-dasharray="1.1 1.25"/></svg></span>',
+    GBP:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#012169"/><path d="M0 0L24 16M24 0L0 16" stroke="#fff" stroke-width="2.6"/><path d="M0 0L24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.4"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="4.2"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="2.4"/></svg></span>'
+  };
   var FX={cur:'USD',data:null};
   var BNAME={banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية',cbe:'البنك المركزي المصري'};
   var ALWAYS={cbe:'البنك المركزي المصري',parallel:'السوق الموازي'};   // صفوف بتظهر دايمًا حتى لو لسه فاضية
@@ -755,7 +768,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     var sel=$('fxMore');
     if(sel)sel.value=FX.cur;
     var lbl=$('fxCurLabel');
-    if(lbl)lbl.textContent=FXN[FX.cur]||FX.cur;
+    if(lbl)lbl.innerHTML=(FX_FLAGS[FX.cur]||'')+'<span>'+(FXN[FX.cur]||FX.cur)+'</span>';
   }
   function renderFx(){
     syncFxControls();
