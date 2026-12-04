@@ -20,9 +20,15 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"
 .app{max-width:620px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
 .brand{font-size:26px;font-weight:800;color:var(--gold);letter-spacing:.5px}
-.cur{display:flex;gap:4px;background:var(--panel);border-radius:999px;padding:4px}
-.cur button{border:0;background:transparent;color:var(--muted);padding:6px 9px;border-radius:999px;font:inherit;font-size:13.5px;cursor:pointer}
-.cur button.on{background:var(--gold);color:#1a1405;font-weight:700}
+.curdd{position:relative;flex:none}
+.curdd-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 11px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.curdd-btn:focus{outline:2px solid var(--gold)}
+.curdd-main{display:inline-flex;align-items:center;gap:6px}
+.curdd-chev{color:var(--gold);font-size:11px;line-height:1}
+.curdd-menu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;min-width:142px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px;z-index:40;box-shadow:0 10px 26px rgba(0,0,0,.38);display:none}
+.curdd.open .curdd-menu{display:block}
+.curdd-opt{width:100%;display:flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--ink);padding:8px 10px;border-radius:9px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;text-align:start;white-space:nowrap}
+.curdd-opt:hover,.curdd-opt.on{background:var(--panel2);color:var(--gold);font-weight:700}
 .tabs{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:999px;margin-bottom:12px}
 .tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:11px 6px;border-radius:999px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .tabs button.on{background:var(--gold);color:#1a1405;box-shadow:0 0 14px rgba(242,191,42,.35)}
@@ -163,7 +169,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 .dplink{display:block;text-align:center;margin-top:10px;font-size:13px;color:var(--muted)}
 
 .flag{width:20px;height:14px;border-radius:3px;flex:none;display:inline-block;vertical-align:middle;box-shadow:0 0 0 1px rgba(128,128,128,.25)}
-.cur button{display:inline-flex;align-items:center;gap:5px}
 .fxdd{position:relative;width:100%}
 .fxdd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 12px;border-radius:11px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-align:start}
 .fxdd-btn:focus{outline:2px solid var(--gold)}
@@ -191,11 +196,12 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       </svg>
       <span class="brand" id="brand">ذهبي</span>
     </div>
-    <div class="cur" id="curBox">
-      <button data-c="EGP"><svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="4.67" y="0" fill="#ce1126"/><rect width="20" height="4.67" y="4.67" fill="#ffffff"/><rect width="20" height="4.66" y="9.33" fill="#000000"/><circle cx="10" cy="7" r="1.5" fill="#c09300"/></svg><span>جنيه</span></button>
-      <button data-c="SAR"><svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="14" fill="#006c35"/><rect x="4" y="6.3" width="12" height="1.4" rx="0.5" fill="#ffffff"/><rect x="12.5" y="9.2" width="3.5" height="0.9" rx="0.4" fill="#ffffff"/></svg><span>ريال</span></button>
-      <button data-c="AED"><svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect x="5" y="0" width="15" height="4.67" fill="#00732f"/><rect x="5" y="4.67" width="15" height="4.67" fill="#ffffff"/><rect x="5" y="9.33" width="15" height="4.66" fill="#000000"/><rect x="0" y="0" width="5" height="14" fill="#ff0000"/></svg><span>درهم</span></button>
-      <button data-c="USD"><svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="14" fill="#ffffff"/><rect width="20" height="1.08" y="0" fill="#b22234"/><rect width="20" height="1.08" y="2.15" fill="#b22234"/><rect width="20" height="1.08" y="4.31" fill="#b22234"/><rect width="20" height="1.08" y="6.46" fill="#b22234"/><rect width="20" height="1.08" y="8.62" fill="#b22234"/><rect width="20" height="1.08" y="10.77" fill="#b22234"/><rect width="20" height="1.08" y="12.92" fill="#b22234"/><rect width="8.5" height="7.54" fill="#3c3b6e"/><circle cx="2.1" cy="1.9" r="0.6" fill="#fff"/><circle cx="4.25" cy="1.9" r="0.6" fill="#fff"/><circle cx="6.4" cy="1.9" r="0.6" fill="#fff"/><circle cx="3.18" cy="3.77" r="0.6" fill="#fff"/><circle cx="5.32" cy="3.77" r="0.6" fill="#fff"/><circle cx="2.1" cy="5.65" r="0.6" fill="#fff"/><circle cx="4.25" cy="5.65" r="0.6" fill="#fff"/><circle cx="6.4" cy="5.65" r="0.6" fill="#fff"/></svg><span>دولار</span></button>
+    <div class="curdd" id="curBox">
+      <button type="button" class="curdd-btn" id="curDdBtn" aria-haspopup="listbox" aria-expanded="false">
+        <span class="curdd-main" id="curDdVal"></span>
+        <span class="curdd-chev" aria-hidden="true">▼</span>
+      </button>
+      <div class="curdd-menu" id="curDdMenu" role="listbox" aria-label="اختر العملة"></div>
     </div>
   </header>
 
@@ -740,9 +746,50 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     }
   }
   function saveUi(){ls('ui',{m:S.metal,k:S.kind,w:S.weight,f:FX.cur})}
-  $('curBox').addEventListener('click',function(e){
-    var c=e.target.getAttribute('data-c');if(!c)return;
-    S.cur=c;ls('cur',c);setActive($('curBox'),'data-c',c);render();
+  function curFlagLabel(c){
+    return (CUR_FLAG_SVG[c]||'')+'<span>'+(CUR_LABEL[c]||c)+'</span>';
+  }
+  function closeCurDd(){
+    var dd=$('curBox'),btn=$('curDdBtn');
+    if(dd)dd.classList.remove('open');
+    if(btn)btn.setAttribute('aria-expanded','false');
+  }
+  function initCurDd(){
+    var menu=$('curDdMenu');
+    if(menu&&!menu.firstChild){
+      menu.innerHTML=Object.keys(CUR_LABEL).map(function(c){
+        return '<button type="button" class="curdd-opt" role="option" data-c="'+c+'">'+curFlagLabel(c)+'</button>';
+      }).join('');
+    }
+  }
+  function syncCurDd(){
+    initCurDd();
+    var val=$('curDdVal');
+    if(val)val.innerHTML=curFlagLabel(S.cur);
+    var menu=$('curDdMenu');
+    if(menu){
+      Array.prototype.forEach.call(menu.querySelectorAll('[data-c]'),function(b){
+        var active=b.getAttribute('data-c')===S.cur;
+        b.classList.toggle('on',active);
+        b.setAttribute('aria-selected',active?'true':'false');
+      });
+    }
+  }
+  if($('curDdBtn'))$('curDdBtn').addEventListener('click',function(e){
+    e.stopPropagation();
+    var dd=$('curBox');if(!dd)return;
+    var open=!dd.classList.contains('open');
+    dd.classList.toggle('open',open);
+    this.setAttribute('aria-expanded',open?'true':'false');
+  });
+  if($('curDdMenu'))$('curDdMenu').addEventListener('click',function(e){
+    var opt=e.target.closest('[data-c]');if(!opt)return;
+    var c=opt.getAttribute('data-c');if(!c)return;
+    S.cur=c;ls('cur',c);closeCurDd();syncCurDd();render();
+  });
+  document.addEventListener('click',function(e){
+    var dd=$('curBox');
+    if(dd&&dd.classList.contains('open')&&!dd.contains(e.target))closeCurDd();
   });
   $('mSeg').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(!m)return;S.metal=m;setActive($('mSeg'),'data-m',m);renderBars();saveUi()});
   $('tSeg').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;S.kind=k;setActive($('tSeg'),'data-k',k);renderBars();saveUi()});
@@ -1239,7 +1286,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   var so=ls('social');if(so)setSocial(so.fb,so.yt)
   var cc=ls('cur');
   if(cc&&CUR_LABEL[cc])S.cur=cc;
-  setActive($('curBox'),'data-c',S.cur);
+  syncCurDd();
   var ui=ls('ui');
   if(ui){if(ui.m==='gold'||ui.m==='silver')S.metal=ui.m;if(ui.k==='bar'||ui.k==='pound')S.kind=ui.k;if(ui.w>0)S.weight=ui.w;if(ui.f&&FXN[ui.f])FX.cur=ui.f}
   setActive($('mSeg'),'data-m',S.metal);setActive($('tSeg'),'data-k',S.kind);
