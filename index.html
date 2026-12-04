@@ -569,13 +569,17 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   function fmtStamp(ts){
     if(!ts)return '';
     var dt=new Date(ts);if(isNaN(dt))return '';
-    var loc=localLocale();
     try{
-      return dt.toLocaleDateString(loc||'en-GB',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+
-             dt.toLocaleTimeString(loc||'en-GB',{hour:'2-digit',minute:'2-digit',hour12:false});
-    }catch(e){
-      return dt.toLocaleDateString('en-GB')+' '+dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false});
-    }
+      var p={};
+      new Intl.DateTimeFormat('en-US',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
+        .formatToParts(dt).forEach(function(x){p[x.type]=x.value});
+      var hr=(p.hour==='24')?'00':p.hour;
+      if(p.day&&p.month&&p.year&&hr&&p.minute){
+        return p.day+'/'+p.month+'/'+p.year+' '+hr+':'+p.minute;
+      }
+    }catch(e){}
+    return dt.getDate()+'/'+(dt.getMonth()+1)+'/'+dt.getFullYear()+' '+
+           String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');
   }
   function renderStatus(){
     var d=$('dot'),st=$('stat'),up=$('upd'),sup=$('supd');
