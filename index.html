@@ -432,33 +432,41 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       ls('social',{fb:c.facebookUrl||'',yt:c.youtubeUrl||''});
       try{renderFx()}catch(e){}
     }).catch(function(){});
+    var ghUpdatedAt=0;
     return pc.then(loadMarket).then(function(M){
       var closed=marketClosed();
+      if(M&&typeof M==='object'){
+        ghUpdatedAt=Date.parse(M.updatedAt||M.fetchedAt||M.generatedAt||M.checked||'')||0;
+      }
       function metal(key,sym,label){
         var e=mp(M,key),age=e?Date.now()-Date.parse(e.checked||e.at):Infinity;
+        var eTs=e?(Date.parse(e.at||e.checked)||ghUpdatedAt||0):0;
         var setNewest=function(ts){if(key==='xau')newestGold=Math.max(newestGold,ts);else newestSilver=Math.max(newestSilver,ts)};
-        if(e&&(closed||(age<FRESH_MS&&e.ok!==false))){S[key]=e.price;setNewest(Date.parse(e.at)||0);return Promise.resolve()}
+        if(e&&(closed||(age<FRESH_MS&&e.ok!==false))){S[key]=e.price;setNewest(eTs);return Promise.resolve()}
         if(closed&&S[key])return Promise.resolve();            // السوق مقفول: نفضل على آخر سعر
         // market.json قديم أو ناقص والسوق مفتوح: احتياطي مباشر
         return fetchMetal(sym).then(function(p){S[key]=p;if(key==='xau')usedGoldFallback=true;else usedSilverFallback=true},function(){
-          if(e){S[key]=e.price;setNewest(Date.parse(e.at)||0)}
+          if(e){S[key]=e.price;setNewest(eTs)}
           else if(!S[key])errs.push(label);
         });
       }
       var u=mp(M,'usdEgp'),pUsd;
       if(u&&usdWindow()&&(u.ok===false||Date.now()-Date.parse(u.checked||u.at)>=FRESH_MS))u=null;   // المفروض يتحدّث كل 15 دقيقة في ساعات البنوك، لو قديم نروح للاحتياطي
-      if(u){S.rates={EGP:u.price,SAR:3.75,AED:AED_PEG};S.ratesAt=Date.now();pUsd=Promise.resolve()}   // الريال مربوط بالدولار على 3.75
+      if(u){S.rates={EGP:u.price,SAR:3.75,AED:AED_PEG};S.ratesAt=Date.parse(u.at||u.checked)||ghUpdatedAt||Date.now();pUsd=Promise.resolve()}   // الريال مربوط بالدولار على 3.75
       else pUsd=fetchRates().catch(function(){if(!S.rates)errs.push('سعر الصرف')});
       return Promise.all([metal('xau','XAU','الذهب'),metal('xag','XAG','الفضة'),pUsd]);
     }).then(function(){
       var prevAt=S.at,prevSilverAt=S.silverAt;
-      if(usedGoldFallback){S.at=Date.now()}
-      else if(newestGold){S.at=newestGold}
-      else if(!S.at&&(S.xau||(CFG.manual&&(CFG.manual.gold24SellPerGram||CFG.manual.xauUsd||CFG.manual.usdRate)))){S.at=Date.now()}
+      var fallbackGhTs=ghUpdatedAt||prevAt||0;
+      if(newestGold){S.at=newestGold}
+      else if(usedGoldFallback&&fallbackGhTs){S.at=fallbackGhTs}
+      else if(!S.at&&(S.xau||(CFG.manual&&(CFG.manual.gold24SellPerGram||CFG.manual.xauUsd||CFG.manual.usdRate)))){S.at=ghUpdatedAt||Date.now()}
       if(!S.at&&prevAt)S.at=prevAt;
-      if(usedSilverFallback){S.silverAt=Date.now()}
-      else if(newestSilver){S.silverAt=newestSilver}
-      else if(!S.silverAt&&(S.xag||(CFG.manual&&(CFG.manual.silver999SellPerGram||CFG.manual.xagUsd||CFG.manual.usdRate)))){S.silverAt=Date.now()}
+
+      var fallbackSilverGhTs=ghUpdatedAt||prevSilverAt||0;
+      if(newestSilver){S.silverAt=newestSilver}
+      else if(usedSilverFallback&&fallbackSilverGhTs){S.silverAt=fallbackSilverGhTs}
+      else if(!S.silverAt&&(S.xag||(CFG.manual&&(CFG.manual.silver999SellPerGram||CFG.manual.xagUsd||CFG.manual.usdRate)))){S.silverAt=ghUpdatedAt||Date.now()}
       if(!S.silverAt&&prevSilverAt)S.silverAt=prevSilverAt;
       S.live=errs.length===0;
       ls('cache',{xau:S.xau,xag:S.xag,rates:S.rates,ratesAt:S.ratesAt,at:S.at,silverAt:S.silverAt});
@@ -970,20 +978,13 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       return;
     }
     if(kind==='silver'){
-      S.silverAt=Date.now();
       refresh();
       return;
     }
     if(kind==='gold'){
-      var nowTs=Date.now();
-      S.at=nowTs;
-      S.silverAt=nowTs;
       refresh();
       return;
     }
-    var syncTs=Date.now();
-    S.at=syncTs;
-    S.silverAt=syncTs;
     refresh();
     loadFx();
   };
