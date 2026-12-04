@@ -14,7 +14,8 @@
 html[data-theme="light"]{--bg:#f7f2e3;--panel:#fffdf6;--panel2:#f0e8cf;--ink:#2a2412;--muted:#6d6445;--gold:#9a6c00;--gold-d:#7a5406;--line:#ddd2ae;--up:#15803d;--down:#dc2626;color-scheme:light}
 html[data-theme="light"] .err{background:#fde8e8;color:#991b1b}
 html[data-theme="light"] .dov{background:rgba(40,30,10,.45)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable="true"]{user-select:text;-webkit-user-select:text}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.5}
 .app{max-width:620px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
@@ -607,6 +608,28 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     up.textContent=S.at?('آخر تحديث الذهب: '+fmtStamp(S.at)):'';
     if(sup)sup.textContent=sTs?('آخر تحديث الفضة: '+fmtStamp(sTs)):'';
   }
+
+  // ---- منع تحديد/نسخ النصوص (مع إبقاء حقول الإدخال قابلة للكتابة والنسخ) ----
+  function isEditableTarget(el){
+    if(!el||!el.closest)return false;
+    return !!el.closest('input,textarea,[contenteditable="true"]');
+  }
+  document.addEventListener('copy',function(e){
+    if(isEditableTarget(e.target))return;
+    e.preventDefault();
+  });
+  document.addEventListener('cut',function(e){
+    if(isEditableTarget(e.target))return;
+    e.preventDefault();
+  });
+  document.addEventListener('contextmenu',function(e){
+    if(isEditableTarget(e.target))return;
+    e.preventDefault();
+  });
+  document.addEventListener('selectstart',function(e){
+    if(isEditableTarget(e.target))return;
+    e.preventDefault();
+  });
 
   // ---- الأحداث ----
   function setActive(box,attr,val){
