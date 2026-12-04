@@ -949,8 +949,24 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   // ربط التحديث التلقائي وأزرار لوحة التحكم (تحديث اسعار الذهب / تحديث اسعار البنوك)
   window.__DAHABI_SYNC__=function(kind){
     if(kind==='fx'||kind==='banks'){
-      try{var raw=localStorage.getItem('fx');if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object'){parsed.manualUpdatedAt=Date.now();FX.data=parsed;ls('fx',parsed)}}}catch(e){}
-      loadFx();
+      var syncFxTs=Date.now();
+      try{
+        var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
+        var next=(base&&typeof base==='object')?Object.assign({},base):{};
+        next.manualUpdatedAt=syncFxTs;
+        FX.data=next;
+        ls('fx',next);
+      }catch(e){}
+      renderFx();
+      getJSON('bank-rates.json?t='+Date.now()).then(function(d){
+        if(!d||typeof d!=='object'){renderFx();return}
+        var cur=FX.data&&typeof FX.data==='object'?FX.data:{};
+        var fileTs=Date.parse(d.updatedAt||d.fetchedAt||'')||0;
+        var manTs=cur.manualUpdatedAt||0;
+        if(fileTs>manTs){FX.data=d;ls('fx',d)}
+        else{FX.data=Object.assign({},d,{manualUpdatedAt:manTs||syncFxTs});ls('fx',FX.data)}
+        renderFx();
+      },function(){renderFx()});
       return;
     }
     if(kind==='silver'){
