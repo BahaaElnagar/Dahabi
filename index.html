@@ -90,6 +90,9 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .drawer.drag{transition:none}
 .dov.drag{transition:none}
 .dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 2px 8px}
+.chead h2{margin:0}
+.cback{border:1px solid var(--line);background:var(--panel);color:var(--gold);padding:7px 12px;border-radius:10px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .dhead b{font-size:22px;color:var(--gold)}
 .dclose{width:38px;height:38px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}
 .chartbox{height:68vh;min-height:420px;background:var(--panel);border-radius:14px;overflow:hidden;padding:0}
@@ -283,9 +286,12 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     <div class="zwarn">المحتوى للمعلومات والتحليل فقط وليس نصيحة استثمارية أو دعوة للشراء أو البيع. القرار قرارك وعلى مسؤوليتك.</div>
   </section>
 
-  <!-- شارت الذهب (ودجت TradingView، بيتحمّل أول ما تفتح الصفحة بس) -->
+  <!-- شارت الذهب (ودجت TradingView، بيتحمّل عند فتح تبويب الشارت) -->
   <section id="p-chart" class="hide">
-    <h2>شارت الذهب الفوري (دولار / أونصة)</h2>
+    <div class="chead">
+      <h2>شارت الذهب الفوري (دولار / أونصة)</h2>
+      <button type="button" class="cback" id="chartBack">العودة للذهب ←</button>
+    </div>
     <div class="chartbox" id="chartBox"><div class="cnote" id="chartMsg">جاري تحميل الشارت…</div></div>
     <div class="tvcopy"><a href="https://www.tradingview.com/symbols/XAUUSD/" rel="noopener nofollow" target="_blank">شارت XAUUSD من TradingView</a></div>
     <div class="zwarn">الشارت للعرض فقط ومصدره TradingView، وسعره بالدولار للأونصة العالمية، فممكن يختلف عن أسعار الذهب المصري في التطبيق. وليس نصيحة استثمارية.</div>
@@ -607,8 +613,9 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){b.classList.toggle('on',b.getAttribute(attr)===String(val))});
   }
   var TABS=['gold','silver','bars','fx','zakat','news','contact','chart'];
-  function setTab(t){
+  function setTab(t,fromPop){
     if(TABS.indexOf(t)<0)t='gold';
+    var prevTab=S.tab;
     S.tab=t;setActive($('tabs'),'data-t',t);
     TABS.forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
     $('curBox').classList.toggle('hide',t==='fx'||t==='news'||t==='contact'||t==='chart');
@@ -619,7 +626,12 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     if(t==='news'){loadNews();ls('newsSeen',newsLatest());updDot()}
     window.scrollTo(0,0);
     ls('tab',t);
-    try{history.replaceState(null,'','#'+t)}catch(e){}    // التحديث (F5) يفضل في نفس التبويب
+    if(!fromPop){
+      try{
+        if(t==='chart'&&prevTab!=='chart'){history.pushState({dahabiTab:t},'','#chart')}
+        else{history.replaceState({dahabiTab:t},'','#'+t)}
+      }catch(e){}
+    }
   }
   function saveUi(){ls('ui',{m:S.metal,k:S.kind,w:S.weight,f:FX.cur})}
   $('tabs').addEventListener('click',function(e){
@@ -864,6 +876,18 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   $('dClose').addEventListener('click',closeDrawer);
   $('dmNews').addEventListener('click',function(){closeDrawer();setTab('news')});
   $('dmChart').addEventListener('click',function(){closeDrawer();setTab('chart')});
+  if($('chartBack'))$('chartBack').addEventListener('click',function(){
+    if(S.tab==='chart')setTab('gold');
+  });
+  window.addEventListener('popstate',function(){
+    if(S.tab==='chart'){setTab('gold',true)}
+  });
+  if(NATIVE&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App&&Capacitor.Plugins.App.addListener){
+    Capacitor.Plugins.App.addListener('backButton',function(){
+      if($('drawer').classList.contains('on')){closeDrawer();return}
+      if(S.tab==='chart'){setTab('gold');return}
+    });
+  }
   $('dmContact').addEventListener('click',function(){closeDrawer();setTab('contact')});
   $('dOv').addEventListener('click',closeDrawer);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer()});
