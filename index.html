@@ -445,19 +445,23 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     }catch(e){return true}
   }
   function mp(m,k){return(m&&m[k]&&m[k].price>0)?m[k]:null}
-  function loadMarket(){return getJSON('market.json?t='+Date.now()).catch(function(){return null})}
+  function loadMarket(){return getJSON('market.json').catch(function(){return null})}
 
+  var refreshInFlight=null;
   function refresh(){
+    if(refreshInFlight)return refreshInFlight;
     var errs=[],usedGoldFallback=false,usedSilverFallback=false,newestGold=0,newestSilver=0;
-    var pc=getJSON('config.json?'+Date.now()).then(function(c){
-      for(var k in c){if(k.charAt(0)!=='_')CFG[k]=c[k]}
-      if(c.appName)$('brand').textContent=c.appName;
-      setSocial(c.facebookUrl,c.youtubeUrl);ls('ckey',c.contactKey||'');
-      ls('social',{fb:c.facebookUrl||'',yt:c.youtubeUrl||''});
-      try{renderFx()}catch(e){}
-    }).catch(function(){});
     var ghUpdatedAt=0;
-    return pc.then(loadMarket).then(function(M){
+    refreshInFlight=Promise.all([
+      getJSON('config.json').then(function(c){
+        for(var k in c){if(k.charAt(0)!=='_')CFG[k]=c[k]}
+        if(c.appName)$('brand').textContent=c.appName;
+        setSocial(c.facebookUrl,c.youtubeUrl);ls('ckey',c.contactKey||'');
+        ls('social',{fb:c.facebookUrl||'',yt:c.youtubeUrl||''});
+      }).catch(function(){}),
+      loadMarket()
+    ]).then(function(res){
+      var M=res[1];
       var closed=marketClosed();
       if(M&&typeof M==='object'){
         ghUpdatedAt=Date.parse(M.updatedAt||M.fetchedAt||M.generatedAt||M.checked||'')||0;
@@ -467,20 +471,14 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
         var eTs=e?(Date.parse(e.at||e.checked)||ghUpdatedAt||0):0;
         var setNewest=function(ts){if(key==='xau')newestGold=Math.max(newestGold,ts);else newestSilver=Math.max(newestSilver,ts)};
         if(e&&(closed||(age<FRESH_MS&&e.ok!==false))){S[key]=e.price;setNewest(eTs);return Promise.resolve()}
-        if(closed&&S[key])return Promise.resolve();            // السوق مقفول: نفضل على آخر سعر
-        // market.json قديم أو ناقص والسوق مفتوح: احتياطي مباشر
+        if(closed&&S[key])return Promise.resolve();
         return fetchMetal(sym).then(function(p){S[key]=p;if(key==='xau')usedGoldFallback=true;else usedSilverFallback=true},function(){
           if(e){S[key]=e.price;setNewest(eTs)}
           else if(!S[key])errs.push(label);
         });
       }
       var u=mp(M,'usdEgp'),pUsd;
-      if(u&&u.ok!==false&&Date.now()-Date.parse(u.checked||u.at)<FRESH_MS){
-        S.rates={EGP:u.price,SAR:3.75,AED:AED_PEG};
-        S.ratesAt=Date.parse(u.at||u.checked)||ghUpdatedAt||Date.now();
-        pUsd=Promise.resolve();
-      }else if(u&&u.ok!==false){
-        // نستخدم آخر سعر معتمد من market.json أولًا حتى لا يتذبذب مع مصدر خارجي مختلف إلا عند فشل/غياب القيمة
+      if(u&&u.ok!==false){
         S.rates={EGP:u.price,SAR:3.75,AED:AED_PEG};
         S.ratesAt=Date.parse(u.at||u.checked)||ghUpdatedAt||Date.now();
         pUsd=Promise.resolve();
@@ -507,7 +505,9 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       if(errs.length){e.style.display='block';e.textContent='تعذّر تحديث: '+errs.join('، ')+'. بنعرض آخر أسعار متاحة أو الأسعار اليدوية من الإعدادات.'}
       else e.style.display='none';
       render();
-    });
+      if(S.tab==='fx')renderFx();
+    }).finally(function(){refreshInFlight=null});
+    return refreshInFlight;
   }
 
   // ---- الحسابات ----
