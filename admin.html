@@ -33,13 +33,13 @@ select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;b
 .bkin input{min-width:0}
 button.del{width:auto;margin:0;padding:8px 14px;font-size:14px;background:transparent;color:var(--bad);border:1px solid var(--bad)}
 input.chg{border-color:var(--gold)}
-.hint{font-size:12.5px;color:var(--muted);margin-top:2px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:4px}
 .fr{display:flex;gap:8px;align-items:stretch}
 .fr input{flex:1;min-width:0}
 button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--gold);color:#1a1405;font:inherit;font-size:17px;font-weight:700;cursor:pointer;margin-top:12px}
 button.sec{background:transparent;color:var(--gold);border:1px solid var(--gold)}
 button.mini{width:auto;margin:0;padding:0 14px;font-size:14px;font-weight:600;background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:10px;white-space:nowrap}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 .msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;display:none}
 .msg.ok{display:block;background:#12301f;color:var(--ok)}
 .msg.bad{display:block;background:#3b1c1c;color:#fecaca}
@@ -66,6 +66,7 @@ button:disabled{opacity:.5}
 .pv .nvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pv .nvmp4{width:100%;border-radius:10px;margin:0 0 .9em}
 .pv a.nvlink{display:inline-block;margin:0 0 .9em;padding:8px 14px;background:var(--gold);color:#1a1405;border-radius:10px;text-decoration:none;font-size:14px}
+.locked{opacity:.55;pointer-events:none}
 </style>
 </head>
 <body>
@@ -74,8 +75,13 @@ button:disabled{opacity:.5}
 
   <div class="card" id="tokBox">
     <h2>١) مفتاح الدخول (مرة واحدة)</h2>
-    <input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+    <div class="fr">
+      <input id="tok" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_...">
+      <button type="button" class="mini" id="tokToggle" title="إظهار / إخفاء المفتاح">إظهار</button>
+    </div>
+    <button type="button" id="tokActivate">حفظ المفتاح وتشغيل اللوحة</button>
     <div class="hint" id="tokHint">بيتحفظ على جهازك بس. ما تبعتوش لأي حد.</div>
+    <div class="msg" id="tokMsg"></div>
   </div>
 
   <div class="card" id="actionsBox">
@@ -91,23 +97,23 @@ button:disabled{opacity:.5}
     <div class="hint">اكتب في الخانة اللي عايز تغيّرها بس، والباقي بيفضل زي ما هو. زر "تلقائي" بيخلّي التطبيق يحسب الخانة دي من الإنترنت.</div>
 
     <label>سعر الأونصة بالدولار</label>
-    <div class="fr"><input id="xauUsd" type="number" step="any" inputmode="decimal" placeholder="مثال: 3650"><button class="mini" data-auto="xauUsd">تلقائي</button></div>
+    <div class="fr"><input id="xauUsd" type="number" step="any" inputmode="decimal" placeholder="مثال: 3650"><button type="button" class="mini" data-auto="xauUsd">تلقائي</button></div>
     <div class="cur" id="c_xauUsd"></div>
 
     <label>سعر أونصة الفضة بالدولار</label>
-    <div class="fr"><input id="xagUsd" type="number" step="any" inputmode="decimal" placeholder="مثال: 43.23"><button class="mini" data-auto="xagUsd">تلقائي</button></div>
+    <div class="fr"><input id="xagUsd" type="number" step="any" inputmode="decimal" placeholder="مثال: 43.23"><button type="button" class="mini" data-auto="xagUsd">تلقائي</button></div>
     <div class="cur" id="c_xagUsd"></div>
 
     <label>سعر الدولار بالجنيه</label>
-    <div class="fr"><input id="usdRate" type="number" step="any" inputmode="decimal" placeholder="مثال: 54.51"><button class="mini" data-auto="usdRate">تلقائي</button></div>
+    <div class="fr"><input id="usdRate" type="number" step="any" inputmode="decimal" placeholder="مثال: 54.51"><button type="button" class="mini" data-auto="usdRate">تلقائي</button></div>
     <div class="cur" id="c_usdRate"></div>
 
     <label>سعر جرام عيار 24 بيع (يغلب الحساب التلقائي)</label>
-    <div class="fr"><input id="gold24SellPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 6640"><button class="mini" data-auto="gold24SellPerGram">تلقائي</button></div>
+    <div class="fr"><input id="gold24SellPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 6640"><button type="button" class="mini" data-auto="gold24SellPerGram">تلقائي</button></div>
     <div class="cur" id="c_gold24SellPerGram"></div>
 
     <label>سعر جرام الفضة عيار 999 بيع</label>
-    <div class="fr"><input id="silver999SellPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 79.75"><button class="mini" data-auto="silver999SellPerGram">تلقائي</button></div>
+    <div class="fr"><input id="silver999SellPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 79.75"><button type="button" class="mini" data-auto="silver999SellPerGram">تلقائي</button></div>
     <div class="cur" id="c_silver999SellPerGram"></div>
   </div>
 
@@ -187,12 +193,12 @@ button:disabled{opacity:.5}
     <button class="sec" id="nCancel" type="button" style="display:none">إلغاء التعديل</button>
     <div class="msg" id="nmsg"></div>
     <h2 style="margin-top:18px">المنشورات الحالية <span id="nCount" class="hint"></span></h2>
-    <div id="nList" class="hint">اكتب المفتاح أولًا ثم اضغط "تحديث القائمة".</div>
+    <div id="nList" class="hint">اكتب المفتاح أولًا ثم اضغط "حفظ المفتاح وتشغيل اللوحة".</div>
     <button class="sec" id="nReload" type="button">تحديث القائمة</button>
   </div>
 
-  <button id="save">حفظ ونشر</button>
-  <button class="sec" id="reload">عرض القيم الحالية</button>
+  <button type="button" id="save">حفظ ونشر</button>
+  <button type="button" class="sec" id="reload">عرض القيم الحالية</button>
   <div class="msg" id="msg"></div>
   <p class="hint" style="margin-top:14px">بعد الحفظ، التطبيق بيشوف الأرقام الجديدة في خلال دقائق قليلة.</p>
 </div>
@@ -215,19 +221,29 @@ button:disabled{opacity:.5}
   var URLS={facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب',contactKey:'مفتاح نموذج التواصل'};
   var touched={};
 
-  function getTok(){try{return localStorage.getItem('gh_token')||''}catch(e){return ''}}
-  function setTok(t){try{localStorage.setItem('gh_token',t)}catch(e){}}
+  function getTok(){try{return (localStorage.getItem('gh_token')||'').trim()}catch(e){return ''}}
+  function setTok(t){try{localStorage.setItem('gh_token',String(t||'').trim())}catch(e){}}
+  function consumeTokInput(){
+    var inp=$('tok');
+    var v=inp?inp.value.trim():'';
+    if(v){setTok(v);inp.value='';inp.type='password';$('tokToggle').textContent='إظهار';setHint()}
+    return getTok();
+  }
+  function setHint(){
+    if(getTok())$('tokHint').textContent='المفتاح محفوظ ومفعّل على هذا الجهاز. لو غيّرته اكتب الجديد واضغط "حفظ المفتاح وتشغيل اللوحة".';
+    else $('tokHint').textContent='بيتحفظ على جهازك بس. ما تبعتوش لأي حد.';
+  }
+  function tokMsg(t,ok){var m=$('tokMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function msg(t,ok){var m=$('msg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function hdr(){return {'Authorization':'Bearer '+getTok(),'Accept':'application/vnd.github+json'}}
-  function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/
-/g,''))))}
+  function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,''))))}
   function enc(s){return btoa(unescape(encodeURIComponent(s)))}
 
   // ---- تشغيل GitHub Actions يدوياً (market.yml / rates.yml) ----
   function wfMsg(t,ok){var m=$('wfMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function runWorkflow(wfFile,label,btn){
-    var t=$('tok').value.trim();if(t){setTok(t);$('tok').value='';setHint()}
-    if(!getTok()){wfMsg('اكتب مفتاح GitHub الأول في خانة مفتاح الدخول.',false);return}
+    consumeTokInput();
+    if(!getTok()){wfMsg('اكتب مفتاح GitHub الأول في خانة مفتاح الدخول واضغط "حفظ المفتاح وتشغيل اللوحة".',false);return}
     var orig=btn.textContent;
     btn.disabled=true;btn.textContent='جاري إرسال أمر التشغيل…';
     fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/dispatches',{
@@ -329,13 +345,52 @@ button:disabled{opacity:.5}
     return fetch('bank-rates.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){AUTO=d;bkRefresh()}).catch(function(){});
   }
 
-  function load(){
-    var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}
-    msg('جاري التحميل…',true);
-    return fetchLatest().then(function(x){showCurrent(x.cfg);setHint();msg('تم تحميل القيم الحالية. اكتب الخانة اللي عايز تغيّرها بس.',true)})
-      .catch(function(e){msg(e.message||'تعذّر الاتصال',false)});
+  function load(silent){
+    consumeTokInput();
+    if(!silent)msg('جاري التحميل…',true);
+    return fetchLatest().then(function(x){
+      showCurrent(x.cfg);setHint();
+      if(!silent)msg('تم تحميل القيم الحالية. اكتب الخانة اللي عايز تغيّرها بس.',true);
+      return true;
+    }).catch(function(e){
+      if(!silent)msg(e.message||'تعذّر الاتصال',false);
+      throw e;
+    });
   }
-  function setHint(){if(getTok())$('tokHint').textContent='المفتاح محفوظ على جهازك.'}
+
+  // زر تفعيل المفتاح الجديد وتشغيل اللوحة بالكامل
+  function activatePanel(){
+    var raw=$('tok').value.trim();
+    if(raw){
+      if(raw.length<20){tokMsg('المفتاح قصير جدًا. تأكد من لصق مفتاح GitHub كامل.',false);return}
+      setTok(raw);
+      $('tok').value='';
+      $('tok').type='password';
+      $('tokToggle').textContent='إظهار';
+      setHint();
+    }
+    if(!getTok()){tokMsg('اكتب أو الصق مفتاح GitHub في الخانة أعلاه أولًا.',false);$('tok').focus();return}
+
+    var btn=$('tokActivate');
+    var orig=btn.textContent;
+    btn.disabled=true;
+    btn.textContent='جاري التحقق وتشغيل اللوحة…';
+    tokMsg('جاري التحقق من المفتاح وتحميل بيانات اللوحة…',true);
+
+    Promise.all([
+      load(true),
+      nLoad(true),
+      bkLoadAuto()
+    ]).then(function(){
+      tokMsg('تم تفعيل المفتاح وتشغيل اللوحة بنجاح! جميع الأقسام جاهزة الآن.',true);
+      msg('تم تحميل القيم الحالية بنجاح.',true);
+    }).catch(function(e){
+      tokMsg(e.message||'تعذّر التحقق من المفتاح أو الاتصال بـ GitHub.',false);
+    }).then(function(){
+      btn.disabled=false;
+      btn.textContent=orig;
+    });
+  }
 
   // يطبّق تعديلات البنك على نسخة الإعدادات. الخانة الفاضية = مسح القيمة (مصر/الإسكندرية: يرجع تلقائي)
   function applyBank(out,slug,E){
@@ -360,7 +415,7 @@ button:disabled{opacity:.5}
   }
 
   function save(){
-    var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}
+    consumeTokInput();
     if(!Object.keys(touched).length){msg('ما غيّرتش أي خانة.',false);return}
     var edits;
     try{
@@ -388,8 +443,7 @@ button:disabled{opacity:.5}
         else{out[id]=edits[id];names.push(URLS[id])}
       });
       if(Object.keys(bkE).length){applyBank(out,bkCur,bkE);names.push('أسعار '+BKN[bkCur])}
-      var body={message:'تحديث من لوحة التحكم: '+names.join('، '),content:enc(JSON.stringify(out,null,2)+'
-'),sha:x.sha,branch:'main'};
+      var body={message:'تحديث من لوحة التحكم: '+names.join('، '),content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
       return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
         return r.json().then(function(j){return {r:r,j:j,names:names,out:out}});
       });
@@ -412,7 +466,7 @@ button:disabled{opacity:.5}
   function clearBank(){
     var slug=bkCur;
     if(!confirm('تمسح كل التعديلات اليدوية لـ'+BKN[slug]+'؟'))return;
-    var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}
+    consumeTokInput();
     $('clearNbe').disabled=true;msg('جاري المسح…',true);
     fetchLatest().then(function(x){
       var out=JSON.parse(JSON.stringify(x.cfg));
@@ -421,8 +475,7 @@ button:disabled{opacity:.5}
         if(!(out.bankManual&&out.bankManual[slug]))throw new Error('مفيش تعديلات يدوية محفوظة لـ'+BKN[slug]+'.');
         delete out.bankManual[slug];if(!Object.keys(out.bankManual).length)delete out.bankManual;
       }
-      var body={message:'تحديث من لوحة التحكم: مسح أسعار '+BKN[slug]+' اليدوية',content:enc(JSON.stringify(out,null,2)+'
-'),sha:x.sha,branch:'main'};
+      var body={message:'تحديث من لوحة التحكم: مسح أسعار '+BKN[slug]+' اليدوية',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
       return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
         return r.json().then(function(j){return {r:r,j:j,out:out}});
       });
@@ -454,8 +507,7 @@ button:disabled{opacity:.5}
     return null;
   }
   function richInline(s,p){
-    var re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+?)\*\*|\*([^*
-]+?)\*/g,last=0,m,el;
+    var re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+?)\*\*|\*([^*\n]+?)\*/g,last=0,m,el;
     while((m=re.exec(s))){
       if(m.index>last)p.appendChild(document.createTextNode(s.slice(last,m.index)));
       if(m[2]){el=document.createElement('a');el.href=m[2];el.target='_blank';el.rel='noopener noreferrer';richInline(m[1],el)}
@@ -466,8 +518,7 @@ button:disabled{opacity:.5}
     if(last<s.length)p.appendChild(document.createTextNode(s.slice(last)));
   }
   function richRender(text,box){
-    var lines=String(text||'').replace(//g,'').split('
-'),i=0,m;
+    var lines=String(text||'').replace(/\r/g,'').split('\n'),i=0,m;
     var RH=/^(#{2,3})\s+(.+)$/,RL=/^[-•]\s+/,RQ=/^>\s?/,RV=/^\{\{video:(https?:\/\/[^\s}]+)\}\}\s*$/,RR=/^-{3,}\s*$/;
     function mk(tag,cls){var e=document.createElement(tag);if(cls)e.className=cls;box.appendChild(e);return e}
     function isBlock(L){return !L.trim()||RH.test(L)||RL.test(L)||RQ.test(L)||RV.test(L)||RR.test(L)}
@@ -496,12 +547,10 @@ button:disabled{opacity:.5}
       }
       if(RQ.test(L)){
         var q=[];while(i<lines.length&&RQ.test(lines[i])){q.push(lines[i].replace(RQ,''));i++}
-        richInline(q.join('
-'),mk('blockquote'));continue;
+        richInline(q.join('\n'),mk('blockquote'));continue;
       }
       var ps=[];while(i<lines.length&&!isBlock(lines[i])){ps.push(lines[i]);i++}
-      richInline(ps.join('
-'),mk('p'));
+      richInline(ps.join('\n'),mk('p'));
     }
   }
 
@@ -528,8 +577,7 @@ button:disabled{opacity:.5}
     });
   }
   function nPut(x,items,message){
-    var body={message:message,content:enc(JSON.stringify({items:items},null,2)+'
-'),branch:'main'};
+    var body={message:message,content:enc(JSON.stringify({items:items},null,2)+'\n'),branch:'main'};
     if(x.sha)body.sha=x.sha;
     return fetch(NAPI,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
       return r.json().then(function(j){
@@ -569,12 +617,15 @@ button:disabled{opacity:.5}
     nEditId=null;$('nTitle').value='';$('nText').value='';$('nLink').value='';
     $('nPub').textContent='نشر الخبر';$('nCancel').style.display='none';tbReset();hReset();
   }
-  function nLoad(){
-    var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}
-    return nFetch().then(function(x){nRender(x.items)}).catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)});
+  function nLoad(silent){
+    consumeTokInput();
+    return nFetch().then(function(x){nRender(x.items);return true}).catch(function(e){
+      if(!silent)nmsg(e.message||'تعذّر الاتصال',false);
+      throw e;
+    });
   }
   function nPublish(){
-    var t=$('tok').value.trim();if(t){setTok(t);$('tok').value=''}
+    consumeTokInput();
     var title=$('nTitle').value.trim(),text=$('nText').value.trim(),link=$('nLink').value.trim();
     if(!title&&!text){nmsg('اكتب عنوان أو نص الأول.',false);return}
     if(link&&!/^https?:\/\//i.test(link)){nmsg('الرابط لازم يبدأ بـ https://',false);return}
@@ -596,8 +647,7 @@ button:disabled{opacity:.5}
     }).catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)}).then(function(){$('nPub').disabled=false});
   }
   function nDelete(id,title){
-    if(!confirm('تحذف المنشور ده؟
-'+(title||'')))return;
+    if(!confirm('تحذف المنشور ده؟\n'+(title||'')))return;
     nmsg('جاري الحذف…',true);
     nFetch().then(function(x){
       return nPut(x,nDel(x.items,id),'حذف خبر');
@@ -637,45 +687,27 @@ button:disabled{opacity:.5}
   }
   function tbLines(prefix,ph){
     var v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
-    var ls=v.lastIndexOf('
-',a-1)+1,le=v.indexOf('
-',b);if(le<0)le=v.length;
+    var ls=v.lastIndexOf('\n',a-1)+1,le=v.indexOf('\n',b);if(le<0)le=v.length;
     var strip=/^(#{2,3}\s+|[-•]\s+|>\s?)/;
-    var out=v.slice(ls,le).split('
-').map(function(l){
+    var out=v.slice(ls,le).split('\n').map(function(l){
       if(l.indexOf(prefix)===0)return l.slice(prefix.length);          // ضغطة تانية بتشيل التنسيق
       l=l.replace(strip,'');
       if(!l.trim()&&ph)l=ph;
       return l.trim()?prefix+l:l;
-    }).join('
-');
+    }).join('\n');
     tbRep(ls,le,out,ls,ls+out.length);
   }
   function tbBlock(str){
     var v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
     var before=v.slice(0,a),after=v.slice(b);
-    var pre=!before?'':/
-
-$/.test(before)?'':/
-$/.test(before)?'
-':'
-
-';
-    var post=!after?'
-':/^
-
-/.test(after)?'':/^
-/.test(after)?'
-':'
-
-';
+    var pre=!before?'':/\n\n$/.test(before)?'':/\n$/.test(before)?'\n':'\n\n';
+    var post=!after?'\n':/^\n\n/.test(after)?'':/^\n/.test(after)?'\n':'\n\n';
     var ins=pre+str+post,p=a+ins.length;
     tbRep(a,b,ins,p,p);
   }
   function panelOpen(mode){
     pMode=mode;pRange=[ta.selectionStart,ta.selectionEnd];
-    var sel=ta.value.slice(pRange[0],pRange[1]).replace(/
-/g,' ');
+    var sel=ta.value.slice(pRange[0],pRange[1]).replace(/\n/g,' ');
     $('nPanel').style.display='block';
     $('pTextRow').style.display=mode==='link'?'block':'none';
     $('pUrlLbl').textContent=mode==='link'?'الرابط':'رابط الفيديو';
@@ -689,8 +721,7 @@ $/.test(before)?'
     if(!/^https?:\/\//i.test(url)){nmsg('الرابط لازم يبدأ بـ https://',false);$('pUrl').focus();return}
     url=url.replace(/\s/g,'%20').replace(/\)/g,'%29').replace(/\}/g,'%7D');
     if(pMode==='link'){
-      var t=$('pText').value.trim().replace(/[\[\]
-]/g,' ')||url;
+      var t=$('pText').value.trim().replace(/[\[\]\n]/g,' ')||url;
       var ins='['+t+']('+url+')',a=pRange[0],b=pRange[1],p=a+ins.length;
       tbRep(a,b,ins,p,p);
     }else{
@@ -734,17 +765,29 @@ $/.test(before)?'
     }
   });
 
+  // ---- ربط جميع الأزرار والأحداث ----
+  $('tokToggle').onclick=function(){
+    var inp=$('tok');
+    if(inp.type==='password'){inp.type='text';this.textContent='إخفاء'}
+    else{inp.type='password';this.textContent='إظهار'}
+  };
+  $('tok').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();activatePanel()}});
+  $('tokActivate').onclick=activatePanel;
   $('runMarket').onclick=function(){runWorkflow('market.yml','تحديث أسعار السوق',this)};
   $('runRates').onclick=function(){runWorkflow('rates.yml','تحديث أسعار البنوك',this)};
   $('nPub').onclick=nPublish;
   $('nCancel').onclick=function(){nReset();nmsg('اتلغى التعديل.',true)};
-  $('nReload').onclick=function(){nmsg('جاري التحميل…',true);nLoad().then(function(){if($('nmsg').textContent==='جاري التحميل…')$('nmsg').className='msg'})};
-  if(getTok())nLoad();
+  $('nReload').onclick=function(){nmsg('جاري التحميل…',true);nLoad(false).then(function(){if($('nmsg').textContent==='جاري التحميل…')$('nmsg').className='msg'}).catch(function(){})};
   $('clearNbe').onclick=clearBank;
   $('save').onclick=save;
-  $('reload').onclick=load;
+  $('reload').onclick=function(){load(false).catch(function(){})};
+
+  setHint();
   bkLoadAuto();
-  if(getTok()){setHint();load()}
+  if(getTok()){
+    load(false).catch(function(){});
+    nLoad(false).catch(function(){});
+  }
 })();
 </script>
 </body>
