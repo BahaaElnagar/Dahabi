@@ -662,7 +662,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     if($('tabs'))setActive($('tabs'),'data-t',t);
     syncDrawerNav(t);
     TABS.forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
-    $('curBox').classList.toggle('hide',t!=='fx');
+    $('curBox').classList.toggle('hide',t==='news'||t==='contact'||t==='chart');
     if(t==='fx')renderFx();
     if(t==='zakat')renderZakat();
     NEWS.view=(t==='news');
@@ -678,10 +678,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     }
   }
   function saveUi(){ls('ui',{m:S.metal,k:S.kind,w:S.weight,f:FX.cur})}
-  $('tabs').addEventListener('click',function(e){
-    var t=e.target.getAttribute('data-t');if(!t)return;
-    setTab(t);
-  });
   $('curBox').addEventListener('click',function(e){
     var c=e.target.getAttribute('data-c');if(!c)return;
     S.cur=c;ls('cur',c);setActive($('curBox'),'data-c',c);render();
