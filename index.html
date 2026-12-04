@@ -79,7 +79,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .zbox ul{margin:6px 0 0;padding-inline-start:18px;color:var(--muted)}
 .zwarn{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.7}
 .nempty{background:var(--panel);border-radius:14px;padding:22px 14px;text-align:center;color:var(--muted)}
-.hide{display:none}
+.hide{display:none !important}
 .menubtn{position:relative;flex:none;width:42px;height:42px;border:0;border-radius:12px;background:var(--panel);color:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .menubtn svg{width:24px;height:24px}
 .mdot{position:absolute;top:7px;inset-inline-end:7px;width:10px;height:10px;border-radius:50%;background:var(--down);border:2px solid var(--panel);display:none}
@@ -730,13 +730,24 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       b.classList.toggle('on',b.getAttribute('data-nav')===activeNav);
     });
   }
+  function syncCurVisibility(t){
+    var hideCur=(t==='news'||t==='contact'||t==='live'||t==='fx');
+    var cb=$('curBox');
+    if(!cb)return;
+    cb.classList.toggle('hide',hideCur);
+    cb.style.display=hideCur?'none':'';
+    if(hideCur){
+      cb.classList.remove('open');
+      var b=$('curBtn');if(b)b.setAttribute('aria-expanded','false');
+    }
+  }
   function setTab(t,fromPop){
     if(TABS.indexOf(t)<0)t='gold';
     var prevTab=S.tab;
     S.tab=t;
     syncDrawerNav(t);
     TABS.forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
-    $('curBox').classList.toggle('hide',t==='news'||t==='contact'||t==='live'||t==='fx');
+    syncCurVisibility(t);
     if(t==='fx')renderFx();
     if(t==='zakat')renderZakat();
     if(t==='live')renderLivePage(true);
@@ -829,7 +840,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     if(lbl)lbl.innerHTML=(FX_FLAGS[FX.cur]||'')+'<span>'+(FXN[FX.cur]||FX.cur)+'</span>';
   }
   function renderFx(){
-    if(S.tab==='fx'&&$('curBox'))$('curBox').classList.add('hide');
+    syncCurVisibility(S.tab);
     syncFxControls();
     var banks={};
     var src=(FX.data&&FX.data.banks)||{};
@@ -1264,7 +1275,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   var initTab=(location.hash||'').replace('#','')||ls('tab')||'gold';
   if(initTab==='chart')initTab='gold';
   setTab(initTab);
-  if(initTab==='fx'||initTab==='news'||initTab==='contact')$('curBox').classList.add('hide');
 
   // ---- إعلانات AdMob (داخل تطبيق Capacitor فقط). المعرّفات التالية تجريبية: استبدلها بمعرّفاتك الحقيقية قبل النشر ----
   var ADMOB={banner:'ca-app-pub-3940256099942544/9214589741',interstitial:'ca-app-pub-3940256099942544/1033173712'};
