@@ -16,6 +16,11 @@ html[data-theme="light"] .err{background:#fde8e8;color:#991b1b}
 html[data-theme="light"] .dov{background:rgba(40,30,10,.45)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.5}
+@media (max-width:420px){
+  .card.tvq{padding:8px 8px;min-height:90px}
+  .tvq-slot{min-height:54px}
+  .tvq-slot .tradingview-widget-container,.tvq-slot .tradingview-widget-container__widget,.tvq-slot iframe{height:54px!important;min-height:54px!important}
+}
 .app{max-width:620px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
 .brand{font-size:26px;font-weight:800;color:var(--gold);letter-spacing:.5px}
@@ -40,11 +45,11 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .card{background:var(--panel);border-radius:12px;padding:12px 14px}
 .card .l{font-size:13px;color:var(--muted)}
 .card .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
-.card.tvq{padding:10px 12px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between}
-.card.tvq .l{margin-bottom:4px;font-size:13px}
-.tvq-slot{width:100%;min-height:58px;overflow:hidden;border-radius:8px;display:flex;align-items:center}
-.tvq-slot .tradingview-widget-container,.tvq-slot .tradingview-widget-container__widget{width:100%!important;min-height:58px!important;height:58px!important}
-.tvq-slot iframe{width:100%!important;height:58px!important;border:0!important}
+.card.tvq{padding:10px 10px;min-height:94px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.card.tvq .l{margin-bottom:4px;font-size:12.5px}
+.tvq-slot{width:100%;min-height:58px;overflow:hidden;border-radius:8px;display:flex;align-items:center;direction:ltr}
+.tvq-slot .tradingview-widget-container,.tvq-slot .tradingview-widget-container__widget{width:100%!important;min-width:0!important;min-height:58px!important;height:58px!important}
+.tvq-slot iframe{width:100%!important;min-width:0!important;height:58px!important;border:0!important}
 .card.wide{grid-column:1/-1}
 .seg{display:flex;gap:8px;margin-bottom:10px}
 .seg button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:13px;border-radius:12px;font:inherit;font-size:17px;cursor:pointer}
