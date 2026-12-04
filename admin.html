@@ -2,846 +2,710 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>لوحة تحكم ذهبي</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12100a" id="metaTheme">
+<script>try{if(JSON.parse(localStorage.getItem("theme"))==="light"){document.documentElement.setAttribute("data-theme","light");document.getElementById("metaTheme").setAttribute("content","#f7f2e3")}}catch(e){}</script>
+<title>لوحة تحكم ذهبي - Admin</title>
 <style>
-:root{--bg:#12100a;--panel:#1d1a10;--ink:#f6efd8;--muted:#a99f84;--gold:#f2bf2a;--line:#3a3220;--ok:#4ade80;--bad:#f87171}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
-.w{max-width:560px;margin:0 auto;padding:16px 14px 40px}
-h1{color:var(--gold);font-size:24px;margin:6px 0 14px}
-.card{background:var(--panel);border-radius:14px;padding:14px;margin-bottom:12px}
-h2{font-size:16px;margin:0 0 6px}
-label{display:block;font-size:13.5px;color:var(--muted);margin:12px 0 3px}
-input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
-input:focus{outline:2px solid var(--gold)}
-textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;resize:vertical;line-height:1.7}
-textarea:focus{outline:2px solid var(--gold)}
-.nitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
-.nitem .nd{font-size:12px;color:var(--muted)}
-.nitem .nt{font-weight:700;margin:2px 0 8px;word-break:break-word}
-button.edit{width:auto;margin:0;padding:8px 14px;font-size:14px;background:transparent;color:var(--gold);border:1px solid var(--gold)}
-.nitem .nrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-.nitem .nrow .nt{flex:1 1 55%}
-.nbtns{display:flex;gap:8px}
-select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
-.bkrow{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-.bkn{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700}
-.bkn button.mini{padding:4px 12px;font-size:13px}
-.bkin{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.bkcell{display:flex;flex-direction:column;gap:4px;min-width:0}
-.bklbl{font-size:12px;font-weight:700;color:var(--gold)}
-.bkcell input{min-width:0}
-button.del{width:auto;margin:0;padding:8px 14px;font-size:14px;background:transparent;color:var(--bad);border:1px solid var(--bad)}
-input.chg{border-color:var(--gold)}
-.hint{font-size:12.5px;color:var(--muted);margin-top:4px}
-.calcBox{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);font-size:13.5px;color:var(--ink)}
-.calcBox strong{color:var(--gold)}
-.fr{display:flex;gap:8px;align-items:stretch}
-.fr input{flex:1;min-width:0}
-button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--gold);color:#1a1405;font:inherit;font-size:17px;font-weight:700;cursor:pointer;margin-top:12px}
-button.sec{background:transparent;color:var(--gold);border:1px solid var(--gold)}
-button.mini{width:auto;margin:0;padding:0 14px;font-size:14px;font-weight:600;background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:10px;white-space:nowrap}
-button:disabled{opacity:.5;cursor:not-allowed}
-.msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;display:none}
-.msg.ok{display:block;background:#12301f;color:var(--ok)}
-.msg.bad{display:block;background:#3b1c1c;color:#fecaca}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:480px){.grid{grid-template-columns:1fr}}
-.cur{font-size:12px;color:var(--muted);margin-top:3px}
-.tb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
-.tb button{width:auto;margin:0;padding:7px 11px;font-size:14px;font-weight:700;background:var(--bg);color:var(--gold);border:1px solid var(--line);border-radius:9px}
-.tb button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
-.tb button:disabled{opacity:.4;cursor:default}
-.tpanel{border:1px solid var(--gold);border-radius:10px;padding:10px;margin-bottom:8px}
-.tpanel label{margin-top:8px}.tpanel label:first-child{margin-top:0}
-.tpanel .tpb{display:flex;gap:8px}
-.tpanel .tpb button{margin:8px 0 0;padding:10px;font-size:15px}
-.pv{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15px;line-height:1.9;word-break:break-word}
-.pv p{margin:0 0 .8em;white-space:pre-wrap}
-.pv .nh1{font-size:19px;font-weight:800;color:var(--gold);margin:.6em 0 .4em;line-height:1.5}
-.pv .nh2{font-size:16.5px;font-weight:800;color:var(--gold);margin:.6em 0 .3em;line-height:1.5}
-.pv ul{margin:0 0 .8em;padding-inline-start:22px}
-.pv blockquote{margin:0 0 .8em;padding:6px 12px;border-inline-start:3px solid var(--gold);background:rgba(242,191,42,.08);border-radius:6px;white-space:pre-wrap}
-.pv hr{border:0;border-top:1px solid var(--line);margin:14px 0}
-.pv a{color:var(--gold);font-weight:700}
-.pv .nvid{position:relative;aspect-ratio:16/9;margin:0 0 .9em;border-radius:10px;overflow:hidden;background:#000}
-.pv .nvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.pv .nvmp4{width:100%;border-radius:10px;margin:0 0 .9em}
-.pv a.nvlink{display:inline-block;margin:0 0 .9em;padding:8px 14px;background:var(--gold);color:#1a1405;border-radius:10px;text-decoration:none;font-size:14px}
-.locked{opacity:.55;pointer-events:none}
+:root{--bg:#12100a;--panel:#1d1a10;--panel2:#262114;--ink:#f6efd8;--muted:#a99f84;--gold:#f2bf2a;--gold-d:#7a5406;--line:#3a3220;--up:#4ade80;--down:#f87171}
+html[data-theme="light"]{--bg:#f7f2e3;--panel:#fffdf6;--panel2:#f0e8cf;--ink:#2a2412;--muted:#6d6445;--gold:#9a6c00;--gold-d:#7a5406;--line:#ddd2ae;--up:#15803d;--down:#dc2626;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.55}
+.app{max-width:720px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px max(36px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
+.brandbox{display:flex;align-items:center;gap:10px}
+.brand{font-size:23px;font-weight:800;color:var(--gold)}
+.badge{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-weight:700}
+.tbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:999px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+
+/* Top Section Bar: ذهب | فضة | عملات | أخبار */
+.secbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--panel);border:1px solid var(--line);padding:6px;border-radius:16px;position:sticky;top:8px;z-index:25;box-shadow:0 8px 24px rgba(0,0,0,.28);margin-bottom:14px}
+.secbar button{border:0;background:transparent;color:var(--muted);padding:10px 6px;border-radius:12px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,color .15s}
+.secbar button.on{background:var(--gold);color:#1a1405;box-shadow:0 2px 10px rgba(242,191,42,.3)}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.panel h2{margin:0 0 10px;font-size:17px;color:var(--gold)}
+.panel h3{margin:14px 0 8px;font-size:15px;color:var(--ink)}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 12px;line-height:1.65}
+.note-box{background:var(--panel2);border-inline-start:3px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink);margin:10px 0}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:560px){.grid2,.grid3{grid-template-columns:1fr}}
+
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.field textarea{resize:vertical;min-height:96px;line-height:1.65}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:10px 14px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.btn.primary{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:800}
+.btn:hover{filter:brightness(1.04)}
+.btn:active{transform:scale(.99)}
+
+.status{margin-top:10px;padding:10px 12px;border-radius:11px;font-size:13.5px;display:none}
+.status.show{display:block}
+.status.ok{background:rgba(74,222,128,.14);color:var(--up);border:1px solid rgba(74,222,128,.35)}
+.status.err{background:rgba(248,113,113,.14);color:var(--down);border:1px solid rgba(248,113,113,.35)}
+.status.info{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+
+.news-item{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.news-item-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.news-item-title{font-weight:800;font-size:15px}
+.news-item-meta{font-size:12px;color:var(--muted)}
+.news-item-body{font-size:13.5px;color:var(--ink);white-space:pre-wrap;margin:6px 0}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:9px}
+.btn.danger{border-color:rgba(248,113,113,.45);color:var(--down)}
+
+.hide{display:none}
+pre.json-out{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;overflow:auto;max-height:260px;direction:ltr;text-align:left;margin:10px 0 0}
 </style>
 </head>
 <body>
-<div class="w">
-  <h1>لوحة تحكم ذهبي</h1>
-
-  <div class="card" id="tokBox">
-    <h2>١) مفتاح الدخول (مرة واحدة)</h2>
-    <div class="fr">
-      <input id="tok" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_...">
-      <button type="button" class="mini" id="tokToggle" title="إظهار / إخفاء المفتاح">إظهار</button>
+<div class="app">
+  <header>
+    <div class="brandbox">
+      <span class="brand">لوحة تحكم ذهبي</span>
+      <span class="badge">إدارة الأسعار والأخبار</span>
     </div>
-    <button type="button" id="tokActivate">حفظ المفتاح وتشغيل اللوحة</button>
-    <div class="hint" id="tokHint">بيتحفظ على جهازك بس. ما تبعتوش لأي حد.</div>
-    <div class="msg" id="tokMsg"></div>
+    <button type="button" class="tbtn" id="themeBtn">الوضع الفاتح / الداكن</button>
+  </header>
+
+  <!-- الشريط العلوي للأقسام -->
+  <nav class="secbar" id="secBar" role="tablist" aria-label="أقسام لوحة التحكم">
+    <button type="button" role="tab" data-sec="gold" class="on" aria-selected="true">🪙 ذهب</button>
+    <button type="button" role="tab" data-sec="silver" aria-selected="false">🥈 فضة</button>
+    <button type="button" role="tab" data-sec="fx" aria-selected="false">💱 عملات</button>
+    <button type="button" role="tab" data-sec="news" aria-selected="false">📰 أخبار</button>
+  </nav>
+
+  <div class="status info show" id="globalStatus">
+    اختر القسم من الشريط العلوي للوصول السريع إلى إعدادات الذهب أو الفضة أو العملات أو الأخبار، أو اضغط <b>«عرض القيم الحالية»</b> لتحميل القيم الموجودة في الحقول.
   </div>
 
-  <div class="card" id="actionsBox">
-    <h2>تحديث يدوي عبر GitHub Actions</h2>
-    <div class="hint">شغّل أي سير عمل مباشرة من لوحة التحكم دون الحاجة لفتح تبويب Actions.</div>
-    <button type="button" id="runMarket">تحديث أسعار السوق الآن (market.yml)</button>
-    <button type="button" class="sec" id="runRates">تحديث أسعار البنوك الآن (rates.yml)</button>
-    <div class="msg" id="wfMsg"></div>
-  </div>
-
-  <div class="card">
-    <h2>٢) الأسعار</h2>
-    <div class="hint">اكتب في الخانة اللي عايز تغيّرها بس، والباقي بيفضل زي ما هو. زر "تلقائي" بيخلّي التطبيق يحسب الخانة دي من الإنترنت.</div>
-
-    <label>سعر الأونصة بالدولار</label>
-    <div class="fr"><input id="xauUsd" type="number" step="any" inputmode="decimal" placeholder="مثال: 3650"><button type="button" class="mini" data-auto="xauUsd">تلقائي</button></div>
-    <div class="cur" id="c_xauUsd"></div>
-
-    <label>سعر أونصة الفضة بالدولار</label>
-    <div class="fr"><input id="xagUsd" type="number" step="any" inputmode="decimal" placeholder="مثال: 43.23"><button type="button" class="mini" data-auto="xagUsd">تلقائي</button></div>
-    <div class="cur" id="c_xagUsd"></div>
-
-    <label>سعر الدولار بالجنيه</label>
-    <div class="fr"><input id="usdRate" type="number" step="any" inputmode="decimal" placeholder="مثال: 54.51"><button type="button" class="mini" data-auto="usdRate">تلقائي</button></div>
-    <div class="cur" id="c_usdRate"></div>
-
-    <label>سعر جرام عيار 24 بيع (يغلب الحساب التلقائي)</label>
-    <div class="fr"><input id="gold24SellPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 6640"><button type="button" class="mini" data-auto="gold24SellPerGram">تلقائي</button></div>
-    <div class="cur" id="c_gold24SellPerGram"></div>
-
-    <label>سعر جرام عيار 24 شراء (يسمّع في باقي الأعيرة للشراء بالجنيه)</label>
-    <div class="fr"><input id="gold24BuyPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 6583"><button type="button" class="mini" data-auto="gold24BuyPerGram">تلقائي</button></div>
-    <div class="cur" id="c_gold24BuyPerGram"></div>
-
-    <label>سعر جرام الفضة عيار 999 بيع</label>
-    <div class="fr"><input id="silver999SellPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 79.75"><button type="button" class="mini" data-auto="silver999SellPerGram">تلقائي</button></div>
-    <div class="cur" id="c_silver999SellPerGram"></div>
-
-    <div class="calcBox" id="gold24Calc">الحساب التقديري لعيار 24 بالجنيه: جاري الحساب…</div>
-  </div>
-
-  <div class="card">
-    <h2>أسعار البنوك (يدوي)</h2>
-    <div class="hint">اختار البنك واكتب اللي عايز تغيّره بس، وباقي الخانات بتفضل زي ما هي. كل العملات (١١ عملة) متاحة.</div>
-    <label>البنك</label>
-    <select id="bkSel">
-      <option value="nbe">البنك الأهلي المصري</option>
-      <option value="cbe">البنك المركزي المصري</option>
-      <option value="parallel">السوق الموازي</option>
-      <option value="banquemisr">بنك مصر</option>
-      <option value="alexbank">بنك الإسكندرية</option>
-    </select>
-    <div class="hint" id="bkHelp"></div>
-    <div id="bkGrid"></div>
-    <div class="cur" id="c_nbe"></div>
-    <button class="sec" id="clearNbe" type="button">مسح التعديلات اليدوية</button>
-    <div class="hint" id="bkClearHint"></div>
-  </div>
-
-  <div class="card">
-    <h2>٣) الهامش والفروق (٪)</h2>
-    <div class="grid">
-      <div><label>هامش الذهب</label><input id="goldSellPremiumPct" type="number" step="any" inputmode="decimal"></div>
-      <div><label>فرق شراء/بيع الذهب</label><input id="goldSpreadPct" type="number" step="any" inputmode="decimal"></div>
-      <div><label>هامش الفضة</label><input id="silverSellPremiumPct" type="number" step="any" inputmode="decimal"></div>
-      <div><label>فرق شراء/بيع الفضة</label><input id="silverSpreadPct" type="number" step="any" inputmode="decimal"></div>
+  <!-- 1) قسم الذهب -->
+  <section id="sec-gold" class="sec-panel">
+    <div class="panel">
+      <h2>إعدادات الذهب اليدوية والفروق</h2>
+      <p class="hint">أدخل أسعار الذهب اليدوية أو نسب الفروق والمصنعية الخاصة بالذهب فقط.</p>
+      <div class="grid2">
+        <div class="field">
+          <label for="gold24Sell">سعر جرام الذهب عيار 24 (بيع)</label>
+          <input id="gold24Sell" type="number" step="any" min="0" placeholder="مثال: 4200">
+        </div>
+        <div class="field">
+          <label for="gold24Buy">سعر جرام الذهب عيار 24 (شراء)</label>
+          <input id="gold24Buy" type="number" step="any" min="0" placeholder="مثال: 4165">
+        </div>
+        <div class="field">
+          <label for="goldSellPremiumPct">نسبة زيادة سعر البيع للذهب (%)</label>
+          <input id="goldSellPremiumPct" type="number" step="any" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="goldSpreadPct">نسبة فرق السعر بين البيع والشراء للذهب (%)</label>
+          <input id="goldSpreadPct" type="number" step="any" min="0" placeholder="0.86">
+        </div>
+        <div class="field">
+          <label for="xauUsdManual">سعر أونصة الذهب عالميًا (USD - اختياري)</label>
+          <input id="xauUsdManual" type="number" step="any" min="0" placeholder="تلقائي">
+        </div>
+        <div class="field">
+          <label for="barFeePerGram">مصاريف السبيكة لكل جرام</label>
+          <input id="barFeePerGram" type="number" step="any" min="0" placeholder="0">
+        </div>
+      </div>
+      <div class="note-box">
+        عند إدخال سعر البيع وسعر الشراء يدويًا معًا، يتم اعتماد الرقمين المدخلين مباشرة دون تطبيق نسبة فرق السعر بينهما.
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="save-config">حفظ إعدادات الذهب</button>
+        <button type="button" class="btn" data-action="load-current">عرض القيم الحالية</button>
+        <button type="button" class="btn" data-action="clear-gold">تفريغ حقول الذهب</button>
+      </div>
     </div>
-    <label>مصاريف السبيكة للجرام (بالعملة)</label>
-    <input id="barFeePerGram" type="number" step="any" inputmode="decimal">
-  </div>
+  </section>
 
-  <div class="card">
-    <h2>٤) روابط التواصل والرسائل</h2>
-    <label>رابط صفحة فيسبوك</label>
-    <input id="facebookUrl" type="url" inputmode="url" placeholder="https://facebook.com/...">
-    <label>رابط قناة يوتيوب</label>
-    <input id="youtubeUrl" type="url" inputmode="url" placeholder="https://youtube.com/@...">
-    <label>مفتاح نموذج "تواصل معنا" (Web3Forms)</label>
-    <input id="contactKey" type="text" dir="ltr" autocomplete="off" placeholder="الصق المفتاح اللي وصلك على الإيميل">
-    <div class="hint">من web3forms.com اكتب إيميلك واضغط Create Access Key، هيوصلك المفتاح على الإيميل. المفتاح ده ليس سرّي، وبيخلّي رسائل الزوار توصل لإيميلك من غير ما الإيميل يظهر في التطبيق. سيبه فاضي لو عايز توقف النموذج.</div>
-  </div>
-
-  <div class="card" id="newsCard">
-    <h2>٥) أخبار الذهب</h2>
-    <div class="hint">اكتب منشور وانشره، وهيظهر أول القائمة في تبويب "الأخبار" في التطبيق. بيتحفظ آخر ٣٠ منشور بس، والأقدم بيتشال لوحده. النشر هنا مستقل عن زر "حفظ ونشر" بتاع الأسعار.</div>
-    <label>العنوان</label>
-    <input id="nTitle" type="text" maxlength="120" placeholder="مثال: الذهب يرتفع مع هبوط الدولار">
-    <label>النص</label>
-    <div class="tb" id="nTb">
-      <button type="button" data-f="undo" id="tbUndo" title="تراجع (Ctrl+Z)" disabled>↶ تراجع</button>
-      <button type="button" data-f="b" title="غامق"><b>B</b></button>
-      <button type="button" data-f="i" title="مائل"><i>I</i></button>
-      <button type="button" data-f="h2">عنوان كبير</button>
-      <button type="button" data-f="h3">عنوان فرعي</button>
-      <button type="button" data-f="ul">• قائمة</button>
-      <button type="button" data-f="q">اقتباس</button>
-      <button type="button" data-f="hr">فاصل</button>
-      <button type="button" data-f="link">رابط</button>
-      <button type="button" data-f="video">فيديو</button>
-      <button type="button" data-f="prev">معاينة</button>
+  <!-- 2) قسم الفضة -->
+  <section id="sec-silver" class="sec-panel hide">
+    <div class="panel">
+      <h2>إعدادات الفضة اليدوية والفروق</h2>
+      <p class="hint">تحكم في سعر جرام الفضة عيار 999 بيع وشراء بشكل مستقل، مع تجاهل نسبة فرق البيع والشراء عند إدخال الأسعار يدويًا.</p>
+      <div class="grid2">
+        <div class="field">
+          <label for="silver999Sell">سعر جرام الفضة عيار 999 (بيع)</label>
+          <input id="silver999Sell" type="number" step="any" min="0" placeholder="مثال: 55.00">
+        </div>
+        <div class="field">
+          <label for="silver999Buy">سعر جرام الفضة عيار 999 (شراء)</label>
+          <input id="silver999Buy" type="number" step="any" min="0" placeholder="مثال: 53.50">
+        </div>
+        <div class="field">
+          <label for="silverSellPremiumPct">نسبة زيادة سعر البيع للفضة (%)</label>
+          <input id="silverSellPremiumPct" type="number" step="any" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="silverSpreadPct">نسبة فرق السعر بين البيع والشراء للفضة (%)</label>
+          <input id="silverSpreadPct" type="number" step="any" min="0" placeholder="3.8">
+        </div>
+        <div class="field">
+          <label for="xagUsdManual">سعر أونصة الفضة عالميًا (USD - اختياري)</label>
+          <input id="xagUsdManual" type="number" step="any" min="0" placeholder="تلقائي">
+        </div>
+        <div class="field">
+          <label for="silverPreview">المعاينة الفورية (عيار 999)</label>
+          <input id="silverPreview" type="text" readonly value="شراء: — | بيع: —">
+        </div>
+      </div>
+      <div class="note-box">
+        <b>مراعاة الأسعار اليدوية:</b> إذا أدخلت سعر البيع وسعر الشراء معًا يدويًا، يتم تجاهل نسبة فرق السعر بين البيع والشراء تمامًا ويُعتمد كل سعر كما أدخلته. وإذا أدخلت سعرًا واحدًا فقط يدويًا ولم تدخل الآخر، يُحسب الطرف الناقص تلقائيًا من السعر المدخل بناءً على نسبة الفرق.
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="save-config">حفظ إعدادات الفضة</button>
+        <button type="button" class="btn" data-action="load-current">عرض القيم الحالية</button>
+        <button type="button" class="btn" data-action="clear-silver">تفريغ حقول الفضة</button>
+      </div>
     </div>
-    <div class="tpanel" id="nPanel" style="display:none">
-      <div id="pTextRow"><label for="pText">النص اللي هيظهر على الرابط</label>
-      <input id="pText" type="text" placeholder="مثال: اضغط هنا لمشاهدة التفاصيل"></div>
-      <label for="pUrl" id="pUrlLbl">الرابط</label>
-      <input id="pUrl" type="url" inputmode="url" dir="ltr" placeholder="https://...">
-      <div class="hint" id="pHint"></div>
-      <div class="tpb"><button type="button" id="pOk">إضافة</button><button type="button" class="sec" id="pNo">إلغاء</button></div>
-    </div>
-    <textarea id="nText" rows="10" maxlength="8000" placeholder="اكتب الخبر أو التحليل هنا. حدّد كلمة واضغط على زر التنسيق."></textarea>
-    <div class="pv" id="nPrev" style="display:none"></div>
-    <label>رابط (اختياري، مثلًا فيديو على يوتيوب)</label>
-    <input id="nLink" type="url" inputmode="url" placeholder="https://youtube.com/...">
-    <button id="nPub" type="button">نشر الخبر</button>
-    <button class="sec" id="nCancel" type="button" style="display:none">إلغاء التعديل</button>
-    <div class="msg" id="nmsg"></div>
-    <h2 style="margin-top:18px">المنشورات الحالية <span id="nCount" class="hint"></span></h2>
-    <div id="nList" class="hint">اكتب المفتاح أولًا ثم اضغط "حفظ المفتاح وتشغيل اللوحة".</div>
-    <button class="sec" id="nReload" type="button">تحديث القائمة</button>
-  </div>
+  </section>
 
-  <button type="button" id="save">حفظ ونشر</button>
-  <button type="button" class="sec" id="reload">عرض القيم الحالية</button>
-  <div class="msg" id="msg"></div>
-  <p class="hint" style="margin-top:14px">بعد الحفظ، التطبيق بيشوف الأرقام الجديدة في خلال دقائق قليلة.</p>
+  <!-- 3) قسم العملات -->
+  <section id="sec-fx" class="sec-panel hide">
+    <div class="panel">
+      <h2>إعدادات العملات وسعر الصرف</h2>
+      <p class="hint">إدارة العملة الافتراضية، سعر الدولار اليدوي، وأسعار العملات في البنوك أو السوق الموازي.</p>
+      <div class="grid3">
+        <div class="field">
+          <label for="defaultCurrency">العملة الافتراضية للتطبيق</label>
+          <select id="defaultCurrency">
+            <option value="EGP">جنيه مصري (EGP)</option>
+            <option value="SAR">ريال سعودي (SAR)</option>
+            <option value="AED">درهم إماراتي (AED)</option>
+            <option value="USD">دولار أمريكي (USD)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="usdRateManual">سعر الدولار اليدوي (USD/EGP)</label>
+          <input id="usdRateManual" type="number" step="any" min="0" placeholder="تلقائي">
+        </div>
+        <div class="field">
+          <label for="refreshSeconds">مدة التحديث التلقائي (ثانية)</label>
+          <input id="refreshSeconds" type="number" step="1" min="30" placeholder="300">
+        </div>
+      </div>
+
+      <h3>تحديث سريع لعملة داخل البنوك / السوق الموازي</h3>
+      <div class="grid3">
+        <div class="field">
+          <label for="fxSource">المصدر / الصف</label>
+          <select id="fxSource">
+            <option value="parallel">السوق الموازي (parallel)</option>
+            <option value="nbe">البنك الأهلي المصري (nbe)</option>
+            <option value="banquemisr">بنك مصر (banquemisr)</option>
+            <option value="alexbank">بنك الإسكندرية (alexbank)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fxCode">العملة</label>
+          <select id="fxCode">
+            <option value="USD">دولار (USD)</option>
+            <option value="SAR">ريال سعودي (SAR)</option>
+            <option value="AED">درهم إماراتي (AED)</option>
+            <option value="EUR">يورو (EUR)</option>
+            <option value="GBP">إسترليني (GBP)</option>
+            <option value="KWD">دينار كويتي (KWD)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fxPairInput">شراء / بيع (مثال: 49.50, 49.70)</label>
+          <input id="fxPairInput" type="text" placeholder="شراء, بيع">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="save-fx">حفظ إعدادات العملات</button>
+        <button type="button" class="btn" data-action="load-current">عرض القيم الحالية</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4) قسم الأخبار -->
+  <section id="sec-news" class="sec-panel hide">
+    <div class="panel">
+      <h2>إدارة الأخبار (news.json)</h2>
+      <p class="hint">إضافة خبر جديد أو حذف الأخبار الحالية ضمن قسم الأخبار في التطبيق.</p>
+      <div class="field">
+        <label for="newsTitle">عنوان الخبر</label>
+        <input id="newsTitle" type="text" maxlength="160" placeholder="اكتب عنوان الخبر">
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label for="newsText">نص الخبر (يدعم **غامق**، *مائل*، - نقاط، [نص](رابط))</label>
+        <textarea id="newsText" placeholder="اكتب تفاصيل الخبر هنا..."></textarea>
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label for="newsLink">رابط خارجي (اختياري)</label>
+        <input id="newsLink" type="url" placeholder="https://...">
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="addNewsBtn">إضافة الخبر للقائمة</button>
+        <button type="button" class="btn" data-action="load-current">عرض القيم الحالية</button>
+      </div>
+
+      <h3>الأخبار الحالية</h3>
+      <div id="adminNewsList"></div>
+    </div>
+  </section>
+
+  <!-- إعدادات الربط والنسخ الاحتياطي / المعاينة -->
+  <div class="panel">
+    <h2>مزامنة المعاينة وتصدير JSON</h2>
+    <p class="hint">يمكنك مزامنة التغييرات مع نافذة التطبيق المفتوحة أو نسخ/تنزيل ملفات JSON لرفعها على المستودع.</p>
+    <div class="grid2">
+      <div class="field">
+        <label for="repoBaseUrl">مسار ملفات البيانات (اختياري)</label>
+        <input id="repoBaseUrl" type="text" dir="ltr" placeholder="مثال: https://bahaaelnagar.github.io/Dahabi/">
+      </div>
+      <div class="field">
+        <label for="contactKey">مفتاح نموذج التواصل (contactKey)</label>
+        <input id="contactKey" type="text" dir="ltr" placeholder="Web3Forms Access Key">
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="syncAppBtn">مزامنة مع التطبيق</button>
+      <button type="button" class="btn" id="copyConfigBtn">نسخ config.json</button>
+      <button type="button" class="btn" id="downloadConfigBtn">تنزيل config.json</button>
+    </div>
+    <pre class="json-out" id="jsonPreview">{}</pre>
+  </div>
 </div>
 
 <script>
 (function(){
   'use strict';
-  var OWNER='BahaaElnagar',REPO='Dahabi',PATH='config.json';
-  var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+PATH;
-  var OUNCE_GRAMS=31.1035;
-  var $=function(i){return document.getElementById(i)};
+  var $ = function(id){ return document.getElementById(id); };
 
-  var TOP={goldSellPremiumPct:['هامش الذهب',0],goldSpreadPct:['فرق شراء/بيع الذهب',0.86],silverSellPremiumPct:['هامش الفضة',0],silverSpreadPct:['فرق شراء/بيع الفضة',3.8],barFeePerGram:['مصاريف السبيكة',0]};
-  var MAN={
-    xauUsd:'سعر الأونصة',
-    xagUsd:'سعر أونصة الفضة',
-    usdRate:'سعر الدولار',
-    gold24SellPerGram:'سعر جرام عيار 24 بيع',
-    gold24BuyPerGram:'سعر جرام عيار 24 شراء',
-    silver999SellPerGram:'سعر جرام الفضة'
+  var DEFAULT_CFG = {
+    appName: 'ذهبي',
+    defaultCurrency: 'EGP',
+    goldSellPremiumPct: 0,
+    goldSpreadPct: 0.86,
+    silverSellPremiumPct: 0,
+    silverSpreadPct: 3.8,
+    barFeePerGram: 0,
+    refreshSeconds: 300,
+    contactKey: '',
+    manual: {},
+    bankManual: {},
+    nbe: null,
+    parallel: null
   };
-  var FXN={USD:'دولار أمريكي',SAR:'ريال سعودي',EUR:'يورو',GBP:'جنيه إسترليني',AED:'درهم إماراتي',KWD:'دينار كويتي',QAR:'ريال قطري',OMR:'ريال عماني',BHD:'دينار بحريني',JOD:'دينار أردني',AUD:'دولار أسترالي'};
-  var OWN={nbe:'البنك الأهلي المصري',parallel:'السوق الموازي'};
-  var BKN={nbe:'البنك الأهلي',cbe:'البنك المركزي',parallel:'السوق الموازي',banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية'};
-  var BK={};
-  var bkCur='nbe',LAST=null,AUTO=null;
-  Object.keys(FXN).forEach(function(c){BK['bk_'+c+'_0']=[c,0];BK['bk_'+c+'_1']=[c,1]});
-  var URLS={facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب',contactKey:'مفتاح نموذج التواصل'};
-  var touched={};
 
-  function getTok(){try{return (localStorage.getItem('gh_token')||'').trim()}catch(e){return ''}}
-  function setTok(t){try{localStorage.setItem('gh_token',String(t||'').trim())}catch(e){}}
-  function consumeTokInput(){
-    var inp=$('tok');
-    var v=inp?inp.value.trim():'';
-    if(v){setTok(v);inp.value='';inp.type='password';$('tokToggle').textContent='إظهار';setHint()}
-    return getTok();
-  }
-  function setHint(){
-    if(getTok())$('tokHint').textContent='المفتاح محفوظ ومفعّل على هذا الجهاز. لو غيّرته اكتب الجديد واضغط "حفظ المفتاح وتشغيل اللوحة".';
-    else $('tokHint').textContent='بيتحفظ على جهازك بس. ما تبعتوش لأي حد.';
-  }
-  function tokMsg(t,ok){var m=$('tokMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
-  function msg(t,ok){var m=$('msg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
-  function hdr(){return {'Authorization':'Bearer '+getTok(),'Accept':'application/vnd.github+json'}}
-  function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,''))))}
-  function enc(s){return btoa(unescape(encodeURIComponent(s)))}
+  var state = {
+    cfg: JSON.parse(JSON.stringify(DEFAULT_CFG)),
+    news: []
+  };
 
-  function wfMsg(t,ok){var m=$('wfMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
-  function runWorkflow(wfFile,label,btn){
-    consumeTokInput();
-    if(!getTok()){wfMsg('اكتب مفتاح GitHub الأول في خانة مفتاح الدخول واضغط "حفظ المفتاح وتشغيل اللوحة".',false);return}
-    var orig=btn.textContent;
-    btn.disabled=true;btn.textContent='جاري إرسال أمر التشغيل…';
-    fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/dispatches',{
-      method:'POST',
-      headers:Object.assign({'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},hdr()),
-      body:JSON.stringify({ref:'main'})
-    }).then(function(r){
-      if(r.status===204){
-        wfMsg('تم إرسال أمر تشغيل '+label+' ('+wfFile+') بنجاح؛ سيظهر التشغيل في GitHub Actions خلال لحظات.',true);
-        return;
-      }
-      return r.json().catch(function(){return {}}).then(function(j){
-        if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية تشغيل Actions. تأكد من تفعيل صلاحية workflow.');
-        if(r.status===404)throw new Error('ملف '+wfFile+' مش موجود في المستودع أو فرع main.');
-        throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
-      });
-    }).catch(function(e){
-      wfMsg(e.message||'تعذّر الاتصال بـ GitHub',false);
-    }).then(function(){
-      btn.disabled=false;btn.textContent=orig;
-    });
+  function setStatus(msg, kind){
+    var el = $('globalStatus');
+    if(!el) return;
+    el.className = 'status show ' + (kind || 'info');
+    el.innerHTML = msg;
   }
 
-  function cairoNow(){
-    try{var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),o={};
-      p.forEach(function(x){o[x.type]=x.value});return o.day+'-'+o.month+'-'+o.year+' '+o.hour+':'+o.minute}catch(e){return new Date().toISOString()}
-  }
-  function mark(id){touched[id]=true;$(id).classList.add('chg');updateGold24Calc()}
-  function unmarkAll(){touched={};Object.keys(allIds()).forEach(function(k){$(k).classList.remove('chg')});updateGold24Calc()}
-  function allIds(){var o={};Object.keys(TOP).forEach(function(k){o[k]=1});Object.keys(MAN).forEach(function(k){o[k]=1});Object.keys(URLS).forEach(function(k){o[k]=1});Object.keys(BK).forEach(function(k){o[k]=1});return o}
-
-  function num(id){
-    var v=$(id).value.trim();
-    if(v==='')return null;
-    var n=parseFloat(v);
-    if(!isFinite(n)||n<0)throw new Error('رقم غير صحيح في خانة: '+v);
-    return n;
+  function numOrNull(val){
+    if(val === undefined || val === null || String(val).trim() === '') return null;
+    var n = parseFloat(String(val).trim());
+    return (isFinite(n) && n > 0) ? n : null;
   }
 
-  function effectiveVal(id,fallback){
-    var v=$(id).value.trim();
-    if(v!==''){
-      var n=parseFloat(v);
-      if(isFinite(n)&&n>=0)return n;
+  function numOrDef(val, def){
+    if(val === undefined || val === null || String(val).trim() === '') return def;
+    var n = parseFloat(String(val).trim());
+    return isFinite(n) ? n : def;
+  }
+
+  // حساب معاينة الفضة 999 مع مراعاة تجاهل الفروق عند إدخال البيع والشراء يدويًا معًا
+  function computeSilver999Preview(sellManual, buyManual, spreadPct){
+    var hasSell = sellManual !== null && sellManual > 0;
+    var hasBuy = buyManual !== null && buyManual > 0;
+    if(hasSell && hasBuy){
+      return { buy: buyManual, sell: sellManual, mode: 'يدوي مباشر (تجاهل فرق البيع والشراء)' };
     }
-    if(touched[id])return null;
-    var m=(LAST&&LAST.manual)||{};
-    if(m[id]!==null&&m[id]!==undefined)return Number(m[id]);
-    if(LAST&&LAST[id]!==null&&LAST[id]!==undefined)return Number(LAST[id]);
-    return fallback;
+    var sp = (isFinite(spreadPct) && spreadPct >= 0) ? spreadPct / 100 : 0;
+    if(hasSell && !hasBuy){
+      return { buy: sellManual * (1 - sp), sell: sellManual, mode: 'بيع يدوي + شراء محسوب بالنسبة' };
+    }
+    if(!hasSell && hasBuy){
+      var denom = Math.max(0.0001, 1 - sp);
+      return { buy: buyManual, sell: buyManual / denom, mode: 'شراء يدوي + بيع محسوب بالنسبة' };
+    }
+    return { buy: null, sell: null, mode: 'تلقائي من السوق' };
   }
 
-  function fmt2(n){return isFinite(n)?(Math.round(n*100)/100).toFixed(2):'—'}
-
-  function updateGold24Calc(){
-    var box=$('gold24Calc');
-    if(!box)return;
-    var xau=effectiveVal('xauUsd',null);
-    var usd=effectiveVal('usdRate',null);
-    var prem=effectiveVal('goldSellPremiumPct',TOP.goldSellPremiumPct[1]);
-    var spread=effectiveVal('goldSpreadPct',TOP.goldSpreadPct[1]);
-    var manSell=effectiveVal('gold24SellPerGram',null);
-    var manBuy=effectiveVal('gold24BuyPerGram',null);
-
-    var autoSell=(xau>0&&usd>0)?((xau/OUNCE_GRAMS)*usd*(1+(Number(prem||0)/100))):null;
-    var finalSell=(manSell!==null&&manSell>0)?manSell:autoSell;
-    var autoBuy=(finalSell!==null&&finalSell>0)?(finalSell*(1-(Number(spread||0)/100))):null;
-    var finalBuy=(manBuy!==null&&manBuy>0)?manBuy:autoBuy;
-
-    box.innerHTML=
-      'عيار 24 بيع (جنيه): <strong>'+fmt2(finalSell)+'</strong>'+(manSell!==null&&manSell>0?' (يدوي)':' (تلقائي)')+
-      ' &nbsp;|&nbsp; '+
-      'عيار 24 شراء (جنيه): <strong>'+fmt2(finalBuy)+'</strong>'+(manBuy!==null&&manBuy>0?' (يدوي)':' (تلقائي)')+
-      '<div class="hint">عيار 21 شراء تقديري: <strong>'+fmt2(finalBuy!==null?finalBuy*(21/24):null)+'</strong> &nbsp;|&nbsp; عيار 18 شراء تقديري: <strong>'+fmt2(finalBuy!==null?finalBuy*(18/24):null)+'</strong></div>';
+  function updateSilverPreview(){
+    var sSell = numOrNull($('silver999Sell').value);
+    var sBuy = numOrNull($('silver999Buy').value);
+    var sp = numOrDef($('silverSpreadPct').value, state.cfg.silverSpreadPct || 0);
+    var p = computeSilver999Preview(sSell, sBuy, sp);
+    var fmt2 = function(x){ return (x === null || !isFinite(x)) ? '—' : x.toFixed(2); };
+    $('silverPreview').value = 'شراء: ' + fmt2(p.buy) + ' | بيع: ' + fmt2(p.sell);
   }
 
-  function fetchLatest(){
-    if(!getTok())return Promise.reject(new Error('اكتب مفتاح GitHub الأول.'));
-    return fetch(API+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
-      if(r.status===401||r.status===403)throw new Error('المفتاح غير صحيح أو ماله صلاحية. اعمل مفتاح جديد.');
-      if(r.status===404)throw new Error('الملف مش موجود، أو المفتاح مش مربوط بالمستودع Dahabi.');
-      if(!r.ok)throw new Error('خطأ '+r.status);
+  function buildConfigObject(){
+    var man = Object.assign({}, (state.cfg && state.cfg.manual) || {});
+
+    var g24Sell = numOrNull($('gold24Sell').value);
+    var g24Buy  = numOrNull($('gold24Buy').value);
+    var xauUsd  = numOrNull($('xauUsdManual').value);
+    var usdRate = numOrNull($('usdRateManual').value);
+
+    var s999Sell = numOrNull($('silver999Sell').value);
+    var s999Buy  = numOrNull($('silver999Buy').value);
+    var xagUsd   = numOrNull($('xagUsdManual').value);
+
+    var gSellPrem = numOrDef($('goldSellPremiumPct').value, 0);
+    var gSpread   = numOrDef($('goldSpreadPct').value, 0.86);
+    var sSellPrem = numOrDef($('silverSellPremiumPct').value, 0);
+    var sSpread   = numOrDef($('silverSpreadPct').value, 3.8);
+
+    // إذا تم إدخال سعر البيع وسعر الشراء معًا للفضة عيار 999 يدويًا، يتم تجاهل نسبة فرق البيع والشراء بينهما
+    var effectiveSilverSpread = (s999Sell !== null && s999Buy !== null) ? 0 : sSpread;
+
+    var assignOrDelete = function(obj, key, val){
+      if(val !== null) obj[key] = val;
+      else delete obj[key];
+    };
+
+    assignOrDelete(man, 'gold24SellPerGram', g24Sell);
+    assignOrDelete(man, 'gold24BuyPerGram', g24Buy);
+    assignOrDelete(man, 'xauUsd', xauUsd);
+    assignOrDelete(man, 'usdRate', usdRate);
+
+    assignOrDelete(man, 'silver999SellPerGram', s999Sell);
+    assignOrDelete(man, 'silver999BuyPerGram', s999Buy);
+    assignOrDelete(man, 'xagUsd', xagUsd);
+
+    var out = Object.assign({}, DEFAULT_CFG, state.cfg, {
+      defaultCurrency: $('defaultCurrency').value || 'EGP',
+      goldSellPremiumPct: gSellPrem,
+      goldSpreadPct: gSpread,
+      silverSellPremiumPct: sSellPrem,
+      silverSpreadPct: effectiveSilverSpread,
+      barFeePerGram: numOrDef($('barFeePerGram').value, 0),
+      refreshSeconds: Math.max(30, Math.round(numOrDef($('refreshSeconds').value, 300))),
+      contactKey: ($('contactKey').value || '').trim(),
+      manual: man
+    });
+
+    return out;
+  }
+
+  function populateFormFromState(){
+    var c = state.cfg || DEFAULT_CFG;
+    var m = c.manual || {};
+
+    $('defaultCurrency').value = c.defaultCurrency || 'EGP';
+    $('gold24Sell').value = (m.gold24SellPerGram !== undefined && m.gold24SellPerGram !== null) ? m.gold24SellPerGram : '';
+    $('gold24Buy').value = (m.gold24BuyPerGram !== undefined && m.gold24BuyPerGram !== null) ? m.gold24BuyPerGram : '';
+    $('goldSellPremiumPct').value = (c.goldSellPremiumPct !== undefined) ? c.goldSellPremiumPct : 0;
+    $('goldSpreadPct').value = (c.goldSpreadPct !== undefined) ? c.goldSpreadPct : 0.86;
+    $('xauUsdManual').value = (m.xauUsd !== undefined && m.xauUsd !== null) ? m.xauUsd : '';
+    $('barFeePerGram').value = (c.barFeePerGram !== undefined) ? c.barFeePerGram : 0;
+
+    $('silver999Sell').value = (m.silver999SellPerGram !== undefined && m.silver999SellPerGram !== null) ? m.silver999SellPerGram : '';
+    $('silver999Buy').value = (m.silver999BuyPerGram !== undefined && m.silver999BuyPerGram !== null) ? m.silver999BuyPerGram : '';
+    $('silverSellPremiumPct').value = (c.silverSellPremiumPct !== undefined) ? c.silverSellPremiumPct : 0;
+    $('silverSpreadPct').value = (c.silverSpreadPct !== undefined) ? c.silverSpreadPct : 3.8;
+    $('xagUsdManual').value = (m.xagUsd !== undefined && m.xagUsd !== null) ? m.xagUsd : '';
+
+    $('usdRateManual').value = (m.usdRate !== undefined && m.usdRate !== null) ? m.usdRate : '';
+    $('refreshSeconds').value = c.refreshSeconds || 300;
+    $('contactKey').value = c.contactKey || '';
+
+    updateSilverPreview();
+    renderNewsList();
+    refreshJsonPreview();
+  }
+
+  function refreshJsonPreview(){
+    $('jsonPreview').textContent = JSON.stringify(buildConfigObject(), null, 2);
+  }
+
+  function fetchJsonFile(relPath){
+    var base = ($('repoBaseUrl').value || '').trim();
+    if(base && base.charAt(base.length - 1) !== '/') base += '/';
+    var url = base ? (base + relPath) : relPath;
+    var sep = url.indexOf('?') >= 0 ? '&' : '?';
+    return fetch(url + sep + 't=' + Date.now(), { cache: 'no-store' }).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
-    }).then(function(j){return {sha:j.sha,cfg:JSON.parse(dec(j.content))}});
-  }
-
-  function showCurrent(cfg){
-    var m=cfg.manual||{};
-    Object.keys(MAN).forEach(function(k){
-      var v=m[k];$('c_'+k).textContent='الحالي: '+((v===null||v===undefined)?'تلقائي':v);
-    });
-    Object.keys(TOP).forEach(function(k){
-      $(k).placeholder=(cfg[k]===null||cfg[k]===undefined)?'':'الحالي: '+cfg[k];
-    });
-    LAST=cfg;bkRefresh();updateGold24Calc();
-    $('contactKey').placeholder=cfg.contactKey?'الحالي: '+String(cfg.contactKey).slice(0,8)+'…':'الصق المفتاح اللي وصلك على الإيميل';
-    $('facebookUrl').placeholder=cfg.facebookUrl?'الحالي: '+cfg.facebookUrl:'https://facebook.com/...';
-    $('youtubeUrl').placeholder=cfg.youtubeUrl?'الحالي: '+cfg.youtubeUrl:'https://youtube.com/@...';
-  }
-
-  function r4(v){return String(Math.round(v*10000)/10000)}
-  function bkPh(slug,cc,ix){
-    var base=ix?'بيع':'شراء',cfg=LAST||{};
-    if(OWN[slug]){
-      var r=cfg[slug]&&cfg[slug].rates&&cfg[slug].rates[cc],v=r?r[ix]:null;
-      return(v===null||v===undefined)?base:'الحالي '+r4(v);
-    }
-    var m=cfg.bankManual&&cfg.bankManual[slug]&&cfg.bankManual[slug].rates&&cfg.bankManual[slug].rates[cc],mv=m?m[ix]:null;
-    if(mv!==null&&mv!==undefined)return 'يدوي '+r4(mv);
-    var a=AUTO&&AUTO.banks&&AUTO.banks[slug]&&AUTO.banks[slug].rates&&AUTO.banks[slug].rates[cc],av=a?a[ix]:null;
-    return(av===null||av===undefined)?base:'تلقائي '+r4(av);
-  }
-  function bkBuild(){
-    var h='';
-    Object.keys(FXN).forEach(function(c){
-      h+='<div class="bkrow"><div class="bkn"><span>'+FXN[c]+'</span><button type="button" class="mini" data-bkclr="'+c+'">مسح</button></div>'+
-         '<div class="bkin">'+
-         '<div class="bkcell"><label class="bklbl" for="bk_'+c+'_0">شراء</label><input id="bk_'+c+'_0" type="number" step="any" inputmode="decimal"></div>'+
-         '<div class="bkcell"><label class="bklbl" for="bk_'+c+'_1">بيع</label><input id="bk_'+c+'_1" type="number" step="any" inputmode="decimal"></div>'+
-         '</div></div>';
-    });
-    $('bkGrid').innerHTML=h;
-  }
-  function bkRefresh(){
-    Object.keys(BK).forEach(function(k){$(k).placeholder=bkPh(bkCur,BK[k][0],BK[k][1])});
-    var cfg=LAST||{},up=OWN[bkCur]?(cfg[bkCur]&&cfg[bkCur].updated):(cfg.bankManual&&cfg.bankManual[bkCur]&&cfg.bankManual[bkCur].updated);
-    $('c_nbe').textContent=up?'آخر تعديل يدوي: '+up:'';
-    $('bkHelp').textContent=OWN[bkCur]
-      ?BKN[bkCur]+' مفيش له تحديث تلقائي، فاللي تكتبه هو اللي بيظهر. اكتب الشراء والبيع معًا لكل عملة.'
-      :'الأرقام التلقائية بتتحدث كل ساعة. اللي تكتبه هنا بيغلب التلقائي للخانة دي بس، وبيفضل ثابت لحد ما تمسحه بزر "مسح". المكتوب بـ "تلقائي" قدام الخانة هو الرقم الحالي من التحديث التلقائي.';
-    $('clearNbe').textContent='مسح كل التعديلات اليدوية لـ'+BKN[bkCur];
-    $('bkClearHint').textContent=OWN[bkCur]?'بيشيل صف '+BKN[bkCur]+' كله من تبويب العملات.':'بيرجّع '+BKN[bkCur]+' للأرقام التلقائية بالكامل.';
-  }
-  function bkTouched(){return Object.keys(touched).some(function(k){return BK[k]})}
-  function bkLoadAuto(){
-    return fetch('bank-rates.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){AUTO=d;bkRefresh()}).catch(function(){});
-  }
-
-  function load(silent){
-    consumeTokInput();
-    if(!silent)msg('جاري التحميل…',true);
-    return fetchLatest().then(function(x){
-      showCurrent(x.cfg);setHint();
-      if(!silent)msg('تم تحميل القيم الحالية. اكتب الخانة اللي عايز تغيّرها بس.',true);
-      return true;
-    }).catch(function(e){
-      if(!silent)msg(e.message||'تعذّر الاتصال',false);
-      throw e;
     });
   }
 
-  function activatePanel(){
-    var raw=$('tok').value.trim();
-    if(raw){
-      if(raw.length<20){tokMsg('المفتاح قصير جدًا. تأكد من لصق مفتاح GitHub كامل.',false);return}
-      setTok(raw);
-      $('tok').value='';
-      $('tok').type='password';
-      $('tokToggle').textContent='إظهار';
-      setHint();
-    }
-    if(!getTok()){tokMsg('اكتب أو الصق مفتاح GitHub في الخانة أعلاه أولًا.',false);$('tok').focus();return}
-
-    var btn=$('tokActivate');
-    var orig=btn.textContent;
-    btn.disabled=true;
-    btn.textContent='جاري التحقق وتشغيل اللوحة…';
-    tokMsg('جاري التحقق من المفتاح وتحميل بيانات اللوحة…',true);
-
+  function loadCurrentValues(){
+    setStatus('جاري جلب القيم الحالية…', 'info');
     Promise.all([
-      load(true),
-      nLoad(true),
-      bkLoadAuto()
-    ]).then(function(){
-      tokMsg('تم تفعيل المفتاح وتشغيل اللوحة بنجاح! جميع الأقسام جاهزة الآن.',true);
-      msg('تم تحميل القيم الحالية بنجاح.',true);
-    }).catch(function(e){
-      tokMsg(e.message||'تعذّر التحقق من المفتاح أو الاتصال بـ GitHub.',false);
-    }).then(function(){
-      btn.disabled=false;
-      btn.textContent=orig;
-    });
-  }
-
-  function applyBank(out,slug,E){
-    var touchedCc={};
-    Object.keys(E).forEach(function(id){touchedCc[BK[id][0]]=1});
-    if(OWN[slug]){
-      var n=out[slug]=out[slug]||{name:OWN[slug],rates:{}};n.rates=n.rates||{};
-      Object.keys(E).forEach(function(id){var cc=BK[id][0];n.rates[cc]=n.rates[cc]||[null,null];n.rates[cc][BK[id][1]]=E[id]});
-      Object.keys(n.rates).forEach(function(cc){
-        var r=n.rates[cc];
-        if(r[0]===null&&r[1]===null){delete n.rates[cc];return}
-        if(touchedCc[cc]&&(r[0]===null||r[1]===null))throw new Error(BKN[slug]+': اكتب الشراء والبيع معًا لعملة '+FXN[cc]+'.');
-      });
-      if(Object.keys(n.rates).length)n.updated=cairoNow();else delete out[slug];
-    }else{
-      var m=out.bankManual=out.bankManual||{},b=m[slug]=m[slug]||{rates:{}};b.rates=b.rates||{};
-      Object.keys(E).forEach(function(id){var cc=BK[id][0];b.rates[cc]=b.rates[cc]||[null,null];b.rates[cc][BK[id][1]]=E[id]});
-      Object.keys(b.rates).forEach(function(cc){var r=b.rates[cc];if(r[0]===null&&r[1]===null)delete b.rates[cc]});
-      if(Object.keys(b.rates).length)b.updated=cairoNow();else delete m[slug];
-      if(!Object.keys(m).length)delete out.bankManual;
-    }
-  }
-
-  function save(){
-    consumeTokInput();
-    if(!Object.keys(touched).length){msg('ما غيّرتش أي خانة.',false);return}
-    var edits;
-    try{
-      edits={};
-      Object.keys(touched).forEach(function(id){
-        if(MAN[id]||TOP[id]||BK[id])edits[id]=num(id);
-        else edits[id]=$(id).value.trim();
-      });
-      ['facebookUrl','youtubeUrl'].forEach(function(k){
-        if(edits[k]&&!/^https?:\/\//i.test(edits[k]))throw new Error('الرابط لازم يبدأ بـ https://');
-      });
-      if(edits.contactKey&&!/^[\w-]{16,64}$/.test(edits.contactKey))throw new Error('مفتاح التواصل غير صحيح. انسخه كامل من إيميل Web3Forms.');
-      Object.keys(edits).forEach(function(id){if(BK[id]&&edits[id]!==null&&!(edits[id]>0))throw new Error('اكتب رقم أكبر من صفر في أسعار البنك.')});
-    }catch(e){msg(e.message,false);return}
-
-    $('save').disabled=true;msg('جاري الحفظ…',true);
-    fetchLatest().then(function(x){
-      var out=JSON.parse(JSON.stringify(x.cfg));
-      out.manual=out.manual||{};
-      var names=[],bkE={};
-      Object.keys(edits).forEach(function(id){
-        if(MAN[id]){out.manual[id]=edits[id];names.push(MAN[id]+(edits[id]===null?' (تلقائي)':''))}
-        else if(BK[id]){bkE[id]=edits[id]}
-        else if(TOP[id]){out[id]=(edits[id]===null)?TOP[id][1]:edits[id];names.push(TOP[id][0])}
-        else{out[id]=edits[id];names.push(URLS[id])}
-      });
-      if(Object.keys(bkE).length){applyBank(out,bkCur,bkE);names.push('أسعار '+BKN[bkCur])}
-      var body={message:'تحديث من لوحة التحكم: '+names.join('، '),content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
-      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
-        return r.json().then(function(j){return {r:r,j:j,names:names,out:out}});
-      });
-    }).then(function(y){
-      if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. اضغط "حفظ ونشر" تاني.');
-      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
-      if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
-      unmarkAll();
-      Object.keys(allIds()).forEach(function(k){$(k).value=''});
-      showCurrent(y.out);setHint();
-      msg('تم حفظ: '+y.names.join('، ')+'. باقي الإعدادات زي ما هي. التطبيق هيقرا التغيير خلال دقائق.',true);
-    }).catch(function(e){msg(e.message||'تعذّر الاتصال',false)}).then(function(){$('save').disabled=false});
-  }
-
-  bkBuild();
-  Object.keys(allIds()).forEach(function(id){$(id).addEventListener('input',function(){mark(id)})});
-  Array.prototype.forEach.call(document.querySelectorAll('button[data-auto]'),function(b){
-    b.addEventListener('click',function(){
-      var id=b.getAttribute('data-auto');
-      $(id).value='';
-      mark(id);
-      $(id).placeholder='تلقائي (هيتحفظ عند الضغط على حفظ)';
-      updateGold24Calc();
-    });
-  });
-  function clearBank(){
-    var slug=bkCur;
-    if(!confirm('تمسح كل التعديلات اليدوية لـ'+BKN[slug]+'؟'))return;
-    consumeTokInput();
-    $('clearNbe').disabled=true;msg('جاري المسح…',true);
-    fetchLatest().then(function(x){
-      var out=JSON.parse(JSON.stringify(x.cfg));
-      if(OWN[slug]){if(!out[slug])throw new Error('مفيش أسعار محفوظة لـ'+BKN[slug]+' أصلاً.');delete out[slug]}
-      else{
-        if(!(out.bankManual&&out.bankManual[slug]))throw new Error('مفيش تعديلات يدوية محفوظة لـ'+BKN[slug]+'.');
-        delete out.bankManual[slug];if(!Object.keys(out.bankManual).length)delete out.bankManual;
+      fetchJsonFile('config.json').catch(function(){
+        try{ return JSON.parse(localStorage.getItem('dahabi_admin_cfg') || 'null'); }catch(e){ return null; }
+      }),
+      fetchJsonFile('news.json').catch(function(){
+        try{ return { items: JSON.parse(localStorage.getItem('news') || '[]') }; }catch(e){ return null; }
+      })
+    ]).then(function(res){
+      if(res[0] && typeof res[0] === 'object'){
+        state.cfg = Object.assign({}, DEFAULT_CFG, res[0], {
+          manual: Object.assign({}, (res[0].manual || {}))
+        });
       }
-      var body={message:'تحديث من لوحة التحكم: مسح أسعار '+BKN[slug]+' اليدوية',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
-      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
-        return r.json().then(function(j){return {r:r,j:j,out:out}});
-      });
-    }).then(function(y){
-      if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء المسح. جرّب تاني.');
-      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
-      if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
-      Object.keys(BK).forEach(function(k){delete touched[k];$(k).value='';$(k).classList.remove('chg')});
-      showCurrent(y.out);setHint();
-      msg('تم مسح التعديلات اليدوية لـ'+BKN[slug]+'. التغيير هيظهر في التطبيق خلال دقائق.',true);
-    }).catch(function(e){msg(e.message||'تعذّر الاتصال',false)}).then(function(){$('clearNbe').disabled=false});
+      if(res[1] && Array.isArray(res[1].items)){
+        state.news = res[1].items;
+      }
+      populateFormFromState();
+      setStatus('تم عرض القيم الحالية بنجاح.', 'ok');
+    });
   }
-  $('bkSel').addEventListener('change',function(){
-    if(bkTouched()&&!confirm('فيه تعديلات على البنك الحالي لسه ماتحفظتش. تتجاهلها وتبدّل البنك؟')){$('bkSel').value=bkCur;return}
-    Object.keys(BK).forEach(function(k){delete touched[k];$(k).value='';$(k).classList.remove('chg')});
-    bkCur=$('bkSel').value;bkRefresh();
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('button[data-bkclr]'),function(b){
-    b.addEventListener('click',function(){var c=b.getAttribute('data-bkclr');[0,1].forEach(function(i){var id='bk_'+c+'_'+i;$(id).value='';mark(id)})});
-  });
 
-  function nvVideo(u){
-    var m;
-    if((m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i)))return {t:'f',src:'https://www.youtube-nocookie.com/embed/'+m[1]};
-    if(/^https?:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.watch)\//i.test(u))return {t:'f',src:'https://www.facebook.com/plugins/video.php?show_text=false&href='+encodeURIComponent(u)};
-    if(/\.(mp4|webm)(\?.*)?$/i.test(u))return {t:'v',src:u};
-    return null;
-  }
-  function richInline(s,p){
-    var re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+?)\*\*|\*([^*]+?)\*/g,last=0,m,el;
-    while((m=re.exec(s))){
-      if(m.index>last)p.appendChild(document.createTextNode(s.slice(last,m.index)));
-      if(m[2]){el=document.createElement('a');el.href=m[2];el.target='_blank';el.rel='noopener noreferrer';richInline(m[1],el)}
-      else if(m[3]!==undefined){el=document.createElement('strong');richInline(m[3],el)}
-      else{el=document.createElement('em');el.textContent=m[4]}
-      p.appendChild(el);last=re.lastIndex;
-    }
-    if(last<s.length)p.appendChild(document.createTextNode(s.slice(last)));
-  }
-  function richRender(text,box){
-    var lines=String(text||'').replace(/\r/g,'').split('\n'),i=0,m;
-    var RH=/^(#{2,3})\s+(.+)$/,RL=/^[-•]\s+/,RQ=/^>\s?/,RV=/^\{\{video:(https?:\/\/[^\s}]+)\}\}\s*$/,RR=/^-{3,}\s*$/;
-    function mk(tag,cls){var e=document.createElement(tag);if(cls)e.className=cls;box.appendChild(e);return e}
-    function isBlock(L){return !L.trim()||RH.test(L)||RL.test(L)||RQ.test(L)||RV.test(L)||RR.test(L)}
-    while(i<lines.length){
-      var L=lines[i];
-      if(!L.trim()){i++;continue}
-      if((m=L.match(RH))){richInline(m[2],mk(m[1].length===2?'h3':'h4','nh'+(m[1].length-1)));i++;continue}
-      if(RR.test(L)){mk('hr');i++;continue}
-      if((m=L.match(RV))){
-        var v=nvVideo(m[1]),w;
-        if(v&&v.t==='f'){
-          w=mk('div','nvid');var f=document.createElement('iframe');f.src=v.src;f.loading='lazy';f.allowFullscreen=true;
-          f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
-          f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.title='فيديو';w.appendChild(f);
-        }else if(v){
-          var vd=mk('video','nvmp4');vd.src=v.src;vd.controls=true;vd.preload='metadata';
+  function applyFxQuickUpdate(){
+    var src = $('fxSource').value;
+    var code = $('fxCode').value;
+    var raw = ($('fxPairInput').value || '').trim();
+    if(raw){
+      var parts = raw.split(/[,،/|\s]+/).map(function(x){ return parseFloat(x); }).filter(function(n){ return isFinite(n) && n > 0; });
+      if(parts.length >= 2){
+        if(src === 'parallel' || src === 'nbe'){
+          var obj = Object.assign({ name: src === 'parallel' ? 'السوق الموازي' : 'البنك الأهلي المصري', rates: {} }, state.cfg[src] || {});
+          obj.rates = Object.assign({}, obj.rates || {});
+          obj.rates[code] = [parts[0], parts[1]];
+          obj.updated = new Date().toISOString();
+          state.cfg[src] = obj;
         }else{
-          var a=mk('a','nvlink');a.href=m[1];a.target='_blank';a.rel='noopener noreferrer';a.textContent='شاهد الفيديو';
+          var bm = Object.assign({}, state.cfg.bankManual || {});
+          bm[src] = Object.assign({}, bm[src] || { rates: {} });
+          bm[src].rates = Object.assign({}, bm[src].rates || {});
+          bm[src].rates[code] = [parts[0], parts[1]];
+          state.cfg.bankManual = bm;
         }
-        i++;continue;
+      }else{
+        setStatus('أدخل سعر الشراء والبيع مفصولين بفاصلة، مثال: 49.50, 49.70', 'err');
+        return false;
       }
-      if(RL.test(L)){
-        var ul=mk('ul');
-        while(i<lines.length&&RL.test(lines[i])){richInline(lines[i].replace(RL,''),ul.appendChild(document.createElement('li')));i++}
-        continue;
-      }
-      if(RQ.test(L)){
-        var q=[];while(i<lines.length&&RQ.test(lines[i])){q.push(lines[i].replace(RQ,''));i++}
-        richInline(q.join('\n'),mk('blockquote'));continue;
-      }
-      var ps=[];while(i<lines.length&&!isBlock(lines[i])){ps.push(lines[i]);i++}
-      richInline(ps.join('\n'),mk('p'));
     }
+    return true;
   }
 
-  var NAPI='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/news.json';
-  var MAXN=30,nEditId=null;
-  function nmsg(t,ok){var m=$('nmsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
-  function nAdd(items,item){return [item].concat(items||[]).slice(0,MAXN)}
-  function nDel(items,id){return (items||[]).filter(function(x){return String(x.id)!==String(id)})}
-  function nDate(iso){
-    try{return new Date(iso).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}
-    catch(e){return String(iso||'')}
+  function saveStateAndSync(label){
+    var nextCfg = buildConfigObject();
+    state.cfg = nextCfg;
+    try{
+      localStorage.setItem('dahabi_admin_cfg', JSON.stringify(nextCfg));
+      localStorage.setItem('configUpdatedAt', String(Date.now()));
+    }catch(e){}
+    refreshJsonPreview();
+    notifyOpenApp('');
+    setStatus('تم حفظ ' + label + ' وتحديث المعاينة المحلية.', 'ok');
   }
-  function nFetch(){
-    if(!getTok())return Promise.reject(new Error('اكتب مفتاح GitHub الأول.'));
-    return fetch(NAPI+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
-      if(r.status===404)return {sha:null,items:[]};
-      if(r.status===401||r.status===403)throw new Error('المفتاح غير صحيح أو ماله صلاحية. اعمل مفتاح جديد.');
-      if(!r.ok)throw new Error('خطأ '+r.status);
-      return r.json().then(function(j){
-        var d;try{d=JSON.parse(dec(j.content))}catch(e){d=null}
-        return {sha:j.sha,items:(d&&Array.isArray(d.items))?d.items:[]};
-      });
-    });
-  }
-  function nPut(x,items,message){
-    var body={message:message,content:enc(JSON.stringify({items:items},null,2)+'\n'),branch:'main'};
-    if(x.sha)body.sha=x.sha;
-    return fetch(NAPI,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
-      return r.json().then(function(j){
-        if(r.status===409||r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. جرّب تاني.');
-        if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
-        if(!r.ok)throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
-        return items;
-      });
-    });
-  }
-  function nRender(items){
-    var box=$('nList');box.innerHTML='';box.className='';
-    $('nCount').textContent='('+items.length+' من '+MAXN+')';
-    if(!items.length){box.className='hint';box.textContent='مفيش منشورات لسه.';return}
-    items.forEach(function(n){
-      var c=document.createElement('div');c.className='nitem';
-      var row=document.createElement('div');row.className='nrow';
-      var t=document.createElement('div');t.className='nt';t.textContent=String(n.title||'(بدون عنوان)');row.appendChild(t);
-      var d=document.createElement('div');d.className='nd';d.textContent=nDate(n.date);row.appendChild(d);
-      c.appendChild(row);
-      var bw=document.createElement('div');bw.className='nbtns';
-      var e=document.createElement('button');e.type='button';e.className='edit';e.textContent='تعديل';
-      e.addEventListener('click',function(){nEdit(n)});bw.appendChild(e);
-      var b=document.createElement('button');b.type='button';b.className='del';b.textContent='حذف';
-      b.addEventListener('click',function(){nDelete(n.id,n.title)});
-      bw.appendChild(b);c.appendChild(bw);box.appendChild(c);
-    });
-  }
-  function nEdit(n){
-    nEditId=n.id;
-    $('nTitle').value=n.title||'';$('nText').value=n.text||'';$('nLink').value=n.link||'';
-    $('nPub').textContent='حفظ التعديل';$('nCancel').style.display='block';panelClose();hReset();refreshPrev();
-    nmsg('بتعدّل منشور. عدّل واضغط "حفظ التعديل" (التاريخ والوقت بيفضلوا زي ما هم).',true);
-    if($('nTitle').scrollIntoView)$('nTitle').scrollIntoView({behavior:'smooth',block:'center'});
-  }
-  function nReset(){
-    nEditId=null;$('nTitle').value='';$('nText').value='';$('nLink').value='';
-    $('nPub').textContent='نشر الخبر';$('nCancel').style.display='none';tbReset();hReset();
-  }
-  function nLoad(silent){
-    consumeTokInput();
-    return nFetch().then(function(x){nRender(x.items);return true}).catch(function(e){
-      if(!silent)nmsg(e.message||'تعذّر الاتصال',false);
-      throw e;
-    });
-  }
-  function nPublish(){
-    consumeTokInput();
-    var title=$('nTitle').value.trim(),text=$('nText').value.trim(),link=$('nLink').value.trim();
-    if(!title&&!text){nmsg('اكتب عنوان أو نص الأول.',false);return}
-    if(link&&!/^https?:\/\//i.test(link)){nmsg('الرابط لازم يبدأ بـ https://',false);return}
-    var editing=nEditId!==null,eid=nEditId;
-    $('nPub').disabled=true;nmsg(editing?'جاري حفظ التعديل…':'جاري النشر…',true);
-    nFetch().then(function(x){
-      if(editing){
-        var idx=-1;x.items.forEach(function(it,i){if(String(it.id)===String(eid))idx=i});
-        if(idx<0)throw new Error('المنشور ده اتحذف أو مش موجود. اضغط "إلغاء التعديل".');
-        var items=x.items.slice();
-        items[idx]=Object.assign({},items[idx],{title:title,text:text,link:link,edited:new Date().toISOString()});
-        return nPut(x,items,'تعديل خبر: '+(title||text).slice(0,40));
+
+  function notifyOpenApp(kind){
+    try{
+      if(window.opener && !window.opener.closed){
+        window.opener.postMessage({ type: 'dahabi:sync', target: kind || '' }, '*');
       }
-      var item={id:Date.now(),date:new Date().toISOString(),title:title,text:text,link:link};
-      return nPut(x,nAdd(x.items,item),'نشر خبر: '+(title||text).slice(0,40));
-    }).then(function(items){
-      nReset();
-      nRender(items);nmsg(editing?'تم حفظ التعديل. هيظهر في التطبيق خلال دقائق.':'تم النشر. هيظهر في التطبيق خلال دقائق (بعد تحديث الصفحة).',true);
-    }).catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)}).then(function(){$('nPub').disabled=false});
-  }
-  function nDelete(id,title){
-    if(!confirm('تحذف المنشور ده؟\n'+(title||'')))return;
-    nmsg('جاري الحذف…',true);
-    nFetch().then(function(x){
-      return nPut(x,nDel(x.items,id),'حذف خبر');
-    }).then(function(items){if(nEditId!==null&&String(nEditId)===String(id))nReset();nRender(items);nmsg('تم الحذف.',true)})
-      .catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)});
+    }catch(e){}
+    try{
+      if(typeof window.__DAHABI_SYNC__ === 'function'){
+        window.__DAHABI_SYNC__(kind || '');
+      }
+    }catch(e){}
   }
 
-  var ta=$('nText'),pMode=null,pRange=[0,0],prevOn=false;
-  function refreshPrev(){
-    if(!prevOn)return;
-    var b=$('nPrev');b.innerHTML='';
-    if(!ta.value.trim()){b.textContent='المعاينة هتظهر هنا.';return}
-    richRender(ta.value,b);
+  // Top navigation bar switching
+  var secBtns = Array.prototype.slice.call($('secBar').querySelectorAll('[data-sec]'));
+  var secPanels = Array.prototype.slice.call(document.querySelectorAll('.sec-panel'));
+  function switchSection(sec){
+    secBtns.forEach(function(b){
+      var active = b.getAttribute('data-sec') === sec;
+      b.classList.toggle('on', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    secPanels.forEach(function(p){
+      p.classList.toggle('hide', p.id !== 'sec-' + sec);
+    });
   }
-  var hist=[],lastVal='',typeTimer=0;
-  function undoBtn(){$('tbUndo').disabled=!hist.length}
-  function hPush(v,a,b){
-    if(hist.length&&hist[hist.length-1].v===v)return;
-    hist.push({v:v,a:a,b:b});if(hist.length>100)hist.shift();undoBtn();
+  $('secBar').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-sec]');
+    if(!btn) return;
+    switchSection(btn.getAttribute('data-sec'));
+  });
+
+  // News management
+  function renderNewsList(){
+    var box = $('adminNewsList');
+    if(!box) return;
+    if(!state.news || !state.news.length){
+      box.innerHTML = '<p class="hint">لا توجد أخبار معروضة حاليًا.</p>';
+      return;
+    }
+    box.innerHTML = '';
+    state.news.forEach(function(item, idx){
+      var div = document.createElement('div');
+      div.className = 'news-item';
+      var head = document.createElement('div');
+      head.className = 'news-item-head';
+      var title = document.createElement('span');
+      title.className = 'news-item-title';
+      title.textContent = item.title || '(بدون عنوان)';
+      var meta = document.createElement('span');
+      meta.className = 'news-item-meta';
+      meta.textContent = item.date || '';
+      head.appendChild(title);
+      head.appendChild(meta);
+
+      var body = document.createElement('div');
+      body.className = 'news-item-body';
+      body.textContent = item.text || '';
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn sm danger';
+      del.textContent = 'حذف الخبر';
+      del.addEventListener('click', function(){
+        state.news.splice(idx, 1);
+        try{ localStorage.setItem('news', JSON.stringify(state.news)); }catch(e){}
+        renderNewsList();
+        setStatus('تم حذف الخبر من القائمة.', 'info');
+      });
+
+      div.appendChild(head);
+      div.appendChild(body);
+      div.appendChild(del);
+      box.appendChild(div);
+    });
   }
-  function hReset(){hist=[];lastVal=ta.value;clearTimeout(typeTimer);typeTimer=0;undoBtn()}
-  function tbUndo(){
-    if(!hist.length)return;
-    var h=hist.pop();clearTimeout(typeTimer);typeTimer=0;
-    ta.value=h.v;lastVal=h.v;ta.focus();ta.setSelectionRange(h.a,h.b);refreshPrev();undoBtn();
-  }
-  function tbRep(a,b,str,sa,sb){
-    hPush(ta.value,ta.selectionStart,ta.selectionEnd);clearTimeout(typeTimer);typeTimer=0;
-    ta.value=ta.value.slice(0,a)+str+ta.value.slice(b);
-    lastVal=ta.value;
-    ta.focus();ta.setSelectionRange(sa,sb);refreshPrev();undoBtn();
-  }
-  function tbWrap(l,r,ph){
-    var a=ta.selectionStart,b=ta.selectionEnd,t=ta.value.slice(a,b)||ph;
-    tbRep(a,b,l+t+r,a+l.length,a+l.length+t.length);
-  }
-  function tbLines(prefix,ph){
-    var v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
-    var ls=v.lastIndexOf('\n',a-1)+1,le=v.indexOf('\n',b);if(le<0)le=v.length;
-    var strip=/^(#{2,3}\s+|[-•]\s+|>\s?)/;
-    var out=v.slice(ls,le).split('\n').map(function(l){
-      if(l.indexOf(prefix)===0)return l.slice(prefix.length);
-      l=l.replace(strip,'');
-      if(!l.trim()&&ph)l=ph;
-      return l.trim()?prefix+l:l;
-    }).join('\n');
-    tbRep(ls,le,out,ls,ls+out.length);
-  }
-  function tbBlock(str){
-    var v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
-    var before=v.slice(0,a),after=v.slice(b);
-    var pre=!before?'':/\n\n$/.test(before)?'':/\n$/.test(before)?'\n':'\n\n';
-    var post=!after?'\n':/^\n\n/.test(after)?'':/^\n/.test(after)?'\n':'\n\n';
-    var ins=pre+str+post,p=a+ins.length;
-    tbRep(a,b,ins,p,p);
-  }
-  function panelOpen(mode){
-    pMode=mode;pRange=[ta.selectionStart,ta.selectionEnd];
-    var sel=ta.value.slice(pRange[0],pRange[1]).replace(/\n/g,' ');
-    $('nPanel').style.display='block';
-    $('pTextRow').style.display=mode==='link'?'block':'none';
-    $('pUrlLbl').textContent=mode==='link'?'الرابط':'رابط الفيديو';
-    $('pText').value=mode==='link'?sel:'';$('pUrl').value='';
-    $('pHint').textContent=mode==='link'?'اكتب الكلمة اللي عايزها تظهر للقارئ، والرابط اللي هتفتحه.':'يدعم يوتيوب وفيسبوك وروابط mp4. أي رابط تاني هيظهر كزر "شاهد الفيديو".';
-    setTimeout(function(){(mode==='link'&&!sel?$('pText'):$('pUrl')).focus()},0);
-  }
-  function panelClose(){pMode=null;$('nPanel').style.display='none'}
-  function panelOk(){
-    var url=$('pUrl').value.trim();
-    if(!/^https?:\/\//i.test(url)){nmsg('الرابط لازم يبدأ بـ https://',false);$('pUrl').focus();return}
-    url=url.replace(/\s/g,'%20').replace(/\)/g,'%29').replace(/\}/g,'%7D');
-    if(pMode==='link'){
-      var t=$('pText').value.trim().replace(/[\[\]\n]/g,' ')||url;
-      var ins='['+t+']('+url+')',a=pRange[0],b=pRange[1],p=a+ins.length;
-      tbRep(a,b,ins,p,p);
+
+  $('addNewsBtn').addEventListener('click', function(){
+    var t = ($('newsTitle').value || '').trim();
+    var txt = ($('newsText').value || '').trim();
+    var lnk = ($('newsLink').value || '').trim();
+    if(!t && !txt){
+      setStatus('اكتب عنوانًا أو نصًا للخبر أولًا.', 'err');
+      return;
+    }
+    state.news.unshift({
+      id: String(Date.now()),
+      title: t || 'خبر جديد',
+      text: txt,
+      link: lnk || '',
+      date: new Date().toISOString()
+    });
+    $('newsTitle').value = '';
+    $('newsText').value = '';
+    $('newsLink').value = '';
+    try{ localStorage.setItem('news', JSON.stringify(state.news)); }catch(e){}
+    renderNewsList();
+    setStatus('تمت إضافة الخبر بنجاح.', 'ok');
+  });
+
+  // Action buttons
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-action]');
+    if(!btn) return;
+    var act = btn.getAttribute('data-action');
+    if(act === 'load-current'){
+      loadCurrentValues();
+    }else if(act === 'save-config'){
+      saveStateAndSync('إعدادات المعادن');
+    }else if(act === 'save-fx'){
+      if(applyFxQuickUpdate()){
+        saveStateAndSync('إعدادات العملات');
+      }
+    }else if(act === 'clear-gold'){
+      $('gold24Sell').value = '';
+      $('gold24Buy').value = '';
+      $('xauUsdManual').value = '';
+      $('barFeePerGram').value = '0';
+      refreshJsonPreview();
+      setStatus('تم تفريغ حقول الذهب.', 'info');
+    }else if(act === 'clear-silver'){
+      $('silver999Sell').value = '';
+      $('silver999Buy').value = '';
+      $('xagUsdManual').value = '';
+      updateSilverPreview();
+      refreshJsonPreview();
+      setStatus('تم تفريغ حقول الفضة.', 'info');
+    }
+  });
+
+  ['silver999Sell', 'silver999Buy', 'silverSpreadPct'].forEach(function(id){
+    $(id).addEventListener('input', function(){
+      updateSilverPreview();
+      refreshJsonPreview();
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('input,select,textarea'), function(el){
+    el.addEventListener('change', refreshJsonPreview);
+  });
+
+  $('syncAppBtn').addEventListener('click', function(){
+    var nextCfg = buildConfigObject();
+    state.cfg = nextCfg;
+    try{
+      localStorage.setItem('dahabi_admin_cfg', JSON.stringify(nextCfg));
+      localStorage.setItem('configUpdatedAt', String(Date.now()));
+    }catch(e){}
+    notifyOpenApp('');
+    setStatus('تم إرسال أمر المزامنة للتطبيق.', 'ok');
+  });
+
+  $('copyConfigBtn').addEventListener('click', function(){
+    var txt = JSON.stringify(buildConfigObject(), null, 2);
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        setStatus('تم نسخ محتوى config.json إلى الحافظة.', 'ok');
+      }, function(){
+        setStatus('تعذّر النسخ التلقائي؛ يمكنك النسخ مباشرة من صندوق المعاينة.', 'err');
+      });
+    }
+  });
+
+  $('downloadConfigBtn').addEventListener('click', function(){
+    var blob = new Blob([JSON.stringify(buildConfigObject(), null, 2)], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'config.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    setStatus('تم تنزيل ملف config.json.', 'ok');
+  });
+
+  $('themeBtn').addEventListener('click', function(){
+    var root = document.documentElement;
+    var isLight = root.getAttribute('data-theme') === 'light';
+    if(isLight){
+      root.removeAttribute('data-theme');
+      try{ localStorage.setItem('theme', JSON.stringify('dark')); }catch(e){}
     }else{
-      ta.setSelectionRange(pRange[1],pRange[1]);
-      tbBlock('{{video:'+url+'}}');
-    }
-    panelClose();$('nmsg').className='msg';
-  }
-  function tbReset(){panelClose();prevOn=false;$('nPrev').style.display='none';
-    Array.prototype.forEach.call($('nTb').querySelectorAll('button'),function(x){x.classList.remove('on')})}
-  $('nTb').addEventListener('click',function(e){
-    var bt=e.target.closest?e.target.closest('button[data-f]'):null;if(!bt)return;
-    var f=bt.getAttribute('data-f');
-    if(f==='b')tbWrap('**','**','نص غامق');
-    else if(f==='i')tbWrap('*','*','نص مائل');
-    else if(f==='h2')tbLines('## ','عنوان');
-    else if(f==='h3')tbLines('### ','عنوان فرعي');
-    else if(f==='ul')tbLines('- ','');
-    else if(f==='q')tbLines('> ','');
-    else if(f==='hr')tbBlock('---');
-    else if(f==='link')panelOpen('link');
-    else if(f==='video')panelOpen('video');
-    else if(f==='undo')tbUndo();
-    else if(f==='prev'){prevOn=!prevOn;bt.classList.toggle('on',prevOn);$('nPrev').style.display=prevOn?'block':'none';refreshPrev()}
-  });
-  $('pOk').onclick=panelOk;$('pNo').onclick=panelClose;
-  $('pUrl').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();panelOk()}});
-  $('pText').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('pUrl').focus()}});
-  ta.addEventListener('input',function(){
-    if(!typeTimer)hPush(lastVal,lastVal.length,lastVal.length);
-    clearTimeout(typeTimer);typeTimer=setTimeout(function(){typeTimer=0},700);
-    lastVal=ta.value;refreshPrev();
-  });
-  ta.addEventListener('keydown',function(e){
-    if((e.ctrlKey||e.metaKey)&&!e.shiftKey){
-      var k=e.key.toLowerCase();
-      if(k==='z'){e.preventDefault();tbUndo()}
-      else if(k==='b'){e.preventDefault();tbWrap('**','**','نص غامق')}
-      else if(k==='i'){e.preventDefault();tbWrap('*','*','نص مائل')}
-      else if(k==='k'){e.preventDefault();panelOpen('link')}
+      root.setAttribute('data-theme', 'light');
+      try{ localStorage.setItem('theme', JSON.stringify('light')); }catch(e){}
     }
   });
 
-  $('tokToggle').onclick=function(){
-    var inp=$('tok');
-    if(inp.type==='password'){inp.type='text';this.textContent='إخفاء'}
-    else{inp.type='password';this.textContent='إظهار'}
-  };
-  $('tok').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();activatePanel()}});
-  $('tokActivate').onclick=activatePanel;
-  $('runMarket').onclick=function(){runWorkflow('market.yml','تحديث أسعار السوق',this)};
-  $('runRates').onclick=function(){runWorkflow('rates.yml','تحديث أسعار البنوك',this)};
-  $('nPub').onclick=nPublish;
-  $('nCancel').onclick=function(){nReset();nmsg('اتلغى التعديل.',true)};
-  $('nReload').onclick=function(){nmsg('جاري التحميل…',true);nLoad(false).then(function(){if($('nmsg').textContent==='جاري التحميل…')$('nmsg').className='msg'}).catch(function(){})};
-  $('clearNbe').onclick=clearBank;
-  $('save').onclick=save;
-  $('reload').onclick=function(){load(false).catch(function(){})};
+  // Initial load from local fallback if present, then try fetching live config.json
+  try{
+    var saved = JSON.parse(localStorage.getItem('dahabi_admin_cfg') || 'null');
+    if(saved && typeof saved === 'object'){
+      state.cfg = Object.assign({}, DEFAULT_CFG, saved, { manual: Object.assign({}, saved.manual || {}) });
+    }
+  }catch(e){}
+  try{
+    var savedNews = JSON.parse(localStorage.getItem('news') || '[]');
+    if(Array.isArray(savedNews)) state.news = savedNews;
+  }catch(e){}
 
-  setHint();
-  updateGold24Calc();
-  bkLoadAuto();
-  if(getTok()){
-    load(false).catch(function(){});
-    nLoad(false).catch(function(){});
-  }
+  populateFormFromState();
+  loadCurrentValues();
 })();
 </script>
 </body>
