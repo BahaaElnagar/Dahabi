@@ -82,20 +82,27 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .fixedBarRow #reload{flex:1}
 .fixedBar .msg{margin-top:8px}
 .fixedBar .hint{margin-top:6px;font-size:12px}
+
+.admin-page.is-hidden{display:none !important}
+.secNav button.nav-tab{color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:700;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);cursor:pointer;margin-top:0;width:auto}
+.secNav button.nav-tab:hover{border-color:var(--gold);color:var(--gold)}
+.secNav button.nav-tab.active{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+
 </style>
 </head>
 <body>
 <div class="w">
   <h1>لوحة تحكم ذهبي</h1>
 
-  <nav class="secNav" aria-label="أقسام اللوحة">
-    <a href="#tokBox">المفتاح والتشغيل</a>
-    <a href="#pricesCard">الأسعار والهوامش</a>
-    <a href="#banksCard">البنوك</a>
-    <a href="#socialCard">الروابط والتواصل</a>
-    <a href="#newsCard">الأخبار</a>
+  <nav class="secNav" id="adminPageNav" aria-label="أقسام اللوحة">
+    <button type="button" class="nav-tab active" data-page="auth">المفتاح والتشغيل</button>
+    <button type="button" class="nav-tab" data-page="prices">الأسعار والهوامش</button>
+    <button type="button" class="nav-tab" data-page="banks">البنوك</button>
+    <button type="button" class="nav-tab" data-page="social">الروابط والتواصل</button>
+    <button type="button" class="nav-tab" data-page="news">الأخبار</button>
   </nav>
 
+  <div class="admin-page" data-page="auth">
   <div class="card" id="tokBox">
     <h2>١) مفتاح الدخول (مرة واحدة)</h2>
     <div class="fr">
@@ -115,6 +122,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <div class="msg" id="wfMsg"></div>
   </div>
 
+  </div><!-- /auth -->
+
+  <div class="admin-page is-hidden" data-page="prices">
   <div class="card" id="pricesCard">
     <h2>٢) الأسعار والهوامش</h2>
     <div class="hint">اكتب في الخانة اللي عايز تغيّرها بس، والباقي بيفضل زي ما هو. زر "تلقائي" بيخلّي التطبيق يحسب الخانة دي من الإنترنت.</div>
@@ -160,6 +170,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <input id="barFeePerGram" type="number" step="any" inputmode="decimal">
   </div>
 
+  </div><!-- /prices -->
+
+  <div class="admin-page is-hidden" data-page="banks">
   <div class="card" id="banksCard">
     <h2>أسعار البنوك (يدوي)</h2>
     <div class="hint">اختار البنك واكتب اللي عايز تغيّره بس، وباقي الخانات بتفضل زي ما هي. الدولار والريال والدرهم والجنيه وباقي العملات متاحة.</div>
@@ -178,6 +191,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <div class="hint" id="bkClearHint"></div>
   </div>
 
+  </div><!-- /banks -->
+
+  <div class="admin-page is-hidden" data-page="social">
   <div class="card" id="socialCard">
     <h2>٤) روابط التواصل والرسائل</h2>
     <label>رابط صفحة فيسبوك</label>
@@ -189,6 +205,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <div class="hint">من web3forms.com اكتب إيميلك واضغط Create Access Key، هيوصلك المفتاح على الإيميل. المفتاح ده ليس سرّي، وبيخلّي رسائل الزوار توصل لإيميلك من غير ما الإيميل يظهر في التطبيق. سيبه فاضي لو عايز توقف النموذج.</div>
   </div>
 
+  </div><!-- /social -->
+
+  <div class="admin-page is-hidden" data-page="news">
   <div class="card" id="newsCard">
     <h2>٥) أخبار الذهب</h2>
     <div class="hint">اكتب منشور وانشره، وهيظهر أول القائمة في تبويب "الأخبار" في التطبيق. بيتحفظ آخر ٣٠ منشور بس، والأقدم بيتشال لوحده. النشر هنا مستقل عن زر "حفظ ونشر" بتاع الأسعار.</div>
@@ -227,7 +246,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <div id="nList" class="hint">اكتب المفتاح أولًا ثم اضغط "حفظ المفتاح وتشغيل اللوحة".</div>
     <button class="sec" id="nReload" type="button">تحديث القائمة</button>
   </div>
-</div>
+  </div><!-- /news -->
+</div><!-- /w -->
 
 <div class="fixedBar" id="bottomBar">
   <div class="fixedBarInner">
@@ -879,6 +899,32 @@ button:disabled{opacity:.5;cursor:not-allowed}
   setHint();
   updateGold24Calc();
   bkLoadAuto();
+  var ADMIN_PAGES = ['auth', 'prices', 'banks', 'social', 'news'];
+  function setAdminPage(pageKey, keepScroll) {
+    if (ADMIN_PAGES.indexOf(pageKey) === -1) pageKey = 'auth';
+    Array.prototype.forEach.call(document.querySelectorAll('.admin-page'), function(el) {
+      el.classList.toggle('is-hidden', el.getAttribute('data-page') !== pageKey);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#adminPageNav .nav-tab'), function(btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-page') === pageKey);
+    });
+    try { localStorage.setItem('dahabi_admin_page', pageKey); } catch (e) {}
+    if (!keepScroll) {
+      window.scrollTo(0, 0);
+    }
+  }
+  var pageNav = $('adminPageNav');
+  if (pageNav) {
+    pageNav.addEventListener('click', function(e) {
+      var tab = e.target.closest ? e.target.closest('.nav-tab') : null;
+      if (!tab) return;
+      setAdminPage(tab.getAttribute('data-page'));
+    });
+  }
+  var savedAdminPage = 'auth';
+  try { savedAdminPage = localStorage.getItem('dahabi_admin_page') || 'auth'; } catch (e) {}
+  setAdminPage(savedAdminPage, true);
+
   if(getTok()){
     load(false).catch(function(){});
     nLoad(false).catch(function(){});
