@@ -527,19 +527,49 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     return 0;
   }
   function place(){return S.cur==='EGP'?'المصري':(S.cur==='SAR'?'السعودي':(S.cur==='AED'?'الإماراتي':'العالمي'))}
-  function gold24Sell(){
+  function manualGold24(){
     var m=CFG.manual||{};
-    if(m.gold24SellPerGram&&S.cur===CFG.defaultCurrency)return m.gold24SellPerGram;
+    if(S.cur!==CFG.defaultCurrency)return null;
+    var sell=parseFloat(m.gold24SellPerGram);
+    var buy=parseFloat(m.gold24BuyPerGram);
+    var hasSell=isFinite(sell)&&sell>0,hasBuy=isFinite(buy)&&buy>0;
+    if(!hasSell&&!hasBuy)return null;
+    return {sell:hasSell?sell:null,buy:hasBuy?buy:null};
+  }
+  function manualSilver999(){
+    var m=CFG.manual||{};
+    if(S.cur!==CFG.defaultCurrency)return null;
+    var sell=parseFloat(m.silver999SellPerGram);
+    var buy=parseFloat(m.silver999BuyPerGram);
+    var hasSell=isFinite(sell)&&sell>0,hasBuy=isFinite(buy)&&buy>0;
+    if(!hasSell&&!hasBuy)return null;
+    return {sell:hasSell?sell:null,buy:hasBuy?buy:null};
+  }
+  function gold24Sell(){
+    var man=manualGold24();
+    if(man&&man.sell!==null)return man.sell;
     var f=fx(),xau=(CFG.manual&&CFG.manual.xauUsd)||S.xau;if(!xau||!f)return null;
     return xau*f/OZ*(1+prem('gold')/100);
   }
+  function gold24Buy(){
+    var man=manualGold24();
+    if(man&&man.buy!==null)return man.buy;
+    var sell=gold24Sell();
+    return sell===null?null:sell*(1-(CFG.goldSpreadPct||0)/100);
+  }
   function silverSell(){
+    var man=manualSilver999();
+    if(man&&man.sell!==null)return man.sell;
     var m=CFG.manual||{};
-    if(m.silver999SellPerGram&&S.cur===CFG.defaultCurrency)return m.silver999SellPerGram;
     var f=fx(),xag=(m.xagUsd)||S.xag;if(!xag||!f)return null;
     return xag*f/OZ*(1+prem('silver')/100);
   }
-  function buyOf(sell,spread){return sell===null?null:sell*(1-spread/100)}
+  function silverBuy(){
+    var man=manualSilver999();
+    if(man&&man.buy!==null)return man.buy;
+    var sell=silverSell();
+    return sell===null?null:sell*(1-(CFG.silverSpreadPct||0)/100);
+  }
   function mul(x,n){return x===null?null:x*n}
 
   // ---- العرض ----
@@ -547,8 +577,8 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     return '<div class="trow'+(hl?' hl':'')+'"><span class="k">'+label+'</span><span class="num">'+fmt(buy)+'</span><span class="num">'+fmt(sell)+'</span></div>';
   }
   function render(){
-    var g=gold24Sell(),gb=buyOf(g,CFG.goldSpreadPct);
-    var s=silverSell(),sb=buyOf(s,CFG.silverSpreadPct);
+    var g=gold24Sell(),gb=gold24Buy();
+    var s=silverSell(),sb=silverBuy();
     var u=CUR_LABEL[S.cur];
     $('gTitle').textContent='متوسط أسعار الذهب الاسترشادي '+place();
     $('sTitle').textContent='متوسط أسعار الفضة الاسترشادي '+place();
@@ -585,8 +615,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     var h='';list.forEach(function(w){h+='<button data-w="'+w+'" class="'+(w===S.weight?'on':'')+'">'+w+'</button>'});
     $('wChips').innerHTML=h;
     var sell=isGold?gold24Sell():silverSell();
-    var spread=isGold?CFG.goldSpreadPct:CFG.silverSpreadPct;
-    var buy=buyOf(sell,spread);
+    var buy=isGold?gold24Buy():silverBuy();
     var grams,pur=1;
     if(isPound){grams=8;pur=isGold?21/24:1}else{grams=S.weight}
     var fee=isPound?0:(CFG.barFeePerGram||0)*grams;
@@ -793,7 +822,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     var basis=Z.n||'g24';
     setActive($('zNis'),'data-n',basis);
     var g=gold24Sell(),s=silverSell();
-    var gb=buyOf(g,CFG.goldSpreadPct),sb=buyOf(s,CFG.silverSpreadPct);
+    var gb=gold24Buy(),sb=silverBuy();
     var v={g24:zNum('zg24'),g21:zNum('zg21'),g18:zNum('zg18'),s:zNum('zs'),c:zNum('zc'),t:zNum('zt'),d:zNum('zd')};
     var r=zCalc(v,gb,sb,basis),st=$('zState'),rs=$('zRes'),nt=$('zNote');
     if(r.err){
