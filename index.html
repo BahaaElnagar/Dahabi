@@ -475,9 +475,18 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
         });
       }
       var u=mp(M,'usdEgp'),pUsd;
-      if(u&&usdWindow()&&(u.ok===false||Date.now()-Date.parse(u.checked||u.at)>=FRESH_MS))u=null;   // المفروض يتحدّث كل 15 دقيقة في ساعات البنوك، لو قديم نروح للاحتياطي
-      if(u){S.rates={EGP:u.price,SAR:3.75,AED:AED_PEG};S.ratesAt=Date.parse(u.at||u.checked)||ghUpdatedAt||Date.now();pUsd=Promise.resolve()}   // الريال مربوط بالدولار على 3.75
-      else pUsd=fetchRates().catch(function(){if(!S.rates)errs.push('سعر الصرف')});
+      if(u&&u.ok!==false&&Date.now()-Date.parse(u.checked||u.at)<FRESH_MS){
+        S.rates={EGP:u.price,SAR:3.75,AED:AED_PEG};
+        S.ratesAt=Date.parse(u.at||u.checked)||ghUpdatedAt||Date.now();
+        pUsd=Promise.resolve();
+      }else if(u&&u.ok!==false){
+        // نستخدم آخر سعر معتمد من market.json أولًا حتى لا يتذبذب مع مصدر خارجي مختلف إلا عند فشل/غياب القيمة
+        S.rates={EGP:u.price,SAR:3.75,AED:AED_PEG};
+        S.ratesAt=Date.parse(u.at||u.checked)||ghUpdatedAt||Date.now();
+        pUsd=Promise.resolve();
+      }else{
+        pUsd=fetchRates().catch(function(){if(!S.rates)errs.push('سعر الصرف')});
+      }
       return Promise.all([metal('xau','XAU','الذهب'),metal('xag','XAG','الفضة'),pUsd]);
     }).then(function(){
       var prevAt=S.at,prevSilverAt=S.silverAt;
