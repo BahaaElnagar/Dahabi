@@ -552,10 +552,19 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     $('bSell').textContent=sell===null?'—':fmt(sell*grams*pur+fee,0)+' '+u;
     $('bNote').textContent=isPound?(isGold?'جنيه الذهب: ٨ جرام عيار ٢١ بدون مصنعية.':'جنيه الفضة: ٨ جرام عيار ٩٩٩ بدون مصنعية.'):('سبيكة '+S.weight+' جرام '+(isGold?'عيار ٢٤':'عيار ٩٩٩')+(fee?' (شامل مصاريف السبيكة)':'')+'.');
   }
+  function localLocale(){
+    try{return navigator.language||undefined}catch(e){return undefined}
+  }
   function fmtStamp(ts){
     if(!ts)return '';
     var dt=new Date(ts);if(isNaN(dt))return '';
-    return dt.toLocaleDateString('en-GB')+' '+dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    var loc=localLocale();
+    try{
+      return dt.toLocaleDateString(loc||'en-GB',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+
+             dt.toLocaleTimeString(loc||'en-GB',{hour:'2-digit',minute:'2-digit',hour12:false});
+    }catch(e){
+      return dt.toLocaleDateString('en-GB')+' '+dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false});
+    }
   }
   function renderStatus(){
     var d=$('dot'),st=$('stat'),up=$('upd');
@@ -607,11 +616,11 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   var ALWAYS={cbe:'البنك المركزي المصري',parallel:'السوق الموازي'};   // صفوف بتظهر دايمًا حتى لو لسه فاضية
   function fxTime(u){
     if(!u)return '—';
+    var d=new Date(u);
+    if(!isNaN(d))return fmtStamp(d.getTime())||u;
     var m=/^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})/.exec(u);
     if(m)return m[1]+'/'+m[2]+'/'+m[3]+' '+m[4]+':'+m[5];
-    var d=new Date(u);if(isNaN(d))return u;
-    try{var p={};new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).forEach(function(x){p[x.type]=x.value});
-    return p.day+'/'+p.month+'/'+p.year+' '+p.hour+':'+p.minute}catch(e){return u}
+    return u;
   }
   function renderFx(){
     var seg=$('fxSeg');
@@ -717,7 +726,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   var NEWS={items:null};
   function newsDT(iso){
     try{var d=new Date(iso);if(isNaN(d))return '';
-      return d.toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
+      return d.toLocaleString('ar-u-nu-latn',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})}
     catch(e){return String(iso||'').slice(0,16)}
   }
   // ---- عرض تنسيق الأخبار (آمن: بيبني عناصر مش innerHTML) ----
