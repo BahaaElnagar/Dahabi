@@ -668,7 +668,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     S.tab=t;
     syncDrawerNav(t);
     TABS.forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
-    $('curBox').classList.toggle('hide',t==='news'||t==='contact'||t==='live');
+    $('curBox').classList.toggle('hide',t==='news'||t==='contact'||t==='live'||t==='fx');
     if(t==='fx')renderFx();
     if(t==='zakat')renderZakat();
     if(t==='live')renderLivePage(true);
