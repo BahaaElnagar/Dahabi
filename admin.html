@@ -30,7 +30,9 @@ select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;b
 .bkn{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700}
 .bkn button.mini{padding:4px 12px;font-size:13px}
 .bkin{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.bkin input{min-width:0}
+.bkcell{display:flex;flex-direction:column;gap:4px;min-width:0}
+.bklbl{font-size:12px;font-weight:700;color:var(--gold)}
+.bkcell input{min-width:0}
 button.del{width:auto;margin:0;padding:8px 14px;font-size:14px;background:transparent;color:var(--bad);border:1px solid var(--bad)}
 input.chg{border-color:var(--gold)}
 .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
@@ -229,9 +231,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
     silver999SellPerGram:'سعر جرام الفضة'
   };
   var FXN={USD:'دولار أمريكي',SAR:'ريال سعودي',EUR:'يورو',GBP:'جنيه إسترليني',AED:'درهم إماراتي',KWD:'دينار كويتي',QAR:'ريال قطري',OMR:'ريال عماني',BHD:'دينار بحريني',JOD:'دينار أردني',AUD:'دولار أسترالي'};
-  var OWN={nbe:'البنك الأهلي المصري',parallel:'السوق الموازي'};   // صفوف يدوية بالكامل
+  var OWN={nbe:'البنك الأهلي المصري',parallel:'السوق الموازي'};
   var BKN={nbe:'البنك الأهلي',cbe:'البنك المركزي',parallel:'السوق الموازي',banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية'};
-  var BK={};            // id -> [عملة، 0 شراء / 1 بيع]
+  var BK={};
   var bkCur='nbe',LAST=null,AUTO=null;
   Object.keys(FXN).forEach(function(c){BK['bk_'+c+'_0']=[c,0];BK['bk_'+c+'_1']=[c,1]});
   var URLS={facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب',contactKey:'مفتاح نموذج التواصل'};
@@ -252,10 +254,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
   function tokMsg(t,ok){var m=$('tokMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function msg(t,ok){var m=$('msg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function hdr(){return {'Authorization':'Bearer '+getTok(),'Accept':'application/vnd.github+json'}}
-  function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,''))))}
+  function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/
+/g,''))))}
   function enc(s){return btoa(unescape(encodeURIComponent(s)))}
 
-  // ---- تشغيل GitHub Actions يدوياً (market.yml / rates.yml) ----
   function wfMsg(t,ok){var m=$('wfMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function runWorkflow(wfFile,label,btn){
     consumeTokInput();
@@ -336,7 +338,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
       '<div class="hint">عيار 21 شراء تقديري: <strong>'+fmt2(finalBuy!==null?finalBuy*(21/24):null)+'</strong> &nbsp;|&nbsp; عيار 18 شراء تقديري: <strong>'+fmt2(finalBuy!==null?finalBuy*(18/24):null)+'</strong></div>';
   }
 
-  // يجيب آخر نسخة من الملف (دايماً طازة) عشان ما نكتبش فوق تعديل حد
   function fetchLatest(){
     if(!getTok())return Promise.reject(new Error('اكتب مفتاح GitHub الأول.'));
     return fetch(API+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
@@ -347,7 +348,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     }).then(function(j){return {sha:j.sha,cfg:JSON.parse(dec(j.content))}});
   }
 
-  // يعرض القيم الحالية كنص صغير تحت كل خانة، من غير ما يملا الخانات
   function showCurrent(cfg){
     var m=cfg.manual||{};
     Object.keys(MAN).forEach(function(k){
@@ -362,7 +362,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     $('youtubeUrl').placeholder=cfg.youtubeUrl?'الحالي: '+cfg.youtubeUrl:'https://youtube.com/@...';
   }
 
-  // ---- أسعار البنوك اليدوية ----
   function r4(v){return String(Math.round(v*10000)/10000)}
   function bkPh(slug,cc,ix){
     var base=ix?'بيع':'شراء',cfg=LAST||{};
@@ -379,7 +378,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
     var h='';
     Object.keys(FXN).forEach(function(c){
       h+='<div class="bkrow"><div class="bkn"><span>'+FXN[c]+'</span><button type="button" class="mini" data-bkclr="'+c+'">مسح</button></div>'+
-         '<div class="bkin"><input id="bk_'+c+'_0" type="number" step="any" inputmode="decimal"><input id="bk_'+c+'_1" type="number" step="any" inputmode="decimal"></div></div>';
+         '<div class="bkin">'+
+         '<div class="bkcell"><label class="bklbl" for="bk_'+c+'_0">شراء</label><input id="bk_'+c+'_0" type="number" step="any" inputmode="decimal"></div>'+
+         '<div class="bkcell"><label class="bklbl" for="bk_'+c+'_1">بيع</label><input id="bk_'+c+'_1" type="number" step="any" inputmode="decimal"></div>'+
+         '</div></div>';
     });
     $('bkGrid').innerHTML=h;
   }
@@ -411,7 +413,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     });
   }
 
-  // زر تفعيل المفتاح الجديد وتشغيل اللوحة بالكامل
   function activatePanel(){
     var raw=$('tok').value.trim();
     if(raw){
@@ -445,7 +446,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     });
   }
 
-  // يطبّق تعديلات البنك على نسخة الإعدادات. الخانة الفاضية = مسح القيمة (مصر/الإسكندرية: يرجع تلقائي)
   function applyBank(out,slug,E){
     var touchedCc={};
     Object.keys(E).forEach(function(id){touchedCc[BK[id][0]]=1});
@@ -496,7 +496,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
         else{out[id]=edits[id];names.push(URLS[id])}
       });
       if(Object.keys(bkE).length){applyBank(out,bkCur,bkE);names.push('أسعار '+BKN[bkCur])}
-      var body={message:'تحديث من لوحة التحكم: '+names.join('، '),content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      var body={message:'تحديث من لوحة التحكم: '+names.join('، '),content:enc(JSON.stringify(out,null,2)+'
+'),sha:x.sha,branch:'main'};
       return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
         return r.json().then(function(j){return {r:r,j:j,names:names,out:out}});
       });
@@ -534,7 +535,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
         if(!(out.bankManual&&out.bankManual[slug]))throw new Error('مفيش تعديلات يدوية محفوظة لـ'+BKN[slug]+'.');
         delete out.bankManual[slug];if(!Object.keys(out.bankManual).length)delete out.bankManual;
       }
-      var body={message:'تحديث من لوحة التحكم: مسح أسعار '+BKN[slug]+' اليدوية',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      var body={message:'تحديث من لوحة التحكم: مسح أسعار '+BKN[slug]+' اليدوية',content:enc(JSON.stringify(out,null,2)+'
+'),sha:x.sha,branch:'main'};
       return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
         return r.json().then(function(j){return {r:r,j:j,out:out}});
       });
@@ -556,8 +558,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     b.addEventListener('click',function(){var c=b.getAttribute('data-bkclr');[0,1].forEach(function(i){var id='bk_'+c+'_'+i;$(id).value='';mark(id)})});
   });
 
-  // ---- عرض تنسيق الأخبار (آمن: بيبني عناصر مش innerHTML) ----
-  // الصيغة: ## عنوان كبير | ### عنوان فرعي | **غامق** | *مائل* | - نقطة | > اقتباس | --- فاصل | [نص](رابط) | {{video:رابط}}
   function nvVideo(u){
     var m;
     if((m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i)))return {t:'f',src:'https://www.youtube-nocookie.com/embed/'+m[1]};
@@ -566,7 +566,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
     return null;
   }
   function richInline(s,p){
-    var re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+?)\*\*|\*([^*\n]+?)\*/g,last=0,m,el;
+    var re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+?)\*\*|\*([^*
+]+?)\*/g,last=0,m,el;
     while((m=re.exec(s))){
       if(m.index>last)p.appendChild(document.createTextNode(s.slice(last,m.index)));
       if(m[2]){el=document.createElement('a');el.href=m[2];el.target='_blank';el.rel='noopener noreferrer';richInline(m[1],el)}
@@ -577,7 +578,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
     if(last<s.length)p.appendChild(document.createTextNode(s.slice(last)));
   }
   function richRender(text,box){
-    var lines=String(text||'').replace(/\r/g,'').split('\n'),i=0,m;
+    var lines=String(text||'').replace(//g,'').split('
+'),i=0,m;
     var RH=/^(#{2,3})\s+(.+)$/,RL=/^[-•]\s+/,RQ=/^>\s?/,RV=/^\{\{video:(https?:\/\/[^\s}]+)\}\}\s*$/,RR=/^-{3,}\s*$/;
     function mk(tag,cls){var e=document.createElement(tag);if(cls)e.className=cls;box.appendChild(e);return e}
     function isBlock(L){return !L.trim()||RH.test(L)||RL.test(L)||RQ.test(L)||RV.test(L)||RR.test(L)}
@@ -606,14 +608,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
       }
       if(RQ.test(L)){
         var q=[];while(i<lines.length&&RQ.test(lines[i])){q.push(lines[i].replace(RQ,''));i++}
-        richInline(q.join('\n'),mk('blockquote'));continue;
+        richInline(q.join('
+'),mk('blockquote'));continue;
       }
       var ps=[];while(i<lines.length&&!isBlock(lines[i])){ps.push(lines[i]);i++}
-      richInline(ps.join('\n'),mk('p'));
+      richInline(ps.join('
+'),mk('p'));
     }
   }
 
-  // ---- الأخبار (news.json) ----
   var NAPI='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/news.json';
   var MAXN=30,nEditId=null;
   function nmsg(t,ok){var m=$('nmsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
@@ -636,7 +639,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
     });
   }
   function nPut(x,items,message){
-    var body={message:message,content:enc(JSON.stringify({items:items},null,2)+'\n'),branch:'main'};
+    var body={message:message,content:enc(JSON.stringify({items:items},null,2)+'
+'),branch:'main'};
     if(x.sha)body.sha=x.sha;
     return fetch(NAPI,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
       return r.json().then(function(j){
@@ -706,14 +710,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
     }).catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)}).then(function(){$('nPub').disabled=false});
   }
   function nDelete(id,title){
-    if(!confirm('تحذف المنشور ده؟\n'+(title||'')))return;
+    if(!confirm('تحذف المنشور ده؟
+'+(title||'')))return;
     nmsg('جاري الحذف…',true);
     nFetch().then(function(x){
       return nPut(x,nDel(x.items,id),'حذف خبر');
     }).then(function(items){if(nEditId!==null&&String(nEditId)===String(id))nReset();nRender(items);nmsg('تم الحذف.',true)})
       .catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)});
   }
-  // ---- شريط أدوات تنسيق الخبر ----
+
   var ta=$('nText'),pMode=null,pRange=[0,0],prevOn=false;
   function refreshPrev(){
     if(!prevOn)return;
@@ -721,7 +726,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     if(!ta.value.trim()){b.textContent='المعاينة هتظهر هنا.';return}
     richRender(ta.value,b);
   }
-  // ---- سجل التراجع (بنحتاجه لأن التعديل البرمجي بيمسح تراجع المتصفح الأصلي) ----
   var hist=[],lastVal='',typeTimer=0;
   function undoBtn(){$('tbUndo').disabled=!hist.length}
   function hPush(v,a,b){
@@ -746,27 +750,45 @@ button:disabled{opacity:.5;cursor:not-allowed}
   }
   function tbLines(prefix,ph){
     var v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
-    var ls=v.lastIndexOf('\n',a-1)+1,le=v.indexOf('\n',b);if(le<0)le=v.length;
+    var ls=v.lastIndexOf('
+',a-1)+1,le=v.indexOf('
+',b);if(le<0)le=v.length;
     var strip=/^(#{2,3}\s+|[-•]\s+|>\s?)/;
-    var out=v.slice(ls,le).split('\n').map(function(l){
-      if(l.indexOf(prefix)===0)return l.slice(prefix.length);          // ضغطة تانية بتشيل التنسيق
+    var out=v.slice(ls,le).split('
+').map(function(l){
+      if(l.indexOf(prefix)===0)return l.slice(prefix.length);
       l=l.replace(strip,'');
       if(!l.trim()&&ph)l=ph;
       return l.trim()?prefix+l:l;
-    }).join('\n');
+    }).join('
+');
     tbRep(ls,le,out,ls,ls+out.length);
   }
   function tbBlock(str){
     var v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
     var before=v.slice(0,a),after=v.slice(b);
-    var pre=!before?'':/\n\n$/.test(before)?'':/\n$/.test(before)?'\n':'\n\n';
-    var post=!after?'\n':/^\n\n/.test(after)?'':/^\n/.test(after)?'\n':'\n\n';
+    var pre=!before?'':/
+
+$/.test(before)?'':/
+$/.test(before)?'
+':'
+
+';
+    var post=!after?'
+':/^
+
+/.test(after)?'':/^
+/.test(after)?'
+':'
+
+';
     var ins=pre+str+post,p=a+ins.length;
     tbRep(a,b,ins,p,p);
   }
   function panelOpen(mode){
     pMode=mode;pRange=[ta.selectionStart,ta.selectionEnd];
-    var sel=ta.value.slice(pRange[0],pRange[1]).replace(/\n/g,' ');
+    var sel=ta.value.slice(pRange[0],pRange[1]).replace(/
+/g,' ');
     $('nPanel').style.display='block';
     $('pTextRow').style.display=mode==='link'?'block':'none';
     $('pUrlLbl').textContent=mode==='link'?'الرابط':'رابط الفيديو';
@@ -780,7 +802,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
     if(!/^https?:\/\//i.test(url)){nmsg('الرابط لازم يبدأ بـ https://',false);$('pUrl').focus();return}
     url=url.replace(/\s/g,'%20').replace(/\)/g,'%29').replace(/\}/g,'%7D');
     if(pMode==='link'){
-      var t=$('pText').value.trim().replace(/[\[\]\n]/g,' ')||url;
+      var t=$('pText').value.trim().replace(/[\[\]
+]/g,' ')||url;
       var ins='['+t+']('+url+')',a=pRange[0],b=pRange[1],p=a+ins.length;
       tbRep(a,b,ins,p,p);
     }else{
@@ -810,7 +833,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   $('pUrl').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();panelOk()}});
   $('pText').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('pUrl').focus()}});
   ta.addEventListener('input',function(){
-    if(!typeTimer)hPush(lastVal,lastVal.length,lastVal.length);   // لقطة قبل أول حرف في كل دفعة كتابة
+    if(!typeTimer)hPush(lastVal,lastVal.length,lastVal.length);
     clearTimeout(typeTimer);typeTimer=setTimeout(function(){typeTimer=0},700);
     lastVal=ta.value;refreshPrev();
   });
@@ -824,7 +847,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     }
   });
 
-  // ---- ربط جميع الأزرار والأحداث ----
   $('tokToggle').onclick=function(){
     var inp=$('tok');
     if(inp.type==='password'){inp.type='text';this.textContent='إخفاء'}
