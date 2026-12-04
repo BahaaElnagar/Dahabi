@@ -16,11 +16,6 @@ html[data-theme="light"] .err{background:#fde8e8;color:#991b1b}
 html[data-theme="light"] .dov{background:rgba(40,30,10,.45)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.5}
-@media (max-width:420px){
-  .card.tvq{padding:8px 8px;min-height:90px}
-  .tvq-slot{min-height:54px}
-  .tvq-slot .tradingview-widget-container,.tvq-slot .tradingview-widget-container__widget,.tvq-slot iframe{height:54px!important;min-height:54px!important}
-}
 .app{max-width:620px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
 .brand{font-size:26px;font-weight:800;color:var(--gold);letter-spacing:.5px}
@@ -46,11 +41,6 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .card .l{font-size:13px;color:var(--muted)}
 .card .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
 
-.card.tvq{padding:10px 12px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between}
-.card.tvq .l{margin-bottom:4px;font-size:13px}
-.tvq-slot{width:100%;min-height:58px;overflow:hidden;border-radius:8px;display:flex;align-items:center}
-.tvq-slot .tradingview-widget-container,.tvq-slot .tradingview-widget-container__widget{width:100%!important;min-height:58px!important;height:58px!important}
-.tvq-slot iframe{width:100%!important;height:58px!important;border:0!important}
 .card.wide{grid-column:1/-1}
 .seg{display:flex;gap:8px;margin-bottom:10px}
 .seg button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:13px;border-radius:12px;font:inherit;font-size:17px;cursor:pointer}
@@ -199,8 +189,8 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     <div class="cards" style="margin-top:6px">
       <div class="card"><div class="l">جنيه الذهب (٨ جم عيار ٢١)</div><div class="v" id="gPound">—</div></div>
       <div class="card"><div class="l">الأونصة عيار ٢٤</div><div class="v" id="gOz">—</div></div>
-      <div class="card tvq" id="gFxCard"><div class="l">سعر الدولار</div><div class="v" id="gFx">—</div><div class="tvq-slot" id="tvqFx"></div></div>
-      <div class="card tvq" id="gOzUsdCard"><div class="l">الأونصة العالمية (دولار)</div><div class="v" id="gOzUsd">—</div><div class="tvq-slot" id="tvqXau"></div></div>
+      <div class="card"><div class="l">سعر الدولار</div><div class="v" id="gFx">—</div></div>
+      <div class="card"><div class="l">الأونصة العالمية (دولار)</div><div class="v" id="gOzUsd">—</div></div>
     </div>
   </section>
 
@@ -529,7 +519,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     $('gOz').textContent=fmt(mul(g,OZ),0)+' '+u;
     var fv=fx();$('gFx').textContent=(S.cur==='USD'||!fv)?'—':fmt(fv,2)+' '+u;
     var xo=(CFG.manual&&CFG.manual.xauUsd)||S.xau;$('gOzUsd').textContent=xo?fmt(xo,2)+' $':'—';
-    syncQuoteWidgets();
 
     var sr='';
     [[999,1000],[925,925],[800,800]].forEach(function(a){
@@ -593,7 +582,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     NEWS.view=(t==='news');
     if(t==='chart')loadChart();
     if(t==='news'){loadNews();ls('newsSeen',newsLatest());updDot()}
-    syncQuoteWidgets();
     window.scrollTo(0,0);
     ls('tab',t);
     try{history.replaceState(null,'','#'+t)}catch(e){}    // التحديث (F5) يفضل في نفس التبويب
@@ -876,57 +864,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   })();
 
 
-  // ---- ويدجت سعر لحظي من TradingView (مكان سعر الأونصة العالمية وسعر الدولار في تبويب الذهب) ----
-  var QUOTE_TV={xau:'',fx:'',theme:''};
-  function fxTvSymbol(cur){
-    if(cur==='SAR')return 'FX_IDC:USDSAR';
-    if(cur==='AED')return 'FX_IDC:USDAED';
-    if(cur==='EGP')return 'FX_IDC:USDEGP';
-    return '';
-  }
-  function mountQuote(slotId,valId,symbol,theme){
-    var slot=$(slotId),val=$(valId);
-    if(!slot)return;
-    slot.innerHTML='';
-    if(!symbol){
-      if(val)val.style.display='';
-      return;
-    }
-    var w=document.createElement('div');
-    w.className='tradingview-widget-container';
-    var inner=document.createElement('div');
-    inner.className='tradingview-widget-container__widget';
-    w.appendChild(inner);
-    var sc=document.createElement('script');
-    sc.src='https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';
-    sc.async=true;
-    sc.text=JSON.stringify({
-      symbol:symbol,
-      width:'100%',
-      colorTheme:theme,
-      isTransparent:true,
-      locale:'ar_AE'
-    });
-    sc.onload=function(){if(val)val.style.display='none'};
-    sc.onerror=function(){
-      if(val)val.style.display='';
-      slot.innerHTML='';
-    };
-    w.appendChild(sc);
-    slot.appendChild(w);
-  }
-  function syncQuoteWidgets(){
-    var theme=(document.documentElement.getAttribute('data-theme')==='light')?'light':'dark';
-    var xauSym=(S.tab==='gold')?'OANDA:XAUUSD':'';
-    var fxSym=(S.tab==='gold'&&S.cur!=='USD')?fxTvSymbol(S.cur):'';
-    if(QUOTE_TV.xau===xauSym&&QUOTE_TV.fx===fxSym&&QUOTE_TV.theme===theme)return;
-    QUOTE_TV.xau=xauSym;
-    QUOTE_TV.fx=fxSym;
-    QUOTE_TV.theme=theme;
-    mountQuote('tvqXau','gOzUsd',xauSym,theme);
-    mountQuote('tvqFx','gFx',fxSym,theme);
-  }
-
   // شارت الذهب: ودجت TradingView المجاني (شموع يومية OANDA:XAUUSD). بيتحمّل مرة واحدة أول ما تفتح الصفحة
   var CHART={done:false};
   function loadChart(){
@@ -975,7 +912,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     $('dmTheme').setAttribute('aria-checked',light?'true':'false');
     if(fromUser){
       ls('theme',light?'light':'dark');
-      QUOTE_TV.theme='';syncQuoteWidgets();
       if(CHART.done){CHART.done=false;if(!$('p-chart').classList.contains('hide'))loadChart()}
     }
   }
