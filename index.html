@@ -40,6 +40,10 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .card{background:var(--panel);border-radius:12px;padding:12px 14px}
 .card .l{font-size:13px;color:var(--muted)}
 .card .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.card.tvq{padding:8px 10px;min-height:82px;display:flex;flex-direction:column;justify-content:space-between}
+.card.tvq .l{margin-bottom:2px}
+.tvq-slot{width:100%;min-height:48px;overflow:hidden;border-radius:8px}
+.tvq-slot .tradingview-widget-container,.tvq-slot .tradingview-widget-container__widget{width:100%!important;height:48px!important}
 .card.wide{grid-column:1/-1}
 .seg{display:flex;gap:8px;margin-bottom:10px}
 .seg button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:13px;border-radius:12px;font:inherit;font-size:17px;cursor:pointer}
@@ -188,8 +192,8 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     <div class="cards" style="margin-top:6px">
       <div class="card"><div class="l">جنيه الذهب (٨ جم عيار ٢١)</div><div class="v" id="gPound">—</div></div>
       <div class="card"><div class="l">الأونصة عيار ٢٤</div><div class="v" id="gOz">—</div></div>
-      <div class="card"><div class="l">سعر الدولار</div><div class="v" id="gFx">—</div></div>
-      <div class="card"><div class="l">الأونصة العالمية (دولار)</div><div class="v" id="gOzUsd">—</div></div>
+      <div class="card tvq" id="gFxCard"><div class="l">سعر الدولار</div><div class="v" id="gFx">—</div><div class="tvq-slot" id="tvqFx"></div></div>
+      <div class="card tvq" id="gOzUsdCard"><div class="l">الأونصة العالمية (دولار)</div><div class="v" id="gOzUsd">—</div><div class="tvq-slot" id="tvqXau"></div></div>
     </div>
   </section>
 
@@ -518,6 +522,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     $('gOz').textContent=fmt(mul(g,OZ),0)+' '+u;
     var fv=fx();$('gFx').textContent=(S.cur==='USD'||!fv)?'—':fmt(fv,2)+' '+u;
     var xo=(CFG.manual&&CFG.manual.xauUsd)||S.xau;$('gOzUsd').textContent=xo?fmt(xo,2)+' $':'—';
+    syncQuoteWidgets();
 
     var sr='';
     [[999,1000],[925,925],[800,800]].forEach(function(a){
@@ -577,6 +582,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     NEWS.view=(t==='news');
     if(t==='chart')loadChart();
     if(t==='news'){loadNews();ls('newsSeen',newsLatest());updDot()}
+    syncQuoteWidgets();
     window.scrollTo(0,0);
     ls('tab',t);
     try{history.replaceState(null,'','#'+t)}catch(e){}    // التحديث (F5) يفضل في نفس التبويب
@@ -858,6 +864,58 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     d.addEventListener('touchcancel',end,{passive:true});
   })();
 
+
+  // ---- ويدجت سعر لحظي من TradingView (مكان سعر الأونصة العالمية وسعر الدولار في تبويب الذهب) ----
+  var QUOTE_TV={xau:'',fx:'',theme:''};
+  function fxTvSymbol(cur){
+    if(cur==='SAR')return 'FX_IDC:USDSAR';
+    if(cur==='AED')return 'FX_IDC:USDAED';
+    if(cur==='EGP')return 'FX_IDC:USDEGP';
+    return '';
+  }
+  function mountQuote(slotId,valId,symbol,theme){
+    var slot=$(slotId),val=$(valId);
+    if(!slot)return;
+    slot.innerHTML='';
+    if(!symbol){
+      if(val)val.style.display='';
+      return;
+    }
+    var w=document.createElement('div');
+    w.className='tradingview-widget-container';
+    var inner=document.createElement('div');
+    inner.className='tradingview-widget-container__widget';
+    w.appendChild(inner);
+    var sc=document.createElement('script');
+    sc.src='https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';
+    sc.async=true;
+    sc.text=JSON.stringify({
+      symbol:symbol,
+      width:'100%',
+      colorTheme:theme,
+      isTransparent:true,
+      locale:'ar_AE'
+    });
+    sc.onload=function(){if(val)val.style.display='none'};
+    sc.onerror=function(){
+      if(val)val.style.display='';
+      slot.innerHTML='';
+    };
+    w.appendChild(sc);
+    slot.appendChild(w);
+  }
+  function syncQuoteWidgets(){
+    var theme=(document.documentElement.getAttribute('data-theme')==='light')?'light':'dark';
+    var xauSym=(S.tab==='gold')?'OANDA:XAUUSD':'';
+    var fxSym=(S.tab==='gold'&&S.cur!=='USD')?fxTvSymbol(S.cur):'';
+    if(QUOTE_TV.xau===xauSym&&QUOTE_TV.fx===fxSym&&QUOTE_TV.theme===theme)return;
+    QUOTE_TV.xau=xauSym;
+    QUOTE_TV.fx=fxSym;
+    QUOTE_TV.theme=theme;
+    mountQuote('tvqXau','gOzUsd',xauSym,theme);
+    mountQuote('tvqFx','gFx',fxSym,theme);
+  }
+
   // شارت الذهب: ودجت TradingView المجاني (شموع يومية OANDA:XAUUSD). بيتحمّل مرة واحدة أول ما تفتح الصفحة
   var CHART={done:false};
   function loadChart(){
@@ -906,6 +964,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     $('dmTheme').setAttribute('aria-checked',light?'true':'false');
     if(fromUser){
       ls('theme',light?'light':'dark');
+      QUOTE_TV.theme='';syncQuoteWidgets();
       if(CHART.done){CHART.done=false;if(!$('p-chart').classList.contains('hide'))loadChart()}
     }
   }
