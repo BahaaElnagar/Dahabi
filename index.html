@@ -829,6 +829,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     if(lbl)lbl.innerHTML=(FX_FLAGS[FX.cur]||'')+'<span>'+(FXN[FX.cur]||FX.cur)+'</span>';
   }
   function renderFx(){
+    if(S.tab==='fx'&&$('curBox'))$('curBox').classList.add('hide');
     syncFxControls();
     var banks={};
     var src=(FX.data&&FX.data.banks)||{};
