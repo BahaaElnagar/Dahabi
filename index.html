@@ -97,9 +97,10 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .dhead b{font-size:22px;color:var(--gold)}
 .dclose{width:38px;height:38px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}
 .chartbox{height:68vh;min-height:420px;background:var(--panel);border-radius:14px;overflow:hidden;padding:0}
-.wsec{margin-top:16px}
-.wbox{height:360px;min-height:300px;background:var(--panel);border-radius:14px;overflow:hidden;padding:0}
-.wbox .tradingview-widget-container,.wbox .tradingview-widget-container__widget{height:100%;width:100%}
+.wsec{margin-top:14px}
+.lbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid var(--gold);background:var(--panel);color:var(--gold);padding:13px 16px;border-radius:14px;font:inherit;font-size:17px;font-weight:800;cursor:pointer;transition:background .15s,color .15s,transform .12s}
+.lbtn:hover{background:var(--gold);color:#1a1405}
+.lbtn:active{transform:scale(.99)}
 .chartbox .tradingview-widget-container,.chartbox .tradingview-widget-container__widget{height:100%;width:100%}
 .tvcopy{text-align:center;margin-top:8px;font-size:12.5px}
 .tvcopy a{color:var(--muted);text-decoration:underline}
@@ -202,10 +203,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       <div class="card"><div class="l">الأونصة العالمية (دولار)</div><div class="v" id="gOzUsd">—</div></div>
     </div>
     <div class="wsec" id="goldLiveSec">
-      <h2>الذهب المباشر (دولار / أونصة)</h2>
-      <div class="wbox" id="goldChartBox"><div class="cnote" style="padding:20px">جاري تحميل شارت الذهب المباشر…</div></div>
-      <div class="tvcopy"><a href="https://www.tradingview.com/symbols/XAUUSD/" rel="noopener nofollow" target="_blank">شارت XAUUSD من TradingView</a></div>
-      <div class="zwarn">الشارت للعرض فقط ومصدره TradingView، وسعره بالدولار للأونصة العالمية، فممكن يختلف عن أسعار الذهب المصري في التطبيق. وليس نصيحة استثمارية.</div>
+      <button type="button" class="lbtn" id="openGoldLive" data-live="gold">ذهب مباشر</button>
     </div>
   </section>
 
@@ -222,28 +220,24 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       <div class="card"><div class="l">الأونصة العالمية (دولار)</div><div class="v" id="sOzUsd">—</div></div>
     </div>
     <div class="wsec" id="silverLiveSec">
-      <h2>الفضة المباشرة (دولار / أونصة)</h2>
-      <div class="wbox" id="silverChartBox"><div class="cnote" style="padding:20px">جاري تحميل شارت الفضة المباشر…</div></div>
-      <div class="tvcopy"><a href="https://www.tradingview.com/symbols/XAGUSD/" rel="noopener nofollow" target="_blank">شارت XAGUSD من TradingView</a></div>
-      <div class="zwarn">الشارت للعرض فقط ومصدره TradingView، وسعره بالدولار للأونصة العالمية، فممكن يختلف عن أسعار الفضة المحلية. وليس نصيحة استثمارية.</div>
+      <button type="button" class="lbtn" id="openSilverLive" data-live="silver">فضة مباشر</button>
     </div>
   </section>
 
   <!-- العملات (أسعار البنوك) -->
   <section id="p-fx" class="hide">
     <div class="status" style="margin-top:0"><span></span><span id="fxNote"></span></div>
-    <h2>أسعار العملات في البنوك</h2>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 8px">
+      <h2 style="margin:0">أسعار العملات في البنوك</h2>
+      <span id="fxCurLabel" style="font-size:15px;font-weight:800;color:var(--gold)">دولار أمريكي</span>
+    </div>
     <div class="fxbar" id="fxBar">
-      <div class="fxquick" id="fxQuick"></div>
-      <select class="fxsel" id="fxMore" aria-label="عملات أخرى"></select>
+      <select class="fxsel" id="fxMore" style="width:100%" aria-label="اختر العملة"></select>
     </div>
     <div class="thead" style="margin-top:10px"><span>البنك</span><span class="num">شراء</span><span class="num">بيع</span></div>
     <div id="fxRows"></div>
     <div class="wsec" id="fxLiveSec">
-      <h2>الدولار المباشر (USD / EGP)</h2>
-      <div class="wbox" id="usdChartBox"><div class="cnote" style="padding:20px">جاري تحميل شارت الدولار المباشر…</div></div>
-      <div class="tvcopy"><a href="https://www.tradingview.com/symbols/USDEGP/" rel="noopener nofollow" target="_blank">شارت USDEGP من TradingView</a></div>
-      <div class="zwarn">الشارت للعرض فقط ومصدره TradingView، وقد يختلف لحظيًا عن أسعار الصرف المحلية أو البنكية. وليس نصيحة استثمارية.</div>
+      <button type="button" class="lbtn" id="openUsdLive" data-live="fx">دولار مباشر</button>
     </div>
   </section>
 
@@ -310,6 +304,17 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     <h2>آخر الأخبار</h2>
     <div id="newsList"></div>
     <div class="zwarn">المحتوى للمعلومات والتحليل فقط وليس نصيحة استثمارية أو دعوة للشراء أو البيع. القرار قرارك وعلى مسؤوليتك.</div>
+  </section>
+
+  <!-- صفحة الشارت المباشر المنفصلة (ذهب / فضة / دولار) -->
+  <section id="p-live" class="hide">
+    <div class="chead">
+      <h2 id="liveTitle">ذهب مباشر</h2>
+      <button type="button" class="cback" id="liveBack">رجوع ←</button>
+    </div>
+    <div class="chartbox" id="liveChartBox"><div class="cnote" style="padding:20px">جاري تحميل الشارت المباشر…</div></div>
+    <div class="tvcopy"><a id="liveTvLink" href="https://www.tradingview.com/symbols/XAUUSD/" rel="noopener nofollow" target="_blank">شارت XAUUSD من TradingView</a></div>
+    <div class="zwarn" id="liveNote">الشارت للعرض فقط ومصدره TradingView، وقد يختلف لحظيًا عن الأسعار المحلية أو البنكية. وليس نصيحة استثمارية.</div>
   </section>
 
   <!-- تواصل معنا (صفحة منفصلة) -->
@@ -656,30 +661,35 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   function setActive(box,attr,val){
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){b.classList.toggle('on',b.getAttribute(attr)===String(val))});
   }
-  var TABS=['gold','silver','bars','fx','zakat','news','contact'];
+  var TABS=['gold','silver','bars','fx','zakat','news','contact','live'];
+  var LIVE_RETURN={gold:'gold',silver:'silver',fx:'fx'};
   function syncDrawerNav(t){
     var box=$('dNav');
     if(!box)return;
+    var activeNav=(t==='live')?(LIVE_RETURN[LIVE_STATE.kind]||'gold'):t;
     Array.prototype.forEach.call(box.querySelectorAll('[data-nav]'),function(b){
-      b.classList.toggle('on',b.getAttribute('data-nav')===t);
+      b.classList.toggle('on',b.getAttribute('data-nav')===activeNav);
     });
   }
   function setTab(t,fromPop){
     if(TABS.indexOf(t)<0)t='gold';
+    var prevTab=S.tab;
     S.tab=t;
     syncDrawerNav(t);
     TABS.forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
-    $('curBox').classList.toggle('hide',t==='news'||t==='contact');
-    if(t==='gold')loadLiveWidget('gold');
-    if(t==='silver')loadLiveWidget('silver');
-    if(t==='fx'){renderFx();loadLiveWidget('fx')}
+    $('curBox').classList.toggle('hide',t==='news'||t==='contact'||t==='live');
+    if(t==='fx')renderFx();
     if(t==='zakat')renderZakat();
+    if(t==='live')renderLivePage(true);
     NEWS.view=(t==='news');
     if(t==='news'){loadNews();ls('newsSeen',newsLatest());updDot()}
     window.scrollTo(0,0);
-    ls('tab',t);
+    ls('tab',t==='live'?(LIVE_RETURN[LIVE_STATE.kind]||'gold'):t);
     if(!fromPop){
-      try{history.replaceState({dahabiTab:t},'','#'+t)}catch(e){}
+      try{
+        if(t==='live'&&prevTab!=='live'){history.pushState({dahabiTab:'live',liveKind:LIVE_STATE.kind},'','#live')}
+        else{history.replaceState({dahabiTab:t},'','#'+t)}
+      }catch(e){}
     }
   }
   function saveUi(){ls('ui',{m:S.metal,k:S.kind,w:S.weight,f:FX.cur})}
@@ -705,26 +715,18 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     if(m)return m[1]+'/'+m[2]+'/'+m[3]+' '+m[4]+':'+m[5];
     return u;
   }
-  var FX_PIN=['USD','SAR','EUR'];
   function initFxControls(){
-    var q=$('fxQuick'),sel=$('fxMore');
-    if(q&&!q.firstChild){
-      q.innerHTML=FX_PIN.map(function(k){return '<button type="button" data-f="'+k+'"'+(k===FX.cur?' class="on"':'')+'>'+FXN[k]+'</button>'}).join('');
-    }
+    var sel=$('fxMore');
     if(sel&&!sel.firstChild){
-      var others=Object.keys(FXN).filter(function(k){return FX_PIN.indexOf(k)<0});
-      sel.innerHTML='<option value="">عملات أخرى…</option>'+others.map(function(k){return '<option value="'+k+'">'+FXN[k]+'</option>'}).join('');
+      sel.innerHTML=Object.keys(FXN).map(function(k){return '<option value="'+k+'">'+FXN[k]+'</option>'}).join('');
     }
   }
   function syncFxControls(){
     initFxControls();
-    var q=$('fxQuick'),sel=$('fxMore');
-    if(q)setActive(q,'data-f',FX.cur);
-    if(sel){
-      var isOther=FX_PIN.indexOf(FX.cur)<0;
-      sel.value=isOther?FX.cur:'';
-      sel.classList.toggle('on',isOther);
-    }
+    var sel=$('fxMore');
+    if(sel)sel.value=FX.cur;
+    var lbl=$('fxCurLabel');
+    if(lbl)lbl.textContent=FXN[FX.cur]||FX.cur;
   }
   function renderFx(){
     syncFxControls();
@@ -766,11 +768,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   function loadFx(){
     getJSON('bank-rates.json?t='+Date.now()).then(function(d){FX.data=d;ls('fx',d);renderFx()},function(){renderFx()});
   }
-  if($('fxQuick'))$('fxQuick').addEventListener('click',function(e){
-    var b=e.target.closest('[data-f]');if(!b)return;
-    var f=b.getAttribute('data-f');if(!f)return;
-    FX.cur=f;renderFx();saveUi();
-  });
   if($('fxMore'))$('fxMore').addEventListener('change',function(){
     var f=this.value;if(!f)return;
     FX.cur=f;renderFx();saveUi();
@@ -952,13 +949,27 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     setTab(target);
   });
   $('dmNews').addEventListener('click',function(){closeDrawer();setTab('news')});
+  function returnFromLive(){
+    if(S.tab==='live')setTab(LIVE_RETURN[LIVE_STATE.kind]||'gold');
+  }
+  if($('liveBack'))$('liveBack').addEventListener('click',returnFromLive);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-live]'),function(btn){
+    btn.addEventListener('click',function(){
+      var k=btn.getAttribute('data-live');
+      if(!WIDGET_META[k])return;
+      LIVE_STATE.kind=k;
+      setTab('live');
+    });
+  });
   window.addEventListener('popstate',function(){
+    if(S.tab==='live'){setTab(LIVE_RETURN[LIVE_STATE.kind]||'gold',true);return}
     var h=(location.hash||'').replace('#','');
     if(h&&TABS.indexOf(h)>=0)setTab(h,true);
   });
   if(NATIVE&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App&&Capacitor.Plugins.App.addListener){
     Capacitor.Plugins.App.addListener('backButton',function(){
       if($('drawer').classList.contains('on')){closeDrawer();return}
+      if(S.tab==='live'){returnFromLive();return}
     });
   }
   $('dmContact').addEventListener('click',function(){closeDrawer();setTab('contact')});
@@ -997,18 +1008,22 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   })();
 
 
-  // ودجات التداول المباشر: الذهب (XAUUSD) داخل الذهب، الفضة (XAGUSD) داخل الفضة، الدولار (USDEGP) داخل العملات
+  // صفحة الودجت المباشر المنفصلة: الذهب (OANDA:XAUUSD)، الفضة (OANDA:XAGUSD)، الدولار (FX_IDC:USDEGP)
   var WIDGET_META={
-    gold:{boxId:'goldChartBox',symbol:'OANDA:XAUUSD',label:'الذهب المباشر'},
-    silver:{boxId:'silverChartBox',symbol:'OANDA:XAGUSD',label:'الفضة المباشرة'},
-    fx:{boxId:'usdChartBox',symbol:'FX_IDC:USDEGP',label:'الدولار المباشر'}
+    gold:{title:'ذهب مباشر',symbol:'OANDA:XAUUSD',tvUrl:'https://www.tradingview.com/symbols/XAUUSD/',tvLabel:'شارت XAUUSD من TradingView',note:'الشارت للعرض فقط ومصدره TradingView، وسعره بالدولار للأونصة العالمية، فممكن يختلف عن أسعار الذهب المصري في التطبيق. وليس نصيحة استثمارية.'},
+    silver:{title:'فضة مباشر',symbol:'OANDA:XAGUSD',tvUrl:'https://www.tradingview.com/symbols/XAGUSD/',tvLabel:'شارت XAGUSD من TradingView',note:'الشارت للعرض فقط ومصدره TradingView، وسعره بالدولار للأونصة العالمية، فممكن يختلف عن أسعار الفضة المحلية. وليس نصيحة استثمارية.'},
+    fx:{title:'دولار مباشر',symbol:'FX_IDC:USDEGP',tvUrl:'https://www.tradingview.com/symbols/USDEGP/',tvLabel:'شارت USDEGP من TradingView',note:'الشارت للعرض فقط ومصدره TradingView، وقد يختلف لحظيًا عن أسعار الصرف المحلية أو البنكية. وليس نصيحة استثمارية.'}
   };
-  var WIDGET_DONE={gold:false,silver:false,fx:false};
-  function loadLiveWidget(kind,force){
-    var cfg=WIDGET_META[kind];if(!cfg)return;
-    var box=$(cfg.boxId);if(!box)return;
-    if(WIDGET_DONE[kind]&&!force)return;
-    WIDGET_DONE[kind]=true;
+  var LIVE_STATE={kind:'gold',loadedKind:null};
+  function renderLivePage(force){
+    var cfg=WIDGET_META[LIVE_STATE.kind]||WIDGET_META.gold;
+    if($('liveTitle'))$('liveTitle').textContent=cfg.title;
+    var tv=$('liveTvLink');
+    if(tv){tv.href=cfg.tvUrl;tv.textContent=cfg.tvLabel}
+    if($('liveNote'))$('liveNote').textContent=cfg.note;
+    var box=$('liveChartBox');if(!box)return;
+    if(LIVE_STATE.loadedKind===LIVE_STATE.kind&&!force)return;
+    LIVE_STATE.loadedKind=LIVE_STATE.kind;
     box.innerHTML='';
     var w=document.createElement('div');w.className='tradingview-widget-container';
     var inner=document.createElement('div');inner.className='tradingview-widget-container__widget';w.appendChild(inner);
@@ -1028,21 +1043,17 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       support_host:'https://www.tradingview.com'
     });
     sc.onerror=function(){
-      WIDGET_DONE[kind]=false;
+      LIVE_STATE.loadedKind=null;
       box.innerHTML='';
       var m=document.createElement('div');m.className='cnote';m.style.padding='20px';
-      m.textContent='تعذّر تحميل '+cfg.label+'. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.';
+      m.textContent='تعذّر تحميل '+cfg.title+'. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.';
       box.appendChild(m);
     };
     w.appendChild(sc);box.appendChild(w);
   }
   function reloadVisibleWidgets(){
-    Object.keys(WIDGET_META).forEach(function(k){
-      if(WIDGET_DONE[k]){
-        WIDGET_DONE[k]=false;
-        if(S.tab===k)loadLiveWidget(k,true);
-      }
-    });
+    LIVE_STATE.loadedKind=null;
+    if(S.tab==='live')renderLivePage(true);
   }
 
   // نموذج التواصل: Web3Forms (مفتاح عام، بيوصّل الرسالة لإيميلك من غير ما الإيميل يظهر في الكود)
@@ -1145,7 +1156,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   var initTab=(location.hash||'').replace('#','')||ls('tab')||'gold';
   if(initTab==='chart')initTab='gold';
   setTab(initTab);
-  if(initTab==='gold')loadLiveWidget('gold');
 
   // ---- إعلانات AdMob (داخل تطبيق Capacitor فقط). المعرّفات التالية تجريبية: استبدلها بمعرّفاتك الحقيقية قبل النشر ----
   var ADMOB={banner:'ca-app-pub-3940256099942544/9214589741',interstitial:'ca-app-pub-3940256099942544/1033173712'};
