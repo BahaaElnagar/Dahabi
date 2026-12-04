@@ -592,14 +592,20 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   }
   function silverSell(){
     var man=manualSilver999();
-    if(man&&man.sell!==null)return man.sell;
+    if(man){
+      if(man.sell!==null)return man.sell;
+      if(man.buy!==null)return man.buy;
+    }
     var m=CFG.manual||{};
     var f=fx(),xag=(m.xagUsd)||S.xag;if(!xag||!f)return null;
     return xag*f/OZ*(1+prem('silver')/100);
   }
   function silverBuy(){
     var man=manualSilver999();
-    if(man&&man.buy!==null)return man.buy;
+    if(man){
+      if(man.buy!==null)return man.buy;
+      if(man.sell!==null)return man.sell;
+    }
     var sell=silverSell();
     return sell===null?null:sell*(1-(CFG.silverSpreadPct||0)/100);
   }
