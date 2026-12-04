@@ -20,15 +20,9 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"
 .app{max-width:620px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
 .brand{font-size:26px;font-weight:800;color:var(--gold);letter-spacing:.5px}
-.curdd{position:relative;flex:none}
-.curdd-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 11px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
-.curdd-btn:focus{outline:2px solid var(--gold)}
-.curdd-main{display:inline-flex;align-items:center;gap:6px}
-.curdd-chev{color:var(--gold);font-size:11px;line-height:1}
-.curdd-menu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;min-width:142px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px;z-index:40;box-shadow:0 10px 26px rgba(0,0,0,.38);display:none}
-.curdd.open .curdd-menu{display:block}
-.curdd-opt{width:100%;display:flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--ink);padding:8px 10px;border-radius:9px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;text-align:start;white-space:nowrap}
-.curdd-opt:hover,.curdd-opt.on{background:var(--panel2);color:var(--gold);font-weight:700}
+.cur{display:flex;gap:4px;background:var(--panel);border-radius:999px;padding:4px}
+.cur button{border:0;background:transparent;color:var(--muted);padding:6px 9px;border-radius:999px;font:inherit;font-size:13.5px;cursor:pointer}
+.cur button.on{background:var(--gold);color:#1a1405;font-weight:700}
 .tabs{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:999px;margin-bottom:12px}
 .tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:11px 6px;border-radius:999px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .tabs button.on{background:var(--gold);color:#1a1405;box-shadow:0 0 14px rgba(242,191,42,.35)}
@@ -167,17 +161,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 #dmTheme[aria-checked="true"] .tsw::after{background:#fff;transform:translateX(-18px)}
 #dmTheme:focus-visible{outline:2px solid var(--gold)}
 .dplink{display:block;text-align:center;margin-top:10px;font-size:13px;color:var(--muted)}
-
-.flag{width:20px;height:14px;border-radius:3px;flex:none;display:inline-block;vertical-align:middle;box-shadow:0 0 0 1px rgba(128,128,128,.25)}
-.fxdd{position:relative;width:100%}
-.fxdd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 12px;border-radius:11px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-align:start}
-.fxdd-btn:focus{outline:2px solid var(--gold)}
-.fxdd-main{display:inline-flex;align-items:center;gap:8px}
-.fxdd-chev{color:var(--gold);font-size:13px;line-height:1}
-.fxdd-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;z-index:30;box-shadow:0 10px 26px rgba(0,0,0,.35);display:none;max-height:280px;overflow-y:auto}
-.fxdd.open .fxdd-menu{display:block}
-.fxdd-opt{width:100%;display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--ink);padding:9px 10px;border-radius:9px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;text-align:start}
-.fxdd-opt:hover,.fxdd-opt.on{background:var(--panel2);color:var(--gold);font-weight:700}
 </style>
 </head>
 <body>
@@ -196,12 +179,11 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       </svg>
       <span class="brand" id="brand">ذهبي</span>
     </div>
-    <div class="curdd" id="curBox">
-      <button type="button" class="curdd-btn" id="curDdBtn" aria-haspopup="listbox" aria-expanded="false">
-        <span class="curdd-main" id="curDdVal"></span>
-        <span class="curdd-chev" aria-hidden="true">▼</span>
-      </button>
-      <div class="curdd-menu" id="curDdMenu" role="listbox" aria-label="اختر العملة"></div>
+    <div class="cur" id="curBox">
+      <button data-c="EGP">جنيه</button>
+      <button data-c="SAR">ريال</button>
+      <button data-c="AED">درهم</button>
+      <button data-c="USD">دولار</button>
     </div>
   </header>
 
@@ -250,13 +232,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       <span id="fxCurLabel" style="font-size:15px;font-weight:800;color:var(--gold)">دولار أمريكي</span>
     </div>
     <div class="fxbar" id="fxBar">
-      <div class="fxdd" id="fxDd">
-        <button type="button" class="fxdd-btn" id="fxDdBtn" aria-haspopup="listbox" aria-expanded="false">
-          <span class="fxdd-main" id="fxDdVal"></span>
-          <span class="fxdd-chev" aria-hidden="true">▼</span>
-        </button>
-        <div class="fxdd-menu" id="fxDdMenu" role="listbox" aria-label="اختر العملة"></div>
-      </div>
+      <select class="fxsel" id="fxMore" style="width:100%" aria-label="اختر العملة"></select>
     </div>
     <div class="thead" style="margin-top:10px"><span>البنك</span><span class="num">شراء</span><span class="num">بيع</span></div>
     <div id="fxRows"></div>
@@ -592,20 +568,14 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   }
   function silverSell(){
     var man=manualSilver999();
-    if(man){
-      if(man.sell!==null)return man.sell;
-      if(man.buy!==null)return man.buy;
-    }
+    if(man&&man.sell!==null)return man.sell;
     var m=CFG.manual||{};
     var f=fx(),xag=(m.xagUsd)||S.xag;if(!xag||!f)return null;
     return xag*f/OZ*(1+prem('silver')/100);
   }
   function silverBuy(){
     var man=manualSilver999();
-    if(man){
-      if(man.buy!==null)return man.buy;
-      if(man.sell!==null)return man.sell;
-    }
+    if(man&&man.buy!==null)return man.buy;
     var sell=silverSell();
     return sell===null?null:sell*(1-(CFG.silverSpreadPct||0)/100);
   }
@@ -629,7 +599,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     $('goldRows').innerHTML=gr;
     $('gPound').textContent=fmt(mul(g,8*21/24),0)+' '+u;
     $('gOz').textContent=fmt(mul(g,OZ),0)+' '+u;
-    var fv=fx();var cFl=CUR_FLAG_SVG[S.cur]||'';$('gFx').innerHTML=(S.cur==='USD'||!fv)?(cFl+' —'):(cFl+' '+fmt(fv,2)+' '+u);
+    var fv=fx();$('gFx').textContent=(S.cur==='USD'||!fv)?'—':fmt(fv,2)+' '+u;
     var xo=(CFG.manual&&CFG.manual.xauUsd)||S.xau;$('gOzUsd').textContent=xo?fmt(xo,2)+' $':'—';
 
     var sr='';
@@ -752,50 +722,9 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     }
   }
   function saveUi(){ls('ui',{m:S.metal,k:S.kind,w:S.weight,f:FX.cur})}
-  function curFlagLabel(c){
-    return (CUR_FLAG_SVG[c]||'')+'<span>'+(CUR_LABEL[c]||c)+'</span>';
-  }
-  function closeCurDd(){
-    var dd=$('curBox'),btn=$('curDdBtn');
-    if(dd)dd.classList.remove('open');
-    if(btn)btn.setAttribute('aria-expanded','false');
-  }
-  function initCurDd(){
-    var menu=$('curDdMenu');
-    if(menu&&!menu.firstChild){
-      menu.innerHTML=Object.keys(CUR_LABEL).map(function(c){
-        return '<button type="button" class="curdd-opt" role="option" data-c="'+c+'">'+curFlagLabel(c)+'</button>';
-      }).join('');
-    }
-  }
-  function syncCurDd(){
-    initCurDd();
-    var val=$('curDdVal');
-    if(val)val.innerHTML=curFlagLabel(S.cur);
-    var menu=$('curDdMenu');
-    if(menu){
-      Array.prototype.forEach.call(menu.querySelectorAll('[data-c]'),function(b){
-        var active=b.getAttribute('data-c')===S.cur;
-        b.classList.toggle('on',active);
-        b.setAttribute('aria-selected',active?'true':'false');
-      });
-    }
-  }
-  if($('curDdBtn'))$('curDdBtn').addEventListener('click',function(e){
-    e.stopPropagation();
-    var dd=$('curBox');if(!dd)return;
-    var open=!dd.classList.contains('open');
-    dd.classList.toggle('open',open);
-    this.setAttribute('aria-expanded',open?'true':'false');
-  });
-  if($('curDdMenu'))$('curDdMenu').addEventListener('click',function(e){
-    var opt=e.target.closest('[data-c]');if(!opt)return;
-    var c=opt.getAttribute('data-c');if(!c)return;
-    S.cur=c;ls('cur',c);closeCurDd();syncCurDd();render();
-  });
-  document.addEventListener('click',function(e){
-    var dd=$('curBox');
-    if(dd&&dd.classList.contains('open')&&!dd.contains(e.target))closeCurDd();
+  $('curBox').addEventListener('click',function(e){
+    var c=e.target.getAttribute('data-c');if(!c)return;
+    S.cur=c;ls('cur',c);setActive($('curBox'),'data-c',c);render();
   });
   $('mSeg').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(!m)return;S.metal=m;setActive($('mSeg'),'data-m',m);renderBars();saveUi()});
   $('tSeg').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;S.kind=k;setActive($('tSeg'),'data-k',k);renderBars();saveUi()});
@@ -803,20 +732,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 
 
   // ---- أسعار البنوك (بيتحدّث كل ساعتين من bank-rates.json) ----
-  var CUR_FLAG_SVG={
-    EGP:'<svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="4.67" y="0" fill="#ce1126"/><rect width="20" height="4.67" y="4.67" fill="#ffffff"/><rect width="20" height="4.66" y="9.33" fill="#000000"/><circle cx="10" cy="7" r="1.5" fill="#c09300"/></svg>',
-    SAR:'<svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="14" fill="#006c35"/><rect x="4" y="6.3" width="12" height="1.4" rx="0.5" fill="#ffffff"/><rect x="12.5" y="9.2" width="3.5" height="0.9" rx="0.4" fill="#ffffff"/></svg>',
-    AED:'<svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect x="5" y="0" width="15" height="4.67" fill="#00732f"/><rect x="5" y="4.67" width="15" height="4.67" fill="#ffffff"/><rect x="5" y="9.33" width="15" height="4.66" fill="#000000"/><rect x="0" y="0" width="5" height="14" fill="#ff0000"/></svg>',
-    USD:'<svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="14" fill="#ffffff"/><rect width="20" height="1.08" y="0" fill="#b22234"/><rect width="20" height="1.08" y="2.15" fill="#b22234"/><rect width="20" height="1.08" y="4.31" fill="#b22234"/><rect width="20" height="1.08" y="6.46" fill="#b22234"/><rect width="20" height="1.08" y="8.62" fill="#b22234"/><rect width="20" height="1.08" y="10.77" fill="#b22234"/><rect width="20" height="1.08" y="12.92" fill="#b22234"/><rect width="8.5" height="7.54" fill="#3c3b6e"/><circle cx="2.1" cy="1.9" r="0.6" fill="#fff"/><circle cx="4.25" cy="1.9" r="0.6" fill="#fff"/><circle cx="6.4" cy="1.9" r="0.6" fill="#fff"/><circle cx="3.18" cy="3.77" r="0.6" fill="#fff"/><circle cx="5.32" cy="3.77" r="0.6" fill="#fff"/><circle cx="2.1" cy="5.65" r="0.6" fill="#fff"/><circle cx="4.25" cy="5.65" r="0.6" fill="#fff"/><circle cx="6.4" cy="5.65" r="0.6" fill="#fff"/></svg>',
-    EUR:'<svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="14" fill="#003399"/><circle cx="10" cy="7" r="3.8" fill="none" stroke="#ffcc00" stroke-width="0.9" stroke-dasharray="0.6 1.4"/></svg>',
-    GBP:'<svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="14" fill="#012169"/><path d="M0,0 L20,14 M20,0 L0,14" stroke="#ffffff" stroke-width="2.4"/><path d="M0,0 L20,14 M20,0 L0,14" stroke="#c8102e" stroke-width="1.2"/><path d="M10,0 V14 M0,7 H20" stroke="#ffffff" stroke-width="4"/><path d="M10,0 V14 M0,7 H20" stroke="#c8102e" stroke-width="2.2"/></svg>',
-    KWD:'<svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="4.67" y="0" fill="#007a3d"/><rect width="20" height="4.67" y="4.67" fill="#ffffff"/><rect width="20" height="4.66" y="9.33" fill="#ce1126"/><polygon points="0,0 5.5,4.67 5.5,9.33 0,14" fill="#000000"/></svg>',
-    QAR:'<svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="14" fill="#8d1b3d"/><rect x="0" y="0" width="5.5" height="14" fill="#ffffff"/><polygon points="5.5,0 7.2,1.16 5.5,2.33 7.2,3.5 5.5,4.67 7.2,5.83 5.5,7 7.2,8.17 5.5,9.33 7.2,10.5 5.5,11.67 7.2,12.83 5.5,14" fill="#ffffff"/></svg>',
-    OMR:'<svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="4.67" y="0" fill="#ffffff"/><rect width="20" height="4.67" y="4.67" fill="#db161b"/><rect width="20" height="4.66" y="9.33" fill="#008000"/><rect x="0" y="0" width="5.5" height="14" fill="#db161b"/></svg>',
-    BHD:'<svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="14" fill="#ce1126"/><polygon points="0,0 5.5,0 8,1.4 5.5,2.8 8,4.2 5.5,5.6 8,7 5.5,8.4 8,9.8 5.5,11.2 8,12.6 5.5,14 0,14" fill="#ffffff"/></svg>',
-    JOD:'<svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="4.67" y="0" fill="#000000"/><rect width="20" height="4.67" y="4.67" fill="#ffffff"/><rect width="20" height="4.66" y="9.33" fill="#007a3d"/><polygon points="0,0 8,7 0,14" fill="#ce1126"/><circle cx="2.8" cy="7" r="1.1" fill="#ffffff"/></svg>',
-    AUD:'<svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="14" fill="#00008b"/><rect width="10" height="7" fill="#012169"/><path d="M0,0 L10,7 M10,0 L0,7" stroke="#ffffff" stroke-width="1.3"/><path d="M0,0 L10,7 M10,0 L0,7" stroke="#c8102e" stroke-width="0.65"/><path d="M5,0 V7 M0,3.5 H10" stroke="#ffffff" stroke-width="2.1"/><path d="M5,0 V7 M0,3.5 H10" stroke="#c8102e" stroke-width="1.2"/><circle cx="15" cy="4.2" r="1" fill="#ffffff"/><circle cx="14.5" cy="10.2" r="1" fill="#ffffff"/></svg>'
-  };
   var FXN={USD:'دولار أمريكي',SAR:'ريال سعودي',EUR:'يورو',GBP:'جنيه إسترليني',AED:'درهم إماراتي',KWD:'دينار كويتي',QAR:'ريال قطري',OMR:'ريال عماني',BHD:'دينار بحريني',JOD:'دينار أردني',AUD:'دولار أسترالي'};
   var FX={cur:'USD',data:null};
   var BNAME={banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية',cbe:'البنك المركزي المصري'};
@@ -829,36 +744,18 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     if(m)return m[1]+'/'+m[2]+'/'+m[3]+' '+m[4]+':'+m[5];
     return u;
   }
-  function fxFlagLabel(k){
-    return (CUR_FLAG_SVG[k]||'')+'<span>'+(FXN[k]||k)+'</span>';
-  }
-  function closeFxDd(){
-    var dd=$('fxDd'),btn=$('fxDdBtn');
-    if(dd)dd.classList.remove('open');
-    if(btn)btn.setAttribute('aria-expanded','false');
-  }
   function initFxControls(){
-    var menu=$('fxDdMenu');
-    if(menu&&!menu.firstChild){
-      menu.innerHTML=Object.keys(FXN).map(function(k){
-        return '<button type="button" class="fxdd-opt" role="option" data-fx="'+k+'">'+fxFlagLabel(k)+'</button>';
-      }).join('');
+    var sel=$('fxMore');
+    if(sel&&!sel.firstChild){
+      sel.innerHTML=Object.keys(FXN).map(function(k){return '<option value="'+k+'">'+FXN[k]+'</option>'}).join('');
     }
   }
   function syncFxControls(){
     initFxControls();
-    var val=$('fxDdVal');
-    if(val)val.innerHTML=fxFlagLabel(FX.cur);
-    var menu=$('fxDdMenu');
-    if(menu){
-      Array.prototype.forEach.call(menu.querySelectorAll('[data-fx]'),function(b){
-        var active=b.getAttribute('data-fx')===FX.cur;
-        b.classList.toggle('on',active);
-        b.setAttribute('aria-selected',active?'true':'false');
-      });
-    }
+    var sel=$('fxMore');
+    if(sel)sel.value=FX.cur;
     var lbl=$('fxCurLabel');
-    if(lbl)lbl.innerHTML=fxFlagLabel(FX.cur);
+    if(lbl)lbl.textContent=FXN[FX.cur]||FX.cur;
   }
   function renderFx(){
     syncFxControls();
@@ -900,21 +797,9 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   function loadFx(){
     getJSON('bank-rates.json?t='+Date.now()).then(function(d){FX.data=d;ls('fx',d);renderFx()},function(){renderFx()});
   }
-  if($('fxDdBtn'))$('fxDdBtn').addEventListener('click',function(e){
-    e.stopPropagation();
-    var dd=$('fxDd');if(!dd)return;
-    var open=!dd.classList.contains('open');
-    dd.classList.toggle('open',open);
-    this.setAttribute('aria-expanded',open?'true':'false');
-  });
-  if($('fxDdMenu'))$('fxDdMenu').addEventListener('click',function(e){
-    var opt=e.target.closest('[data-fx]');if(!opt)return;
-    var f=opt.getAttribute('data-fx');if(!f)return;
-    FX.cur=f;closeFxDd();renderFx();saveUi();
-  });
-  document.addEventListener('click',function(e){
-    var dd=$('fxDd');
-    if(dd&&dd.classList.contains('open')&&!dd.contains(e.target))closeFxDd();
+  if($('fxMore'))$('fxMore').addEventListener('change',function(){
+    var f=this.value;if(!f)return;
+    FX.cur=f;renderFx();saveUi();
   });
   FX.data=ls('fx');renderFx();loadFx();
   setInterval(loadFx,30*60*1000);
@@ -1292,7 +1177,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   var so=ls('social');if(so)setSocial(so.fb,so.yt)
   var cc=ls('cur');
   if(cc&&CUR_LABEL[cc])S.cur=cc;
-  syncCurDd();
+  setActive($('curBox'),'data-c',S.cur);
   var ui=ls('ui');
   if(ui){if(ui.m==='gold'||ui.m==='silver')S.metal=ui.m;if(ui.k==='bar'||ui.k==='pound')S.kind=ui.k;if(ui.w>0)S.weight=ui.w;if(ui.f&&FXN[ui.f])FX.cur=ui.f}
   setActive($('mSeg'),'data-m',S.metal);setActive($('tSeg'),'data-k',S.kind);
