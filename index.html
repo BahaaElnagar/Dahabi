@@ -179,10 +179,11 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   </div>
 
   <div class="err" id="err"></div>
-  <div class="status"><span><span class="dot" id="dot"></span><span id="stat">جاري التحميل…</span></span><span id="upd"></span></div>
+  <div class="status"><span><span class="dot" id="dot"></span><span id="stat">جاري التحميل…</span></span></div>
 
   <!-- الذهب -->
   <section id="p-gold">
+    <div class="status" style="margin-top:0"><span></span><span id="upd"></span></div>
     <h2 id="gTitle">متوسط أسعار الذهب الاسترشادي المصري</h2>
     <div class="thead"><span>العيار</span><span class="num">شراء</span><span class="num">بيع</span></div>
     <div id="goldRows"></div>
@@ -196,6 +197,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 
   <!-- الفضة -->
   <section id="p-silver" class="hide">
+    <div class="status" style="margin-top:0"><span></span><span id="supd"></span></div>
     <h2 id="sTitle">متوسط أسعار الفضة الاسترشادي المصري</h2>
     <div class="thead"><span>العيار</span><span class="num">شراء</span><span class="num">بيع</span></div>
     <div id="silverRows"></div>
@@ -336,7 +338,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   'use strict';
   var OZ = 31.1035;
   var CFG = {defaultCurrency:'EGP',goldSellPremiumPct:0,goldSpreadPct:0.86,silverSellPremiumPct:0,silverSpreadPct:3.8,barFeePerGram:0,manual:{},refreshSeconds:300};
-  var S = {cur:'EGP',tab:'gold',metal:'gold',kind:'bar',weight:1,xau:null,xag:null,rates:null,ratesAt:0,at:0,live:false};
+  var S = {cur:'EGP',tab:'gold',metal:'gold',kind:'bar',weight:1,xau:null,xag:null,rates:null,ratesAt:0,at:0,silverAt:0,live:false};
   var GOLD_BARS=[1,2.5,5,10,20,31.1,50,100,116.65,250,500,1000];
   var SILVER_BARS=[1,5,10,15.55,31.1,50,100,250,500,1000];
   var $=function(i){return document.getElementById(i)};
@@ -422,7 +424,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   function loadMarket(){return getJSON('market.json?t='+Date.now()).catch(function(){return null})}
 
   function refresh(){
-    var errs=[],usedFallback=false,newest=0;
+    var errs=[],usedGoldFallback=false,usedSilverFallback=false,newestGold=0,newestSilver=0;
     var pc=getJSON('config.json?'+Date.now()).then(function(c){
       for(var k in c){if(k.charAt(0)!=='_')CFG[k]=c[k]}
       if(c.appName)$('brand').textContent=c.appName;
@@ -434,11 +436,12 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       var closed=marketClosed();
       function metal(key,sym,label){
         var e=mp(M,key),age=e?Date.now()-Date.parse(e.checked||e.at):Infinity;
-        if(e&&(closed||(age<FRESH_MS&&e.ok!==false))){S[key]=e.price;newest=Math.max(newest,Date.parse(e.at)||0);return Promise.resolve()}
+        var setNewest=function(ts){if(key==='xau')newestGold=Math.max(newestGold,ts);else newestSilver=Math.max(newestSilver,ts)};
+        if(e&&(closed||(age<FRESH_MS&&e.ok!==false))){S[key]=e.price;setNewest(Date.parse(e.at)||0);return Promise.resolve()}
         if(closed&&S[key])return Promise.resolve();            // السوق مقفول: نفضل على آخر سعر
         // market.json قديم أو ناقص والسوق مفتوح: احتياطي مباشر
-        return fetchMetal(sym).then(function(p){S[key]=p;usedFallback=true},function(){
-          if(e){S[key]=e.price;newest=Math.max(newest,Date.parse(e.at)||0)}
+        return fetchMetal(sym).then(function(p){S[key]=p;if(key==='xau')usedGoldFallback=true;else usedSilverFallback=true},function(){
+          if(e){S[key]=e.price;setNewest(Date.parse(e.at)||0)}
           else if(!S[key])errs.push(label);
         });
       }
@@ -448,9 +451,17 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       else pUsd=fetchRates().catch(function(){if(!S.rates)errs.push('سعر الصرف')});
       return Promise.all([metal('xau','XAU','الذهب'),metal('xag','XAG','الفضة'),pUsd]);
     }).then(function(){
-      S.at=usedFallback?Date.now():(newest||S.at);
+      var prevAt=S.at,prevSilverAt=S.silverAt;
+      if(usedGoldFallback){S.at=Date.now()}
+      else if(newestGold){S.at=newestGold}
+      else if(!S.at&&(S.xau||(CFG.manual&&(CFG.manual.gold24SellPerGram||CFG.manual.xauUsd||CFG.manual.usdRate)))){S.at=Date.now()}
+      if(!S.at&&prevAt)S.at=prevAt;
+      if(usedSilverFallback){S.silverAt=Date.now()}
+      else if(newestSilver){S.silverAt=newestSilver}
+      else if(!S.silverAt&&(S.xag||(CFG.manual&&(CFG.manual.silver999SellPerGram||CFG.manual.xagUsd||CFG.manual.usdRate)))){S.silverAt=Date.now()}
+      if(!S.silverAt&&prevSilverAt)S.silverAt=prevSilverAt;
       S.live=errs.length===0;
-      ls('cache',{xau:S.xau,xag:S.xag,rates:S.rates,ratesAt:S.ratesAt,at:S.at});
+      ls('cache',{xau:S.xau,xag:S.xag,rates:S.rates,ratesAt:S.ratesAt,at:S.at,silverAt:S.silverAt});
       var e=$('err');
       if(errs.length){e.style.display='block';e.textContent='تعذّر تحديث: '+errs.join('، ')+'. بنعرض آخر أسعار متاحة أو الأسعار اليدوية من الإعدادات.'}
       else e.style.display='none';
@@ -567,13 +578,16 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     }
   }
   function renderStatus(){
-    var d=$('dot'),st=$('stat'),up=$('upd');
-    if(!S.at){d.className='dot off';st.textContent='مفيش أسعار';up.textContent='';return}
-    var ageMin=(Date.now()-S.at)/60000;
+    var d=$('dot'),st=$('stat'),up=$('upd'),sup=$('supd');
+    var sTs=S.silverAt||S.at;
+    if(!S.at&&!sTs){d.className='dot off';st.textContent='مفيش أسعار';up.textContent='';if(sup)sup.textContent='';return}
+    var refTs=S.at||sTs;
+    var ageMin=(Date.now()-refTs)/60000;
     if(marketClosed()){d.className='dot stale';st.textContent='السوق مقفول - آخر سعر متاح'}
     else if(S.live&&ageMin<50){d.className='dot live';st.textContent='أسعار محدّثة'}
     else{d.className='dot stale';st.textContent='آخر تحديث متاح'}
-    up.textContent='آخر تحديث الذهب: '+fmtStamp(S.at);
+    up.textContent=S.at?('آخر تحديث الذهب: '+fmtStamp(S.at)):'';
+    if(sup)sup.textContent=sTs?('آخر تحديث الفضة: '+fmtStamp(sTs)):'';
   }
 
   // ---- الأحداث ----
@@ -660,7 +674,8 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       h+='<div class="trow"><span class="k">'+b.name+'</span><span class="num">'+fmt(r[0],2)+'</span><span class="num">'+fmt(r[1],2)+'</span></div>';
     });
     $('fxRows').innerHTML=h?h:'<div class="trow"><span class="k">لسه مفيش أسعار متاحة</span></div>';
-    $('fxNote').innerHTML=(any&&FX.data&&FX.data.fetchedAt)?'<div>آخر تحديث العملات: <bdi dir="ltr">'+fxTime(FX.data.fetchedAt)+'</bdi></div>':'';
+    var fxStamp=(FX.data&&(FX.data.manualUpdatedAt||FX.data.updatedAt||FX.data.fetchedAt))||'';
+    $('fxNote').innerHTML=(any&&fxStamp)?'<div>آخر تحديث العملات: <bdi dir="ltr">'+fxTime(fxStamp)+'</bdi></div>':'';
   }
   function loadFx(){
     getJSON('bank-rates.json?t='+Date.now()).then(function(d){FX.data=d;ls('fx',d);renderFx()},function(){renderFx()});
@@ -927,9 +942,45 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   $('dmTheme').addEventListener('click',function(){applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light',true)});
   applyTheme(ls('theme')==='light'?'light':'dark',false);
 
+  // ربط التحديث التلقائي وأزرار لوحة التحكم (تحديث اسعار الذهب / تحديث اسعار البنوك)
+  window.__DAHABI_SYNC__=function(kind){
+    if(kind==='fx'||kind==='banks'){
+      try{var raw=localStorage.getItem('fx');if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object'){parsed.manualUpdatedAt=Date.now();FX.data=parsed;ls('fx',parsed)}}}catch(e){}
+      loadFx();
+      return;
+    }
+    if(kind==='silver'){
+      S.silverAt=Date.now();
+      refresh();
+      return;
+    }
+    if(kind==='gold'){
+      var nowTs=Date.now();
+      S.at=nowTs;
+      S.silverAt=nowTs;
+      refresh();
+      return;
+    }
+    var syncTs=Date.now();
+    S.at=syncTs;
+    S.silverAt=syncTs;
+    refresh();
+    loadFx();
+  };
+  window.addEventListener('storage',function(e){
+    if(!e||!e.key)return;
+    if(e.key==='fx'||e.key==='bankRatesUpdatedAt'){loadFx()}
+    if(e.key==='market'||e.key==='marketUpdatedAt'||e.key==='goldUpdatedAt'||e.key==='silverUpdatedAt'||e.key==='configUpdatedAt'){refresh()}
+  });
+  window.addEventListener('message',function(e){
+    var d=e&&e.data;
+    if(!d||typeof d!=='object')return;
+    if(d.type==='dahabi:sync'||d.action==='sync'){window.__DAHABI_SYNC__(d.target||d.kind||'')}
+  });
+
   // ---- تشغيل ----
   var c=ls('cache');
-  if(c){S.xau=c.xau;S.xag=c.xag;S.rates=c.rates;S.ratesAt=c.ratesAt||0;S.at=c.at||0}
+  if(c){S.xau=c.xau;S.xag=c.xag;S.rates=c.rates;S.ratesAt=c.ratesAt||0;S.at=c.at||0;S.silverAt=c.silverAt||c.at||0}
   bindSocial();
   var so=ls('social');if(so)setSocial(so.fb,so.yt)
   var cc=ls('cur');
