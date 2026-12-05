@@ -538,12 +538,15 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
     ]).then(function(res){
       var M=res[1];
       var closed=marketClosed();
+      var marketTs=0;
       if(M&&typeof M==='object'){
-        ghUpdatedAt=Date.parse(M.fetchedAt||M.updatedAt||M.generatedAt||M.checked||'')||0;
+        marketTs=Date.parse(M.fetchedAt||M.updatedAt||M.generatedAt||'')||0;
+        ghUpdatedAt=marketTs||(Date.parse(M.checked||'')||0);
       }
       function metal(key,sym,label){
-        var e=mp(M,key),age=e?Date.now()-Date.parse(e.checked||e.at):Infinity;
-        var eTs=e?(Date.parse(e.checked||e.at)||ghUpdatedAt||0):0;
+        var e=mp(M,key);
+        var eTs=e?(marketTs||Date.parse(e.checked||e.at)||0):0;
+        var age=eTs?(Date.now()-eTs):Infinity;
         var setNewest=function(ts){if(key==='xau')newestGold=Math.max(newestGold,ts);else newestSilver=Math.max(newestSilver,ts)};
         if(e&&(closed||(age<FRESH_MS&&e.ok!==false))){S[key]=e.price;setNewest(eTs);return Promise.resolve()}
         if(closed&&S[key])return Promise.resolve();
@@ -555,30 +558,20 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
       var u=mp(M,'usdEgp'),pUsd;
       if(u&&u.ok!==false){
         S.rates={EGP:u.price,SAR:3.75,AED:AED_PEG};
-        S.ratesAt=Date.parse(u.at||u.checked)||ghUpdatedAt||Date.now();
+        S.ratesAt=marketTs||Date.parse(u.at||u.checked)||Date.now();
         pUsd=Promise.resolve();
       }else{
         pUsd=fetchRates().catch(function(){if(!S.rates)errs.push('سعر الصرف')});
       }
       return Promise.all([metal('xau','XAU','الذهب'),metal('xag','XAG','الفضة'),pUsd]);
     }).then(function(){
-      var prevAt=S.at,prevSilverAt=S.silverAt;
-      var manGoldTs=ls('manualGoldAt')||0;
-      var manSilverTs=ls('manualSilverAt')||0;
-      var fallbackGhTs=ghUpdatedAt||prevAt||0;
-      if(manGoldTs && manGoldTs > newestGold){S.at=manGoldTs}
-      else if(newestGold){S.at=newestGold}
-      else if(manGoldTs){S.at=manGoldTs}
-      else if(usedGoldFallback&&fallbackGhTs){S.at=fallbackGhTs}
-      else if(!S.at&&S.xau){S.at=ghUpdatedAt||Date.now()}
-      if(!S.at&&prevAt)S.at=prevAt;
+      var manGoldTs=Number(ls('manualGoldAt'))||0;
+      var manSilverTs=Number(ls('manualSilverAt'))||0;
+      var goldRef=newestGold||marketTs||0;
+      var silverRef=newestSilver||marketTs||0;
 
-      var fallbackSilverGhTs=ghUpdatedAt||prevSilverAt||0;
-      if(manSilverTs && (!newestSilver || manSilverTs >= newestSilver)){S.silverAt=manSilverTs}
-      else if(newestSilver){S.silverAt=newestSilver}
-      else if(usedSilverFallback&&fallbackSilverGhTs){S.silverAt=fallbackSilverGhTs}
-      else if(!S.silverAt&&S.xag){S.silverAt=manSilverTs||ghUpdatedAt||0}
-      if(!S.silverAt&&prevSilverAt)S.silverAt=prevSilverAt;
+      S.at=Math.max(manGoldTs,goldRef)||(usedGoldFallback?Date.now():(S.at||0));
+      S.silverAt=Math.max(manSilverTs,silverRef)||(usedSilverFallback?Date.now():(S.silverAt||0));
       S.live=errs.length===0;
       ls('cache',{xau:S.xau,xag:S.xag,rates:S.rates,ratesAt:S.ratesAt,at:S.at,silverAt:S.silverAt});
       var e=$('err');
