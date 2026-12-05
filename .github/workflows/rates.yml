@@ -1,28 +1,39 @@
 name: update-bank-rates
+
 on:
   schedule:
-    - cron: "17 7-13 * * 0-4"
-  workflow_dispatch: {}
+    - cron: '*/30 6-14 * * 0-4'
+  workflow_dispatch:
+
 permissions:
   contents: write
-concurrency:
-  group: bank-rates
-  cancel-in-progress: false
+
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: python scripts/fetch_rates.py
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run fetch_rates.py
         env:
-          ALLRATES_KEY: ${{ secrets.ALLRATES_KEY }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
-      - name: commit
+        run: python scripts/fetch_rates.py
+
+      - name: Commit and push
         run: |
           git config user.name "dahabi-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add bank-rates.json
-          git diff --cached --quiet || (git commit -m "تحديث أسعار البنوك" && git pull --rebase -q && git push)
+          git add bank-rates.json market.json
+          if ! git diff --staged --quiet; then
+            git commit -m "تحديث أسعار البنوك"
+          fi
+          git pull --rebase --autostash origin main
+          git push origin main
