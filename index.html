@@ -767,8 +767,7 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
     if(!S.at&&!sTs){d.className='dot off';st.textContent='مفيش أسعار';up.textContent='';if(sup)sup.textContent='';return}
     var refTs=S.at||sTs;
     var ageMin=(Date.now()-refTs)/60000;
-    if(marketClosed()&&ageMin>180){d.className='dot stale';st.textContent='السوق مقفول - آخر سعر متاح'}
-    else if(S.live&&ageMin<50){d.className='dot live';st.textContent='أسعار محدّثة'}
+    if(S.live&&ageMin<50){d.className='dot live';st.textContent='آخر تحديث متاح'}
     else{d.className='dot stale';st.textContent='آخر تحديث متاح'}
     up.textContent=S.at?('آخر تحديث الذهب: '+fmtStamp(S.at)):'';
     if(sup)sup.textContent=sTs?('آخر تحديث الفضة: '+fmtStamp(sTs)):'';
