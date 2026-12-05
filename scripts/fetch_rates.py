@@ -1,115 +1,226 @@
 #!/usr/bin/env python3
-"""يجيب جدول أسعار البنوك من AllRatesToday ويكتب bank-rates.json.
-- بيشتغل بس في ساعات البنوك: الأحد-الخميس 9:00 → 15:45 بتوقيت القاهرة (غير كده بيقف والأسعار بتثبت).
-- لو بنك فشل بيفضل آخر سعر معروف له ويتعلّم ok=false.
-- المفتاح من متغير البيئة ALLRATES_KEY (GitHub Secret)."""
-import json, os, sys, datetime, pathlib, urllib.request, urllib.error
+"""يجلب كل البنوك والعملات من دليلك (getdaleelak.com) ويكتب bank-rates.json.
+- يعمل تلقائيًا في مواعيد عمل البنوك: الأحد-الخميس 09:00 → 16:00 بتوقيت القاهرة.
+- عند التشغيل اليدوي (FORCE=1 / workflow_dispatch) يعمل فورًا في أي وقت.
+- يحدّث usdEgp داخل market.json أيضًا إذا كان متاحًا."""
+import datetime
+import json
+import os
+import pathlib
+import re
+import sys
+import urllib.request
 from zoneinfo import ZoneInfo
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "bank-rates.json"
-BANKS = [("banquemisr", "بنك مصر"), ("alexbank", "بنك الإسكندرية")]
-CURS = {"USD", "SAR", "EUR", "GBP", "AED", "KWD", "QAR", "OMR", "BHD", "JOD", "AUD"}
-BASE = "https://allratestoday.com/api/v1/bank-rates/eg/"
-CBE_URL = "https://allratestoday.com/api/v1/central-bank/cbe/latest"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "bank-rates.json"
+MARKET_OUT = ROOT / "market.json"
+FEED_URL = os.environ.get("DALEELAK_FEED_URL", "https://getdaleelak.com/api/v1/feed.json").strip()
+
 
 def in_window(now):
-    wd = now.weekday()                     # الاثنين=0 ... الأحد=6
-    if wd in (4, 5):                       # الجمعة والسبت
+    wd = now.weekday()  # الاثنين=0 ... الأحد=6
+    if wd in (4, 5):  # الجمعة والسبت
         return False
     m = now.hour * 60 + now.minute
-    return 9 * 60 <= m <= 15 * 60 + 45
+    return 9 * 60 <= m <= 16 * 60
 
-def sane(b, s):
-    return isinstance(b, (int, float)) and isinstance(s, (int, float)) and 0 < b <= s and s / b < 1.25
 
-def parse_board(j):
-    items = j.get("rates") if isinstance(j, dict) else None
-    if not isinstance(items, list):
-        raise ValueError("شكل الرد غير متوقع (مفيش rates)")
-    rates = {}
-    for it in items:
-        c = str(it.get("ccy") or it.get("currency") or "").upper()
-        b, s = it.get("buy"), it.get("sell")
-        if c in CURS and sane(b, s):
-            rates[c] = [float(b), float(s)]
-    return j.get("bank_updated_at"), rates
+def sane_price(val):
+    return (
+        isinstance(val, (int, float))
+        and not isinstance(val, bool)
+        and val > 0
+        and val < 1000000
+    )
 
-def parse_cbe(j):
-    """البنك المركزي بيرجّع صفوف {base, quote, type: buy|sell, value}، فنجمّعها شراء/بيع لكل عملة مقابل الجنيه."""
-    items = j.get("rates") if isinstance(j, dict) else None
-    if not isinstance(items, list):
-        raise ValueError("شكل رد المركزي غير متوقع (مفيش rates)")
-    tmp = {}
-    for it in items:
-        if str(it.get("quote") or "").upper() != "EGP":
-            continue
-        c = str(it.get("base") or "").upper()
-        t = str(it.get("type") or "").lower()
-        v = it.get("value")
-        if c in CURS and t in ("buy", "sell") and isinstance(v, (int, float)) and v > 0:
-            tmp.setdefault(c, {})[t] = float(v)
-    rates = {c: [d["buy"], d["sell"]] for c, d in tmp.items() if "buy" in d and "sell" in d and sane(d["buy"], d["sell"])}
-    return j.get("rate_date"), rates
 
-def call_url(url, key):
-    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + key,
-                                 "Accept": "application/json", "User-Agent": "dahabi-rates"})
-    with urllib.request.urlopen(req, timeout=40) as r:
-        return json.loads(r.read().decode("utf-8"))
+def sane_pair(b, s):
+    has_b = sane_price(b)
+    has_s = sane_price(s)
+    if not has_b and not has_s:
+        return False
+    if has_b and has_s and max(b, s) / min(b, s) > 2.5:
+        return False
+    return True
 
-def call(slug, key):
-    req = urllib.request.Request(BASE + slug, headers={"Authorization": "Bearer " + key,
-                                 "Accept": "application/json", "User-Agent": "dahabi-rates"})
-    with urllib.request.urlopen(req, timeout=40) as r:
-        return json.loads(r.read().decode("utf-8"))
+
+def slugify_bank(raw_name):
+    s = str(raw_name or "").lower()
+    rules = [
+        (["(nbe)", "national bank of egypt", "الأهلي المصري"], "nbe"),
+        (["(bm)", "banque misr", "بنك مصر"], "banquemisr"),
+        (["(alexbank)", "bank of alexandria", "بنك الإسكندرية"], "alexbank"),
+        (["(cib)", "commercial international bank", "التجاري الدولي"], "cib"),
+        (["(adib)", "abu dhabi islamic bank", "أبوظبي الإسلامي", "أبو ظبي الإسلامي"], "adib"),
+        (["qnb", "قطر الوطني"], "qnb"),
+        (["(bdc)", "banque du caire", "بنك القاهرة"], "bdc"),
+        (["hsbc", "اتش اس بي سي"], "hsbc"),
+        (["(aaib)", "arab african", "العربي الأفريقي"], "aaib"),
+        (["(ca)", "credit agricole", "كريدي أجريكول"], "ca"),
+        (["(adcb)", "abu dhabi commercial", "أبوظبي التجاري"], "adcb"),
+        (["(abk)", "al ahli bank of kuwait", "الأهلي الكويتي"], "abk"),
+        (["al baraka", "البركة"], "albaraka"),
+        (["(aib)", "arab international bank", "المصرف العربي"], "aib"),
+        (["(nxt)", "bank nxt", "بنك نكست"], "nxt"),
+        (["eg bank", "المصري الخليجي"], "egbank"),
+        (["faisal", "بنك فيصل"], "faisal"),
+        (["(hdb)", "housing and development", "التعمير والإسكان"], "hdb"),
+        (["(idb)", "industrial development", "التنمية الصناعية"], "idb"),
+        (["(nbk)", "national bank of kuwait", "الكويت الوطني"], "nbk"),
+        (["saib", "الشركة المصرفية"], "saib"),
+        (["(scb)", "suez canal bank", "قناة السويس"], "scb"),
+        (["(ub)", "united bank", "المصرف المتحد"], "ub"),
+        (["kfh", "بيت التمويل الكويتي"], "kfh"),
+        (["(ealb)", "arab land bank", "العقاري المصري"], "ealb"),
+        (["fabmisr", "first abu dhabi", "أبوظبي الأول"], "fabmisr"),
+    ]
+    for needles, slug in rules:
+        if any(n in s for n in needles):
+            return slug
+    cleaned = re.sub(r"[^a-z0-9]+", "_", s).strip("_")
+    return cleaned or "bank_item"
+
+
+def fetch_feed():
+    req = urllib.request.Request(
+        FEED_URL,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": "Dahabi-Rates-Updater/1.0",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=40) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def parse_ts(val):
+    if not val:
+        return None
+    try:
+        dt = datetime.datetime.fromisoformat(str(val).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=datetime.timezone.utc)
+        return dt.astimezone(datetime.timezone.utc).isoformat(timespec="minutes")
+    except Exception:
+        return str(val)
+
 
 def main():
-    now = datetime.datetime.now(ZoneInfo("Africa/Cairo"))
-    if not in_window(now) and os.environ.get("FORCE") != "1":
+    now_cairo = datetime.datetime.now(ZoneInfo("Africa/Cairo"))
+    force = os.environ.get("FORCE") == "1"
+    if not in_window(now_cairo) and not force:
         print("برّه ساعات البنوك، مفيش تحديث")
         return
-    key = os.environ.get("ALLRATES_KEY", "").strip()
-    if not key:
-        sys.exit("ALLRATES_KEY مش متظبط في GitHub Secrets")
+
     try:
-        old = json.loads(OUT.read_text(encoding="utf-8"))
-    except Exception:
-        old = {}
-    banks = old.get("banks", {})
-    changed, failed = False, 0
-    for slug, name in BANKS:
-        prev = banks.get(slug, {"name": name, "updated": None, "rates": {}})
-        try:
-            updated, rates = parse_board(call(slug, key))
-            if not rates.get("USD"):
-                raise ValueError("مفيش سعر دولار")
-            new = {"name": name, "updated": updated, "ok": True, "rates": rates}
-        except Exception as e:
-            failed += 1
-            print(slug, "فشل:", e, file=sys.stderr)
-            new = dict(prev, name=name, ok=False)
-        if new != banks.get(slug):
-            changed = True
-        banks[slug] = new
-    # البنك المركزي المصري: سعره الرسمي بيتنشر مرة كل يوم عمل. لو فشل بيفضل آخر سعر ويتعلّم ok=false
-    prev = banks.get("cbe", {"name": "البنك المركزي المصري", "updated": None, "rates": {}})
-    try:
-        d, rates = parse_cbe(call_url(CBE_URL, key))
-        if not rates.get("USD"):
-            raise ValueError("مفيش سعر دولار")
-        new = {"name": "البنك المركزي المصري", "updated": d, "ok": True, "rates": rates}
+        feed = fetch_feed()
     except Exception as e:
-        print("cbe فشل:", e, file=sys.stderr)
-        new = dict(prev, name="البنك المركزي المصري", ok=False)
-    if new != banks.get("cbe"):
-        changed = True
-    banks["cbe"] = new
-    if True:
-        out = {"fetchedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"), "banks": banks}
-        OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        print("تم التحديث" if changed else "تم الفحص - مفيش تغيير في الأسعار")
-    if failed == len(BANKS):
+        print("فشل جلب بيانات دليلك:", e, file=sys.stderr)
         sys.exit(1)
+
+    banks = {}
+    currencies_meta = {}
+    feed_updated = parse_ts(feed.get("generatedAt"))
+    now_utc_iso = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes")
+
+    for item in feed.get("assets") or []:
+        if not isinstance(item, dict) or item.get("category") != "currencies":
+            continue
+        asset_id = str(item.get("id") or "").upper()
+        if not asset_id.endswith("-EGP"):
+            continue
+        code = asset_id[:-4].strip()
+        if not code or code == "EGP" or not re.fullmatch(r"[A-Z]{2,6}", code):
+            continue
+
+        ar_name = str(item.get("nameAr") or item.get("titleAr") or item.get("name") or "").strip()
+        if ar_name:
+            currencies_meta[code] = ar_name
+
+        obs_ts = parse_ts(item.get("observedAt")) or feed_updated or now_utc_iso
+
+        bench = item.get("benchmark")
+        if isinstance(bench, dict):
+            b_buy = bench.get("buy")
+            b_sell = bench.get("sell")
+            if sane_pair(b_buy, b_sell):
+                cbe_entry = banks.setdefault(
+                    "cbe",
+                    {"name": "البنك المركزي المصري", "updated": obs_ts, "ok": True, "rates": {}},
+                )
+                cbe_entry["rates"][code] = [
+                    float(b_buy) if sane_price(b_buy) else None,
+                    float(b_sell) if sane_price(b_sell) else None,
+                ]
+                cbe_entry["updated"] = obs_ts
+                cbe_entry["ok"] = True
+
+        for sl in item.get("sellers") or []:
+            if not isinstance(sl, dict):
+                continue
+            raw_name = sl.get("sellerAr") or sl.get("seller") or ""
+            slug = slugify_bank(raw_name)
+            s_buy = sl.get("buy")
+            s_sell = sl.get("sell")
+            if not sane_pair(s_buy, s_sell):
+                continue
+            b_entry = banks.setdefault(
+                slug,
+                {
+                    "name": sl.get("sellerAr") or sl.get("seller") or slug,
+                    "updated": obs_ts,
+                    "ok": True,
+                    "rates": {},
+                },
+            )
+            b_entry["rates"][code] = [
+                float(s_buy) if sane_price(s_buy) else None,
+                float(s_sell) if sane_price(s_sell) else None,
+            ]
+            b_entry["updated"] = obs_ts
+            b_entry["ok"] = True
+
+    if not banks or not any("USD" in (b.get("rates") or {}) for b in banks.values()):
+        print("لم يتم العثور على أسعار عملات صالحة في رد دليلك", file=sys.stderr)
+        sys.exit(1)
+
+    out_payload = {
+        "source": "daleelak",
+        "creditUrl": "https://getdaleelak.com/",
+        "updatedAt": feed_updated or now_utc_iso,
+        "fetchedAt": now_utc_iso,
+        "currenciesMeta": currencies_meta,
+        "banks": banks,
+    }
+    OUT.write_text(json.dumps(out_payload, ensure_ascii=False, indent=2) + "
+", encoding="utf-8")
+
+    usd_sell = None
+    for preferred in ("nbe", "banquemisr", "cbe"):
+        r_usd = ((banks.get(preferred) or {}).get("rates") or {}).get("USD")
+        if isinstance(r_usd, list) and len(r_usd) >= 2 and isinstance(r_usd[1], (int, float)) and r_usd[1] > 0:
+            usd_sell = float(r_usd[1])
+            break
+
+    if usd_sell and MARKET_OUT.exists():
+        try:
+            mkt = json.loads(MARKET_OUT.read_text(encoding="utf-8"))
+            if isinstance(mkt, dict):
+                mkt["usdEgp"] = {
+                    "price": usd_sell,
+                    "source": "daleelak",
+                    "at": feed_updated or now_utc_iso,
+                    "checked": now_utc_iso,
+                    "ok": True,
+                }
+                MARKET_OUT.write_text(json.dumps(mkt, ensure_ascii=False, indent=2) + "
+", encoding="utf-8")
+        except Exception as e:
+            print("تنبيه: تعذر تحديث usdEgp في market.json:", e, file=sys.stderr)
+
+    print(f"تم تحديث {len(banks)} بنك من دليلك بنجاح.")
+
 
 if __name__ == "__main__":
     main()
