@@ -2,7 +2,7 @@ name: update-bank-rates
 
 on:
   schedule:
-    - cron: '*/30 6-14 * * 0-4'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,15 +25,41 @@ jobs:
       - name: Run fetch_rates.py
         env:
           FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          DALEELAK_FEED_URL: ${{ secrets.DALEELAK_FEED_URL }}
         run: python scripts/fetch_rates.py
 
       - name: Commit and push
         run: |
-          git config user.name "dahabi-bot"
+          git config user.name "dahabi bot"
           git config user.email "bot@users.noreply.github.com"
-          git add bank-rates.json market.json
-          if ! git diff --staged --quiet; then
-            git commit -m "تحديث أسعار البنوك"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 0
           fi
-          git pull --rebase --autostash origin main
-          git push origin main
+          git commit -m "تحديث أسعار البنوك"
+          for i in 1 2 3 4; do
+            git fetch origin main
+            if git merge-base --is-ancestor origin/main HEAD; then
+              if git push origin main; then
+                exit 0
+              fi
+            else
+              git rebase --abort 2>/dev/null || true
+              git reset --soft HEAD~1
+              git checkout -f origin/main -- .
+              git add -A
+              python scripts/fetch_rates.py
+              git add -A
+              if git diff --staged --quiet; then
+                echo "No changes after syncing with origin/main"
+                exit 0
+              fi
+              git commit -m "تحديث أسعار البنوك"
+              if git push origin main; then
+                exit 0
+              fi
+            fi
+            sleep 2
+          done
+          exit 1
