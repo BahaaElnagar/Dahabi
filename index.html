@@ -106,8 +106,8 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .tvcopy a{color:var(--muted);text-decoration:underline}
 .dbtn{width:100%;border:0;font:inherit;font-size:17px;cursor:pointer;text-align:start;position:relative}
 .dnav-title{font-weight:800;font-size:15px;color:var(--muted);margin:4px 2px 8px}
-.dnav-btn.on{background:var(--gold);color:#1a1405}
-.dnav-btn.on svg{color:#1a1405}
+.dnav-btn.on{background:transparent;color:var(--ink)}
+.dnav-btn.on svg{color:var(--gold)}
 .fxbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .fxquick{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
 .fxquick button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:11px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
@@ -222,7 +222,6 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
     </header>
 
     <div class="err" id="err"></div>
-    <div class="status"><span><span class="dot" id="dot"></span><span id="stat">جاري التحميل…</span></span></div>
 
     <!-- هيدر الذهب الثابت -->
     <div id="sh-gold">
@@ -762,14 +761,10 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
     return formatInTz(dt,countryTimeZone());
   }
   function renderStatus(){
-    var d=$('dot'),st=$('stat'),up=$('upd'),sup=$('supd');
+    var up=$('upd'),sup=$('supd');
     var sTs=S.silverAt||S.at;
-    if(!S.at&&!sTs){d.className='dot off';st.textContent='مفيش أسعار';up.textContent='';if(sup)sup.textContent='';return}
-    var refTs=S.at||sTs;
-    var ageMin=(Date.now()-refTs)/60000;
-    if(S.live&&ageMin<50){d.className='dot live';st.textContent='آخر تحديث متاح'}
-    else{d.className='dot stale';st.textContent='آخر تحديث متاح'}
-    up.textContent=S.at?('آخر تحديث الذهب: '+fmtStamp(S.at)):'';
+    if(!S.at&&!sTs){if(up)up.textContent='';if(sup)sup.textContent='';return}
+    if(up)up.textContent=S.at?('آخر تحديث الذهب: '+fmtStamp(S.at)):'';
     if(sup)sup.textContent=sTs?('آخر تحديث الفضة: '+fmtStamp(sTs)):'';
   }
 
