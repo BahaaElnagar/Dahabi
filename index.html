@@ -563,19 +563,17 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
       var prevAt=S.at,prevSilverAt=S.silverAt;
       var manGoldTs=ls('manualGoldAt')||0;
       var manSilverTs=ls('manualSilverAt')||0;
-      var fallbackGhTs=ghUpdatedAt||prevAt||0;
-      if(manGoldTs && (!newestGold || manGoldTs >= newestGold)){S.at=manGoldTs}
-      else if(newestGold){S.at=newestGold}
-      else if(usedGoldFallback&&fallbackGhTs){S.at=fallbackGhTs}
-      else if(!S.at&&S.xau){S.at=manGoldTs||ghUpdatedAt||0}
-      if(!S.at&&prevAt)S.at=prevAt;
-
-      var fallbackSilverGhTs=ghUpdatedAt||prevSilverAt||0;
-      if(manSilverTs && (!newestSilver || manSilverTs >= newestSilver)){S.silverAt=manSilverTs}
-      else if(newestSilver){S.silverAt=newestSilver}
-      else if(usedSilverFallback&&fallbackSilverGhTs){S.silverAt=fallbackSilverGhTs}
-      else if(!S.silverAt&&S.xag){S.silverAt=manSilverTs||ghUpdatedAt||0}
-      if(!S.silverAt&&prevSilverAt)S.silverAt=prevSilverAt;
+      var nowTs=Date.now();
+      var pickStamp=function(manTs,srcTs,usedFb,prevTs){
+        if(manTs && (!srcTs || manTs >= srcTs))return manTs;
+        if(usedFb)return nowTs;
+        if(srcTs)return srcTs;
+        if(ghUpdatedAt)return ghUpdatedAt;
+        if(prevTs)return prevTs;
+        return nowTs;
+      };
+      S.at=pickStamp(manGoldTs,newestGold,usedGoldFallback,prevAt);
+      S.silverAt=pickStamp(manSilverTs,newestSilver,usedSilverFallback,prevSilverAt);
       S.live=errs.length===0;
       ls('cache',{xau:S.xau,xag:S.xag,rates:S.rates,ratesAt:S.ratesAt,at:S.at,silverAt:S.silverAt});
       var e=$('err');
@@ -769,7 +767,7 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
     if(!S.at&&!sTs){d.className='dot off';st.textContent='مفيش أسعار';up.textContent='';if(sup)sup.textContent='';return}
     var refTs=S.at||sTs;
     var ageMin=(Date.now()-refTs)/60000;
-    if(marketClosed()){d.className='dot stale';st.textContent='السوق مقفول - آخر سعر متاح'}
+    if(marketClosed()&&ageMin>180){d.className='dot stale';st.textContent='السوق مقفول - آخر سعر متاح'}
     else if(S.live&&ageMin<50){d.className='dot live';st.textContent='أسعار محدّثة'}
     else{d.className='dot stale';st.textContent='آخر تحديث متاح'}
     up.textContent=S.at?('آخر تحديث الذهب: '+fmtStamp(S.at)):'';
