@@ -9,11 +9,11 @@
   "barFeePerGram": 0,
   "manual": {
     "usdRate": null,
-    "xauUsd": null,
-    "gold24SellPerGram": 6697,
+    "xauUsd": 3794,
+    "gold24SellPerGram": 6754,
     "silver999SellPerGram": 81.75,
     "xagUsd": null,
-    "gold24BuyPerGram": 6651,
+    "gold24BuyPerGram": 6697,
     "silver999BuyPerGram": 79.5
   },
   "facebookUrl": "https://www.facebook.com/shahedegy/",
