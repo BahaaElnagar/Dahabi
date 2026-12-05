@@ -193,8 +193,7 @@ def main():
         "currenciesMeta": currencies_meta,
         "banks": banks,
     }
-    OUT.write_text(json.dumps(out_payload, ensure_ascii=False, indent=2) + "
-", encoding="utf-8")
+    OUT.write_text(json.dumps(out_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     usd_sell = None
     for preferred in ("nbe", "banquemisr", "cbe"):
@@ -214,8 +213,7 @@ def main():
                     "checked": now_utc_iso,
                     "ok": True,
                 }
-                MARKET_OUT.write_text(json.dumps(mkt, ensure_ascii=False, indent=2) + "
-", encoding="utf-8")
+                MARKET_OUT.write_text(json.dumps(mkt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         except Exception as e:
             print("تنبيه: تعذر تحديث usdEgp في market.json:", e, file=sys.stderr)
 
