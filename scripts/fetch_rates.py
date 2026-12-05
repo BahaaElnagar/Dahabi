@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "bank-rates.json"
 MARKET_OUT = ROOT / "market.json"
-FEED_URL = os.environ.get("DALEELAK_FEED_URL", "https://getdaleelak.com/api/v1/feed.json").strip()
+FEED_URL = (os.environ.get("DALEELAK_FEED_URL") or "https://getdaleelak.com/api/v1/feed.json").strip()
 
 
 def in_window(now):
