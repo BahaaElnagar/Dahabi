@@ -292,11 +292,65 @@ button:disabled{opacity:.5;cursor:not-allowed}
     CAD:'دولار كندي (CAD)',
     CNY:'يوان صيني (CNY)'
   };
-  var OWN={nbe:'البنك الأهلي المصري'};
-  var BKN={nbe:'البنك الأهلي',cbe:'البنك المركزي',banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية'};
+  var OWN={};
+  var BKN={
+    nbe:'البنك الأهلي المصري',
+    cbe:'البنك المركزي المصري',
+    banquemisr:'بنك مصر',
+    alexbank:'بنك الإسكندرية',
+    cib:'التجاري الدولي (CIB)',
+    qnb:'قطر الوطني (QNB)',
+    adib:'أبوظبي الإسلامي (ADIB)',
+    bdc:'بنك القاهرة',
+    hsbc:'HSBC',
+    aaib:'العربي الأفريقي (AAIB)',
+    ca:'كريدي أجريكول (CA)',
+    adcb:'أبوظبي التجاري (ADCB)',
+    abk:'الأهلي الكويتي (ABK)',
+    albaraka:'بنك البركة',
+    aib:'المصرف العربي الدولي',
+    nxt:'بنك نكست (NXT)',
+    egbank:'المصري الخليجي (EG Bank)',
+    faisal:'بنك فيصل الإسلامي',
+    hdb:'التعمير والإسكان',
+    idb:'التنمية الصناعية',
+    nbk:'الكويت الوطني (NBK)',
+    saib:'الشركة المصرفية (SAIB)',
+    scb:'قناة السويس',
+    ub:'المصرف المتحد',
+    kfh:'بيت التمويل الكويتي',
+    ealb:'العقاري المصري',
+    fabmisr:'أبوظبي الأول (FABMISR)'
+  };
   var BK={};
   var bkCur='nbe',LAST=null,AUTO=null;
-  Object.keys(FXN).forEach(function(c){BK['bk_'+c+'_0']=[c,0];BK['bk_'+c+'_1']=[c,1]});
+  function getAllFxMap(){
+    var map=Object.assign({},FXN);
+    var meta=(AUTO&&AUTO.currenciesMeta)||{};
+    Object.keys(meta).forEach(function(code){
+      if(code&&code!=='EGP'&&meta[code]&&!map[code]){
+        map[code]=meta[code]+' ('+code+')';
+      }
+    });
+    var banks=(AUTO&&AUTO.banks)||{};
+    Object.keys(banks).forEach(function(bk){
+      if(bk==='parallel')return;
+      var rates=(banks[bk]&&banks[bk].rates)||{};
+      Object.keys(rates).forEach(function(code){
+        if(code&&code!=='EGP'&&!map[code])map[code]=code;
+      });
+    });
+    delete map.EGP;
+    return map;
+  }
+  function rebuildBkMap(){
+    BK={};
+    Object.keys(getAllFxMap()).forEach(function(c){
+      BK['bk_'+c+'_0']=[c,0];
+      BK['bk_'+c+'_1']=[c,1];
+    });
+  }
+  rebuildBkMap();
   var URLS={facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب',contactKey:'مفتاح نموذج التواصل'};
   var touched={};
 
@@ -423,41 +477,74 @@ button:disabled{opacity:.5;cursor:not-allowed}
   }
 
   function r4(v){return String(Math.round(v*10000)/10000)}
+  function syncBkSelectOptions(){
+    var sel=$('bkSel');if(!sel)return;
+    var prev=bkCur||sel.value||'nbe';
+    var seen={};
+    var items=[];
+    Object.keys(BKN).forEach(function(slug){
+      if(slug==='parallel')return;
+      seen[slug]=1;
+      items.push([slug,BKN[slug]]);
+    });
+    var autoBanks=(AUTO&&AUTO.banks)||{};
+    Object.keys(autoBanks).forEach(function(slug){
+      if(slug==='parallel'||seen[slug])return;
+      seen[slug]=1;
+      var nm=(autoBanks[slug]&&autoBanks[slug].name)||slug;
+      BKN[slug]=nm;
+      items.push([slug,nm]);
+    });
+    sel.innerHTML=items.map(function(it){
+      return '<option value="'+it[0]+'">'+it[1]+'</option>';
+    }).join('');
+    if(seen[prev])bkCur=prev;
+    else if(items.length)bkCur=items[0][0];
+    sel.value=bkCur;
+  }
   function bkPh(slug,cc,ix){
     var base=ix?'بيع':'شراء',cfg=LAST||{};
-    if(OWN[slug]){
-      var r=cfg[slug]&&cfg[slug].rates&&cfg[slug].rates[cc],v=r?r[ix]:null;
-      return(v===null||v===undefined)?base:'الحالي '+r4(v);
-    }
     var m=cfg.bankManual&&cfg.bankManual[slug]&&cfg.bankManual[slug].rates&&cfg.bankManual[slug].rates[cc],mv=m?m[ix]:null;
     if(mv!==null&&mv!==undefined)return 'يدوي '+r4(mv);
     var a=AUTO&&AUTO.banks&&AUTO.banks[slug]&&AUTO.banks[slug].rates&&AUTO.banks[slug].rates[cc],av=a?a[ix]:null;
-    return(av===null||av===undefined)?base:'تلقائي '+r4(av);
+    if(av!==null&&av!==undefined)return 'تلقائي '+r4(av);
+    var leg=cfg[slug]&&cfg[slug].rates&&cfg[slug].rates[cc],lv=leg?leg[ix]:null;
+    return(lv===null||lv===undefined)?base:'الحالي '+r4(lv);
   }
   function bkBuild(){
+    var fxMap=getAllFxMap();
     var h='';
-    Object.keys(FXN).forEach(function(c){
-      h+='<div class="bkrow"><div class="bkn"><span>'+FXN[c]+'</span><button type="button" class="mini" data-bkclr="'+c+'">مسح</button></div>'+
+    Object.keys(fxMap).forEach(function(c){
+      h+='<div class="bkrow"><div class="bkn"><span>'+fxMap[c]+'</span><button type="button" class="mini" data-bkclr="'+c+'">مسح</button></div>'+
          '<div class="bkin">'+
          '<div class="bkcell"><label class="bklbl" for="bk_'+c+'_0">شراء</label><input id="bk_'+c+'_0" type="number" step="any" inputmode="decimal"></div>'+
          '<div class="bkcell"><label class="bklbl" for="bk_'+c+'_1">بيع</label><input id="bk_'+c+'_1" type="number" step="any" inputmode="decimal"></div>'+
          '</div></div>';
     });
     $('bkGrid').innerHTML=h;
+    Object.keys(BK).forEach(function(id){
+      var el=$(id);
+      if(el)el.addEventListener('input',function(){mark(id)});
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('button[data-bkclr]'),function(b){
+      b.addEventListener('click',function(){var c=b.getAttribute('data-bkclr');[0,1].forEach(function(i){var id='bk_'+c+'_'+i;$(id).value='';mark(id)})});
+    });
   }
   function bkRefresh(){
-    Object.keys(BK).forEach(function(k){$(k).placeholder=bkPh(bkCur,BK[k][0],BK[k][1])});
-    var cfg=LAST||{},up=OWN[bkCur]?(cfg[bkCur]&&cfg[bkCur].updated):(cfg.bankManual&&cfg.bankManual[bkCur]&&cfg.bankManual[bkCur].updated);
+    syncBkSelectOptions();
+    rebuildBkMap();
+    bkBuild();
+    Object.keys(BK).forEach(function(k){if($(k))$(k).placeholder=bkPh(bkCur,BK[k][0],BK[k][1])});
+    var cfg=LAST||{},up=(cfg.bankManual&&cfg.bankManual[bkCur]&&cfg.bankManual[bkCur].updated)||(cfg[bkCur]&&cfg[bkCur].updated);
     $('c_nbe').textContent=up?'آخر تعديل يدوي: '+up:'';
-    $('bkHelp').textContent=OWN[bkCur]
-      ?BKN[bkCur]+' مفيش له تحديث تلقائي، فاللي تكتبه هو اللي بيظهر. اكتب الشراء والبيع معًا لكل عملة.'
-      :'الأرقام التلقائية بتتحدث كل ساعة. اللي تكتبه هنا بيغلب التلقائي للخانة دي بس، وبيفضل ثابت لحد ما تمسحه بزر "مسح". المكتوب بـ "تلقائي" قدام الخانة هو الرقم الحالي من التحديث التلقائي.';
-    $('clearNbe').textContent='مسح كل التعديلات اليدوية لـ'+BKN[bkCur];
-    $('bkClearHint').textContent=OWN[bkCur]?'بيشيل صف '+BKN[bkCur]+' كله من تبويب العملات.':'بيرجّع '+BKN[bkCur]+' للأرقام التلقائية بالكامل.';
+    var bkLabel=BKN[bkCur]||bkCur;
+    $('bkHelp').textContent='التحديث التلقائي متاح لـ '+bkLabel+' من أسعار البنوك. اللي تكتبه هنا بيغلب التلقائي للخانة دي بس، وبيفضل ثابت لحد ما تمسحه بزر "مسح".';
+    $('clearNbe').textContent='مسح كل التعديلات اليدوية لـ'+bkLabel;
+    $('bkClearHint').textContent='بيرجّع '+bkLabel+' للأرقام التلقائية بالكامل.';
   }
   function bkTouched(){return Object.keys(touched).some(function(k){return BK[k]})}
   function bkLoadAuto(){
-    return fetch('bank-rates.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){AUTO=d;bkRefresh()}).catch(function(){});
+    return fetch('bank-rates.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){AUTO=d;bkRefresh()}).catch(function(){bkRefresh()});
   }
 
   function load(silent){
@@ -509,22 +596,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
   function applyBank(out,slug,E){
     var touchedCc={};
     Object.keys(E).forEach(function(id){touchedCc[BK[id][0]]=1});
-    if(OWN[slug]){
-      var n=out[slug]=out[slug]||{name:OWN[slug],rates:{}};n.rates=n.rates||{};
-      Object.keys(E).forEach(function(id){var cc=BK[id][0];n.rates[cc]=n.rates[cc]||[null,null];n.rates[cc][BK[id][1]]=E[id]});
-      Object.keys(n.rates).forEach(function(cc){
-        var r=n.rates[cc];
-        if(r[0]===null&&r[1]===null){delete n.rates[cc];return}
-        if(touchedCc[cc]&&(r[0]===null||r[1]===null))throw new Error(BKN[slug]+': اكتب الشراء والبيع معًا لعملة '+FXN[cc]+'.');
-      });
-      if(Object.keys(n.rates).length)n.updated=cairoNow();else delete out[slug];
-    }else{
-      var m=out.bankManual=out.bankManual||{},b=m[slug]=m[slug]||{rates:{}};b.rates=b.rates||{};
-      Object.keys(E).forEach(function(id){var cc=BK[id][0];b.rates[cc]=b.rates[cc]||[null,null];b.rates[cc][BK[id][1]]=E[id]});
-      Object.keys(b.rates).forEach(function(cc){var r=b.rates[cc];if(r[0]===null&&r[1]===null)delete b.rates[cc]});
-      if(Object.keys(b.rates).length)b.updated=cairoNow();else delete m[slug];
-      if(!Object.keys(m).length)delete out.bankManual;
-    }
+    var fxMap=getAllFxMap();
+    var m=out.bankManual=out.bankManual||{},b=m[slug]=m[slug]||{rates:{}};b.rates=b.rates||{};
+    Object.keys(E).forEach(function(id){var cc=BK[id][0];b.rates[cc]=b.rates[cc]||[null,null];b.rates[cc][BK[id][1]]=E[id]});
+    Object.keys(b.rates).forEach(function(cc){
+      var r=b.rates[cc];
+      if(r[0]===null&&r[1]===null){delete b.rates[cc];return}
+      if(touchedCc[cc]&&(r[0]===null||r[1]===null))throw new Error((BKN[slug]||slug)+': اكتب الشراء والبيع معًا لعملة '+(fxMap[cc]||cc)+'.');
+    });
+    if(Object.keys(b.rates).length)b.updated=cairoNow();else delete m[slug];
+    if(!Object.keys(m).length)delete out.bankManual;
   }
 
   function save(){
@@ -571,8 +652,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
     }).catch(function(e){msg(e.message||'تعذّر الاتصال',false)}).then(function(){$('save').disabled=false});
   }
 
-  bkBuild();
-  Object.keys(allIds()).forEach(function(id){$(id).addEventListener('input',function(){mark(id)})});
+  Object.keys(allIds()).forEach(function(id){if(!BK[id]&&$(id))$(id).addEventListener('input',function(){mark(id)})});
+  bkRefresh();
   Array.prototype.forEach.call(document.querySelectorAll('button[data-auto]'),function(b){
     b.addEventListener('click',function(){
       var id=b.getAttribute('data-auto');
@@ -612,9 +693,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     Object.keys(BK).forEach(function(k){delete touched[k];$(k).value='';$(k).classList.remove('chg')});
     bkCur=$('bkSel').value;bkRefresh();
   });
-  Array.prototype.forEach.call(document.querySelectorAll('button[data-bkclr]'),function(b){
-    b.addEventListener('click',function(){var c=b.getAttribute('data-bkclr');[0,1].forEach(function(i){var id='bk_'+c+'_'+i;$(id).value='';mark(id)})});
-  });
+
 
   function nvVideo(u){
     var m;
