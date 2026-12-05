@@ -39,22 +39,28 @@ jobs:
             exit 0
           fi
 
-          git add -A
-          git commit -m "تحديث أسعار البنوك"
+          cp bank-rates.json /tmp/bank-rates.json 2>/dev/null || true
+          cp market.json /tmp/market.json 2>/dev/null || true
 
-          for i in 1 2 3 4; do
+          for i in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+
+            [ -f /tmp/bank-rates.json ] && cp /tmp/bank-rates.json bank-rates.json
+            [ -f /tmp/market.json ] && cp /tmp/market.json market.json
+
+            if git diff --quiet && git diff --staged --quiet; then
+              echo "Already up to date with origin/main"
+              exit 0
+            fi
+
+            git add -A
+            git commit -m "تحديث أسعار البنوك"
+
             if git push origin main; then
               exit 0
             fi
-            git fetch origin main
-            git rebase origin/main || {
-              git rebase --abort 2>/dev/null || true
-              git checkout -f origin/main -- bank-rates.json market.json
-              FORCE=1 python scripts/fetch_rates.py
-              git add -A
-              git commit --amend --no-edit || true
-            }
             sleep 2
           done
 
-          git push origin main
+          exit 1
