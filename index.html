@@ -488,6 +488,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
         if(c.appName)$('brand').textContent=c.appName;
         setSocial(c.facebookUrl,c.youtubeUrl);ls('ckey',c.contactKey||'');
         ls('social',{fb:c.facebookUrl||'',yt:c.youtubeUrl||''});
+        syncManualTimestampsFromConfig(CFG);
       }).catch(function(){}),
       loadMarket()
     ]).then(function(res){
@@ -517,22 +518,17 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       }
       return Promise.all([metal('xau','XAU','الذهب'),metal('xag','XAG','الفضة'),pUsd]);
     }).then(function(){
-      var man=CFG.manual||{};
-      var hasManualGold=Boolean(man.gold24SellPerGram||man.gold24BuyPerGram||man.xauUsd||man.usdRate);
-      var hasManualSilver=Boolean(man.silver999SellPerGram||man.silver999BuyPerGram||man.xagUsd||man.usdRate);
       var prevAt=S.at,prevSilverAt=S.silverAt;
       var fallbackGhTs=ghUpdatedAt||prevAt||0;
-      if(hasManualGold){S.at=Date.now()}
-      else if(newestGold){S.at=newestGold}
+      if(newestGold){S.at=newestGold}
       else if(usedGoldFallback&&fallbackGhTs){S.at=fallbackGhTs}
-      else if(!S.at&&S.xau){S.at=ghUpdatedAt||Date.now()}
+      else if(!S.at&&S.xau){S.at=ghUpdatedAt||0}
       if(!S.at&&prevAt)S.at=prevAt;
 
       var fallbackSilverGhTs=ghUpdatedAt||prevSilverAt||0;
-      if(hasManualSilver){S.silverAt=Date.now()}
-      else if(newestSilver){S.silverAt=newestSilver}
+      if(newestSilver){S.silverAt=newestSilver}
       else if(usedSilverFallback&&fallbackSilverGhTs){S.silverAt=fallbackSilverGhTs}
-      else if(!S.silverAt&&S.xag){S.silverAt=ghUpdatedAt||Date.now()}
+      else if(!S.silverAt&&S.xag){S.silverAt=ghUpdatedAt||0}
       if(!S.silverAt&&prevSilverAt)S.silverAt=prevSilverAt;
       S.live=errs.length===0;
       ls('cache',{xau:S.xau,xag:S.xag,rates:S.rates,ratesAt:S.ratesAt,at:S.at,silverAt:S.silverAt});
@@ -912,7 +908,13 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     $('fxRows').innerHTML=h?h:'<div class="trow"><span class="k">لسه مفيش أسعار متاحة</span></div>';
     var bmTs=0;
     Object.keys(bm).forEach(function(k){
-      var u=bm[k]&&bm[k].updated;
+      var entry=bm[k];
+      var hasAnyRate=entry&&entry.rates&&Object.keys(entry.rates).some(function(cc){
+        var r=entry.rates[cc];
+        return Array.isArray(r)&&((typeof r[0]==='number'&&r[0]>0)||(typeof r[1]==='number'&&r[1]>0));
+      });
+      if(!hasAnyRate)return;
+      var u=entry&&entry.updated;
       if(!u)return;
       var m=/^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})$/.exec(String(u).trim());
       if(m){
@@ -920,7 +922,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
         if(!isNaN(dCairo))bmTs=Math.max(bmTs,dCairo.getTime());
       }
     });
-    var fxStamp=bmTs||(FX.data&&(FX.data.manualUpdatedAt||FX.data.updatedAt||FX.data.fetchedAt))||'';
+    var fxStamp=(FX.data&&FX.data.manualUpdatedAt)||bmTs||(FX.data&&(FX.data.updatedAt||FX.data.fetchedAt))||'';
     $('fxNote').innerHTML=(any&&fxStamp)?'<div>آخر تحديث العملات: <bdi dir="ltr">'+fxTime(fxStamp)+'</bdi></div>':'';
   }
   function loadFx(){
@@ -1271,13 +1273,57 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   applyTheme(ls('theme')==='light'?'light':'dark',false);
 
   // ربط التحديث التلقائي وأزرار لوحة التحكم (تحديث اسعار الذهب / تحديث اسعار البنوك)
+  function manualSignature(obj){
+    try{return JSON.stringify(obj||{})}catch(e){return ''}
+  }
+  function syncManualTimestampsFromConfig(cfg){
+    var m=cfg&&cfg.manual?cfg.manual:{};
+    var bm=cfg&&cfg.bankManual?cfg.bankManual:{};
+    var sigG=manualSignature({
+      g24s:m.gold24SellPerGram,g24b:m.gold24BuyPerGram,xau:m.xauUsd,usd:m.usdRate,
+      pE:cfg.goldSellPremiumPct,sE:cfg.goldSpreadPct,
+      pS:cfg.goldSellPremiumPctSAR,pA:cfg.goldSellPremiumPctAED,fee:cfg.barFeePerGram
+    });
+    var sigS=manualSignature({
+      s999s:m.silver999SellPerGram,s999b:m.silver999BuyPerGram,xag:m.xagUsd,usd:m.usdRate,
+      pE:cfg.silverSellPremiumPct,sE:cfg.silverSpreadPct,
+      pS:cfg.silverSellPremiumPctSAR,pA:cfg.silverSellPremiumPctAED
+    });
+    var sigB=manualSignature(bm);
+    var prev=ls('manualSig')||{};
+    var now=Date.now();
+    if(prev.g!==undefined&&prev.g!==sigG){S.at=now}
+    if(prev.s!==undefined&&prev.s!==sigS){S.silverAt=now}
+    if(prev.b!==undefined&&prev.b!==sigB){
+      var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
+      var next=(base&&typeof base==='object')?Object.assign({},base):{};
+      next.manualUpdatedAt=now;
+      FX.data=next;
+      ls('fx',next);
+    }
+    ls('manualSig',{g:sigG,s:sigS,b:sigB});
+  }
+  window.__DAHABI_MARK_MANUAL__=function(section){
+    var now=Date.now();
+    if(!section||section==='gold'||section==='all'||section==='market')S.at=now;
+    if(!section||section==='silver'||section==='all'||section==='market')S.silverAt=now;
+    if(!section||section==='fx'||section==='banks'||section==='all'){
+      var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
+      var next=(base&&typeof base==='object')?Object.assign({},base):{};
+      next.manualUpdatedAt=now;
+      FX.data=next;
+      ls('fx',next);
+      renderFx();
+    }
+    renderStatus();
+  };
   window.__DAHABI_SYNC__=function(kind){
+    var syncTs=Date.now();
     if(kind==='fx'||kind==='banks'){
-      var syncFxTs=Date.now();
       try{
         var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
         var next=(base&&typeof base==='object')?Object.assign({},base):{};
-        next.manualUpdatedAt=syncFxTs;
+        next.manualUpdatedAt=syncTs;
         FX.data=next;
         ls('fx',next);
       }catch(e){}
@@ -1285,24 +1331,57 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       getJSON('bank-rates.json?t='+Date.now()).then(function(d){
         if(!d||typeof d!=='object'){renderFx();return}
         var cur=FX.data&&typeof FX.data==='object'?FX.data:{};
-        var fileTs=Date.parse(d.updatedAt||d.fetchedAt||'')||0;
-        var manTs=cur.manualUpdatedAt||0;
-        if(fileTs>manTs){FX.data=d;ls('fx',d)}
-        else{FX.data=Object.assign({},d,{manualUpdatedAt:manTs||syncFxTs});ls('fx',FX.data)}
+        var manTs=Math.max(cur.manualUpdatedAt||0,syncTs);
+        FX.data=Object.assign({},d,{manualUpdatedAt:manTs});
+        ls('fx',FX.data);
         renderFx();
       },function(){renderFx()});
       return;
     }
     if(kind==='silver'){
-      refresh();
+      S.silverAt=syncTs;
+      renderStatus();
+      refresh().then(function(){
+        if(S.silverAt<syncTs)S.silverAt=syncTs;
+        renderStatus();
+      });
       return;
     }
     if(kind==='gold'){
-      refresh();
+      S.at=syncTs;
+      renderStatus();
+      refresh().then(function(){
+        if(S.at<syncTs)S.at=syncTs;
+        renderStatus();
+      });
       return;
     }
-    refresh();
-    loadFx();
+    S.at=syncTs;
+    S.silverAt=syncTs;
+    try{
+      var b0=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
+      var n0=(b0&&typeof b0==='object')?Object.assign({},b0):{};
+      n0.manualUpdatedAt=syncTs;
+      FX.data=n0;
+      ls('fx',n0);
+    }catch(e){}
+    renderStatus();
+    renderFx();
+    Promise.all([
+      refresh(),
+      getJSON('bank-rates.json?t='+Date.now()).then(function(d){
+        if(!d||typeof d!=='object')return;
+        var cur=FX.data&&typeof FX.data==='object'?FX.data:{};
+        var manTs=Math.max(cur.manualUpdatedAt||0,syncTs);
+        FX.data=Object.assign({},d,{manualUpdatedAt:manTs});
+        ls('fx',FX.data);
+      }).catch(function(){})
+    ]).then(function(){
+      if(S.at<syncTs)S.at=syncTs;
+      if(S.silverAt<syncTs)S.silverAt=syncTs;
+      renderStatus();
+      renderFx();
+    });
   };
   window.addEventListener('storage',function(e){
     if(!e||!e.key)return;
@@ -1312,7 +1391,8 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   window.addEventListener('message',function(e){
     var d=e&&e.data;
     if(!d||typeof d!=='object')return;
-    if(d.type==='dahabi:sync'||d.action==='sync'){window.__DAHABI_SYNC__(d.target||d.kind||'')}
+    if(d.type==='dahabi:manual'||d.action==='manual'){window.__DAHABI_MARK_MANUAL__(d.target||d.kind||d.section||'')}
+    else if(d.type==='dahabi:sync'||d.action==='sync'){window.__DAHABI_SYNC__(d.target||d.kind||'')}
   });
 
   // ---- تشغيل ----
