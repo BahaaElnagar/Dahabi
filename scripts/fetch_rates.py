@@ -161,6 +161,8 @@ def main():
                 continue
             raw_name = sl.get("sellerAr") or sl.get("seller") or ""
             slug = slugify_bank(raw_name)
+            if slug == "parallel":
+                continue
             s_buy = sl.get("buy")
             s_sell = sl.get("sell")
             if not sane_pair(s_buy, s_sell):
