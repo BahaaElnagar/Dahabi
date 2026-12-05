@@ -180,7 +180,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <select id="bkSel">
       <option value="nbe">البنك الأهلي المصري</option>
       <option value="cbe">البنك المركزي المصري</option>
-      <option value="parallel">السوق الموازي</option>
       <option value="banquemisr">بنك مصر</option>
       <option value="alexbank">بنك الإسكندرية</option>
     </select>
@@ -282,7 +281,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     USD:'دولار أمريكي (USD)',
     SAR:'ريال سعودي (SAR)',
     AED:'درهم إماراتي (AED)',
-    EGP:'جنيه مصري (EGP)',
     EUR:'يورو (EUR)',
     GBP:'جنيه إسترليني (GBP)',
     KWD:'دينار كويتي (KWD)',
@@ -290,10 +288,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
     OMR:'ريال عماني (OMR)',
     BHD:'دينار بحريني (BHD)',
     JOD:'دينار أردني (JOD)',
-    AUD:'دولار أسترالي (AUD)'
+    AUD:'دولار أسترالي (AUD)',
+    CAD:'دولار كندي (CAD)',
+    CNY:'يوان صيني (CNY)'
   };
-  var OWN={nbe:'البنك الأهلي المصري',parallel:'السوق الموازي'};
-  var BKN={nbe:'البنك الأهلي',cbe:'البنك المركزي',parallel:'السوق الموازي',banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية'};
+  var OWN={nbe:'البنك الأهلي المصري'};
+  var BKN={nbe:'البنك الأهلي',cbe:'البنك المركزي',banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية'};
   var BK={};
   var bkCur='nbe',LAST=null,AUTO=null;
   Object.keys(FXN).forEach(function(c){BK['bk_'+c+'_0']=[c,0];BK['bk_'+c+'_1']=[c,1]});

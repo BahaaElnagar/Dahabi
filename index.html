@@ -799,12 +799,13 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 
 
   // ---- أسعار البنوك (بيتحدّث من bank-rates.json الخاص بدليلك مع كل البنوك والعملات) ----
-  var FXN={USD:'دولار أمريكي (USD)',SAR:'ريال سعودي (SAR)',AED:'درهم إماراتي (AED)',EGP:'جنيه مصري (EGP)',EUR:'يورو (EUR)',GBP:'جنيه إسترليني (GBP)',KWD:'دينار كويتي (KWD)',QAR:'ريال قطري (QAR)',OMR:'ريال عماني (OMR)',BHD:'دينار بحريني (BHD)',JOD:'دينار أردني (JOD)',AUD:'دولار أسترالي (AUD)'};
+  var FXN={USD:'دولار أمريكي (USD)',SAR:'ريال سعودي (SAR)',AED:'درهم إماراتي (AED)',EUR:'يورو (EUR)',GBP:'جنيه إسترليني (GBP)',KWD:'دينار كويتي (KWD)',QAR:'ريال قطري (QAR)',OMR:'ريال عماني (OMR)',BHD:'دينار بحريني (BHD)',JOD:'دينار أردني (JOD)',AUD:'دولار أسترالي (AUD)',CAD:'دولار كندي (CAD)',CNY:'يوان صيني (CNY)'};
   var FX_FLAGS={
     USD:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#b22234"/><path d="M0 2.3h24M0 5.4h24M0 8.5h24M0 11.6h24M0 14.7h24" stroke="#fff" stroke-width="1.3"/><rect width="10.5" height="8.6" fill="#3c3b6e"/><circle cx="3" cy="2.5" r=".9" fill="#fff"/><circle cx="7.5" cy="2.5" r=".9" fill="#fff"/><circle cx="5.2" cy="4.3" r=".9" fill="#fff"/><circle cx="3" cy="6.1" r=".9" fill="#fff"/><circle cx="7.5" cy="6.1" r=".9" fill="#fff"/></svg></span>',
     SAR:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#165b33"/><path d="M5 6.4h14M6.5 4.9h11M7.5 11.4h9" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><rect x="6" y="12.5" width="12" height="1.1" fill="#fff"/></svg></span>',
     AED:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="5.34" fill="#00732f"/><rect y="5.34" width="24" height="5.33" fill="#fff"/><rect y="10.67" width="24" height="5.33" fill="#000"/><rect width="6.2" height="16" fill="#ff0000"/></svg></span>',
-    EGP:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="5.34" fill="#ce1126"/><rect y="5.34" width="24" height="5.33" fill="#fff"/><rect y="10.67" width="24" height="5.33" fill="#000"/><circle cx="12" cy="8" r="1.9" fill="#c09300"/></svg></span>',
+    CAD:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#d80621"/><rect x="6" width="12" height="16" fill="#fff"/><path d="M12 2.6l1 2.2 2-.6-.7 1.9 1.7 1-1.8.8.4 1.7-1.7-.8v1.7h-1v-1.7l-1.7.8.4-1.7-1.8-.8 1.7-1-.7-1.9 2 .6z" fill="#d80621"/></svg></span>',
+    CNY:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#de2910"/><polygon points="5.4,3 6.3,5.8 3.9,4 6.9,4 4.5,5.8" fill="#ffde00"/><polygon points="9.6,1.8 10,3 9,2.3 10.2,2.3 9.2,3" fill="#ffde00"/><polygon points="11.2,3.6 11.5,4.8 10.6,4.1 11.8,4.1 10.9,4.8" fill="#ffde00"/><polygon points="11.2,6.1 11.5,7.3 10.6,6.6 11.8,6.6 10.9,7.3" fill="#ffde00"/><polygon points="9.6,7.8 10,9 9,8.3 10.2,8.3 9.2,9" fill="#ffde00"/></svg></span>',
     EUR:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#003399"/><circle cx="12" cy="8" r="4.5" fill="none" stroke="#ffcc00" stroke-width="1.3" stroke-dasharray="1.1 1.25"/></svg></span>',
     GBP:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#012169"/><path d="M0 0L24 16M24 0L0 16" stroke="#fff" stroke-width="2.6"/><path d="M0 0L24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.4"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="4.2"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="2.4"/></svg></span>',
     KWD:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="5.34" fill="#007a3d"/><rect y="5.34" width="24" height="5.33" fill="#fff"/><rect y="10.67" width="24" height="5.33" fill="#ce1126"/><polygon points="0,0 7.2,5.34 7.2,10.67 0,16" fill="#000"/></svg></span>',
@@ -816,8 +817,8 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   };
   var DEFAULT_FLAG='<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#2b2618"/><circle cx="12" cy="8" r="4.5" fill="none" stroke="#f2bf2a" stroke-width="1.8"/></svg></span>';
   var FX={cur:'USD',data:null};
-  var BNAME={banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية',nbe:'البنك الأهلي المصري',cbe:'البنك المركزي المصري',parallel:'السوق الموازي'};
-  var ALWAYS={cbe:'البنك المركزي المصري',parallel:'السوق الموازي'};
+  var BNAME={banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية',nbe:'البنك الأهلي المصري',cbe:'البنك المركزي المصري'};
+  var ALWAYS={cbe:'البنك المركزي المصري'};
   function fxTime(u){
     if(!u)return '—';
     var d=new Date(u);
@@ -830,24 +831,26 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     var map=Object.assign({},FXN);
     var meta=(FX.data&&FX.data.currenciesMeta)||{};
     Object.keys(meta).forEach(function(code){
-      if(code&&meta[code]&&!map[code]){
+      if(code&&code!=='EGP'&&meta[code]&&!map[code]){
         map[code]=meta[code]+' ('+code+')';
       }
     });
     var banks=(FX.data&&FX.data.banks)||{};
     Object.keys(banks).forEach(function(bk){
+      if(bk==='parallel')return;
       var rates=(banks[bk]&&banks[bk].rates)||{};
       Object.keys(rates).forEach(function(code){
-        if(code&&!map[code])map[code]=code;
+        if(code&&code!=='EGP'&&!map[code])map[code]=code;
       });
     });
+    delete map.EGP;
     return map;
   }
   function initFxControls(){
     var menu=$('fxMenu');
     if(!menu)return;
     var labels=getFxLabels();
-    if(!labels[FX.cur]){
+    if(!labels[FX.cur]||FX.cur==='EGP'){
       FX.cur=labels.USD?'USD':(Object.keys(labels)[0]||'USD');
     }
     menu.innerHTML=Object.keys(labels).map(function(k){
@@ -880,14 +883,15 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
         b.rates[c]=[(typeof o[0]==='number'&&o[0]>0)?o[0]:cur[0],(typeof o[1]==='number'&&o[1]>0)?o[1]:cur[1]];
       });
     });
-    [['nbe','البنك الأهلي المصري'],['parallel','السوق الموازي']].forEach(function(o){
+    [['nbe','البنك الأهلي المصري']].forEach(function(o){
       var c=CFG[o[0]];
       if(c&&c.rates)banks[o[0]]={name:c.name||o[1],updated:c.updated,ok:true,rates:c.rates};
     });
     var h='',any=false;
     Object.keys(ALWAYS).forEach(function(k){if(!banks[k])banks[k]={name:ALWAYS[k],ok:true,rates:{}}});
-    var order=['banquemisr','alexbank','nbe','cbe','parallel'];
-    Object.keys(banks).forEach(function(k){if(order.indexOf(k)<0)order.push(k)});
+    delete banks.parallel;
+    var order=['banquemisr','alexbank','nbe','cbe'];
+    Object.keys(banks).forEach(function(k){if(k!=='parallel'&&order.indexOf(k)<0)order.push(k)});
     order.forEach(function(k){
       var b=banks[k];if(!b)return;
       var r=b.rates&&b.rates[FX.cur];
