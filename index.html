@@ -184,41 +184,110 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 #curBox .cdd-menu{left:0;right:auto;min-width:155px}
 #fxBar .cdd{width:100%}
 #fxBar .cdd-btn{padding:10px 13px;font-size:15.5px}
+
+.stickyTop{position:sticky;top:0;z-index:35;background:var(--bg);padding-top:max(12px,env(safe-area-inset-top));padding-bottom:6px;margin-top:calc(-1 * max(12px,env(safe-area-inset-top)));margin-bottom:6px;border-bottom:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
+.stickyTop header{padding-bottom:8px}
+.stickyTop .status{margin-bottom:4px}
+.stickyTop h2{margin:6px 2px 6px}
+.stickyTop .thead{padding:4px 14px 2px}
+.stickyTop .fxbar{margin-bottom:6px}
+.stickyTop .chead{margin:6px 2px 4px}
 </style>
 </head>
 <body>
 <div class="app">
-  <header>
-    <div class="brandbox">
-      <button class="menubtn" id="menuBtn" type="button" aria-label="القائمة" aria-controls="drawer" aria-expanded="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        <span class="mdot" id="menuDot"></span>
-      </button>
-      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
-        <circle cx="20" cy="20" r="19" fill="#f2bf2a"/>
-        <circle cx="20" cy="20" r="15.6" fill="none" stroke="#7a5406" stroke-width="1"/>
-        <polygon points="14.5,19 25.5,19 29.5,28 10.5,28" fill="#7a5406"/>
-        <polygon points="15.5,13 24.5,13 25.5,19 14.5,19" fill="#ffde6e"/>
-      </svg>
-      <span class="brand" id="brand">ذهبي</span>
-    </div>
-    <div class="cdd" id="curBox">
-      <button type="button" class="cdd-btn" id="curBtn" aria-haspopup="listbox" aria-expanded="false">
-        <span class="cdd-main" id="curBtnVal"></span>
-        <svg class="cdd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-      </button>
-      <div class="cdd-menu" id="curMenu" role="listbox" aria-label="اختر عملة العرض"></div>
-    </div>
-  </header>
+  <div class="stickyTop" id="stickyTop">
+    <header>
+      <div class="brandbox">
+        <button class="menubtn" id="menuBtn" type="button" aria-label="القائمة" aria-controls="drawer" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <span class="mdot" id="menuDot"></span>
+        </button>
+        <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="19" fill="#f2bf2a"/>
+          <circle cx="20" cy="20" r="15.6" fill="none" stroke="#7a5406" stroke-width="1"/>
+          <polygon points="14.5,19 25.5,19 29.5,28 10.5,28" fill="#7a5406"/>
+          <polygon points="15.5,13 24.5,13 25.5,19 14.5,19" fill="#ffde6e"/>
+        </svg>
+        <span class="brand" id="brand">ذهبي</span>
+      </div>
+      <div class="cdd" id="curBox">
+        <button type="button" class="cdd-btn" id="curBtn" aria-haspopup="listbox" aria-expanded="false">
+          <span class="cdd-main" id="curBtnVal"></span>
+          <svg class="cdd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="cdd-menu" id="curMenu" role="listbox" aria-label="اختر عملة العرض"></div>
+      </div>
+    </header>
 
-  <div class="err" id="err"></div>
-  <div class="status"><span><span class="dot" id="dot"></span><span id="stat">جاري التحميل…</span></span></div>
+    <div class="err" id="err"></div>
+    <div class="status"><span><span class="dot" id="dot"></span><span id="stat">جاري التحميل…</span></span></div>
+
+    <!-- هيدر الذهب الثابت -->
+    <div id="sh-gold">
+      <div class="status" style="margin-top:0"><span></span><span id="upd"></span></div>
+      <h2 id="gTitle">متوسط أسعار الذهب الاسترشادي المصري</h2>
+      <div class="thead"><span>العيار</span><span class="num">شراء</span><span class="num">بيع</span></div>
+    </div>
+
+    <!-- هيدر الفضة الثابت -->
+    <div id="sh-silver" class="hide">
+      <div class="status" style="margin-top:0"><span></span><span id="supd"></span></div>
+      <h2 id="sTitle">متوسط أسعار الفضة الاسترشادي المصري</h2>
+      <div class="thead"><span>العيار</span><span class="num">شراء</span><span class="num">بيع</span></div>
+    </div>
+
+    <!-- هيدر العملات الثابت -->
+    <div id="sh-fx" class="hide">
+      <div class="status" style="margin-top:0"><span></span><span id="fxNote"></span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 2px 6px">
+        <h2 style="margin:0">أسعار العملات في البنوك</h2>
+        <span class="fxLabelBox" id="fxCurLabel" style="font-size:15px;font-weight:800;color:var(--gold)">دولار أمريكي</span>
+      </div>
+      <div class="fxbar" id="fxBar">
+        <div class="cdd" id="fxDd">
+          <button type="button" class="cdd-btn" id="fxBtn" aria-haspopup="listbox" aria-expanded="false">
+            <span class="cdd-main" id="fxBtnVal"></span>
+            <svg class="cdd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="cdd-menu" id="fxMenu" role="listbox" aria-label="اختر العملة"></div>
+        </div>
+      </div>
+      <div class="thead"><span>البنك</span><span class="num">شراء</span><span class="num">بيع</span></div>
+    </div>
+
+    <!-- هيدر حاسبة الزكاة الثابت -->
+    <div id="sh-zakat" class="hide">
+      <h2>حاسبة الزكاة</h2>
+    </div>
+
+    <!-- هيدر السبائك والجنيه الثابت -->
+    <div id="sh-bars" class="hide">
+      <h2>أسعار السبائك والجنيهات</h2>
+    </div>
+
+    <!-- هيدر الأخبار الثابت -->
+    <div id="sh-news" class="hide">
+      <h2>آخر الأخبار</h2>
+    </div>
+
+    <!-- هيدر الشارت المباشر الثابت -->
+    <div id="sh-live" class="hide">
+      <div class="chead">
+        <h2 id="liveTitle">ذهب مباشر</h2>
+        <button type="button" class="cback" id="liveBack">رجوع ←</button>
+      </div>
+    </div>
+
+    <!-- هيدر تواصل معنا الثابت -->
+    <div id="sh-contact" class="hide">
+      <h2>تواصل معنا</h2>
+    </div>
+  </div>
 
   <!-- الذهب -->
   <section id="p-gold">
-    <div class="status" style="margin-top:0"><span></span><span id="upd"></span></div>
-    <h2 id="gTitle">متوسط أسعار الذهب الاسترشادي المصري</h2>
-    <div class="thead"><span>العيار</span><span class="num">شراء</span><span class="num">بيع</span></div>
     <div id="goldRows"></div>
     <div class="cards" style="margin-top:6px">
       <div class="card"><div class="l">جنيه الذهب (٨ جم عيار ٢١)</div><div class="v" id="gPound">—</div></div>
@@ -233,9 +302,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 
   <!-- الفضة -->
   <section id="p-silver" class="hide">
-    <div class="status" style="margin-top:0"><span></span><span id="supd"></span></div>
-    <h2 id="sTitle">متوسط أسعار الفضة الاسترشادي المصري</h2>
-    <div class="thead"><span>العيار</span><span class="num">شراء</span><span class="num">بيع</span></div>
     <div id="silverRows"></div>
     <div class="cards" style="margin-top:6px">
       <div class="card"><div class="l">جنيه الفضة (٨ جم عيار ٩٩٩)</div><div class="v" id="sPound">—</div></div>
@@ -250,21 +316,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 
   <!-- العملات (أسعار البنوك) -->
   <section id="p-fx" class="hide">
-    <div class="status" style="margin-top:0"><span></span><span id="fxNote"></span></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 8px">
-      <h2 style="margin:0">أسعار العملات في البنوك</h2>
-      <span class="fxLabelBox" id="fxCurLabel" style="font-size:15px;font-weight:800;color:var(--gold)">دولار أمريكي</span>
-    </div>
-    <div class="fxbar" id="fxBar">
-      <div class="cdd" id="fxDd">
-        <button type="button" class="cdd-btn" id="fxBtn" aria-haspopup="listbox" aria-expanded="false">
-          <span class="cdd-main" id="fxBtnVal"></span>
-          <svg class="cdd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-        <div class="cdd-menu" id="fxMenu" role="listbox" aria-label="اختر العملة"></div>
-      </div>
-    </div>
-    <div class="thead" style="margin-top:10px"><span>البنك</span><span class="num">شراء</span><span class="num">بيع</span></div>
     <div id="fxRows"></div>
     <div class="wsec" id="fxLiveSec">
       <button type="button" class="lbtn" id="openUsdLive" data-live="fx">دولار مباشر</button>
@@ -274,7 +325,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 
   <!-- حاسبة الزكاة -->
   <section id="p-zakat" class="hide">
-    <h2>حاسبة الزكاة</h2>
     <div class="zbox">
       <b>معلومات مهمة قبل الحساب</b>
       <ul>
@@ -331,17 +381,12 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 
   <!-- الأخبار (صفحة منفصلة، بتفتح من القائمة ☰) -->
   <section id="p-news" class="hide">
-    <h2>آخر الأخبار</h2>
     <div id="newsList"></div>
     <div class="zwarn">المحتوى للمعلومات والتحليل فقط وليس نصيحة استثمارية أو دعوة للشراء أو البيع. القرار قرارك وعلى مسؤوليتك.</div>
   </section>
 
   <!-- صفحة الشارت المباشر المنفصلة (ذهب / فضة / دولار) -->
   <section id="p-live" class="hide">
-    <div class="chead">
-      <h2 id="liveTitle">ذهب مباشر</h2>
-      <button type="button" class="cback" id="liveBack">رجوع ←</button>
-    </div>
     <div class="chartbox" id="liveChartBox"><div class="cnote" style="padding:20px">جاري تحميل الشارت المباشر…</div></div>
     <div class="tvcopy"><a id="liveTvLink" href="https://www.tradingview.com/symbols/XAUUSD/" rel="noopener nofollow" target="_blank">شارت XAUUSD من TradingView</a></div>
     <div class="zwarn" id="liveNote">الشارت للعرض فقط ومصدره TradingView، وقد يختلف لحظيًا عن الأسعار المحلية أو البنكية. وليس نصيحة استثمارية.</div>
@@ -349,7 +394,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 
   <!-- تواصل معنا (صفحة منفصلة) -->
   <section id="p-contact" class="hide">
-    <h2>تواصل معنا</h2>
     <div class="panel">
       <form class="cform" id="cForm" novalidate>
         <input id="cName" type="text" maxlength="60" placeholder="الاسم (اختياري)" autocomplete="name">
@@ -361,9 +405,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
         <div class="cnote">رسالتك بتوصل لإدارة التطبيق مباشرة. لا تكتب فيها بيانات حساسة.</div>
       </form>
     </div>
-  </section>
-
-</div>
+  </section></div>
 
 <div class="dov" id="dOv"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="القائمة">
@@ -751,7 +793,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     var prevTab=S.tab;
     S.tab=t;
     syncDrawerNav(t);
-    TABS.forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t)});
+    TABS.forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t);var sh=$('sh-'+x);if(sh)sh.classList.toggle('hide',x!==t)});
     syncCurVisibility(t);
     if(t==='fx')renderFx();
     if(t==='zakat')renderZakat();
