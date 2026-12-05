@@ -517,17 +517,22 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       }
       return Promise.all([metal('xau','XAU','الذهب'),metal('xag','XAG','الفضة'),pUsd]);
     }).then(function(){
+      var man=CFG.manual||{};
+      var hasManualGold=Boolean(man.gold24SellPerGram||man.gold24BuyPerGram||man.xauUsd||man.usdRate);
+      var hasManualSilver=Boolean(man.silver999SellPerGram||man.silver999BuyPerGram||man.xagUsd||man.usdRate);
       var prevAt=S.at,prevSilverAt=S.silverAt;
       var fallbackGhTs=ghUpdatedAt||prevAt||0;
-      if(newestGold){S.at=newestGold}
+      if(hasManualGold){S.at=Date.now()}
+      else if(newestGold){S.at=newestGold}
       else if(usedGoldFallback&&fallbackGhTs){S.at=fallbackGhTs}
-      else if(!S.at&&(S.xau||(CFG.manual&&(CFG.manual.gold24SellPerGram||CFG.manual.xauUsd||CFG.manual.usdRate)))){S.at=ghUpdatedAt||Date.now()}
+      else if(!S.at&&S.xau){S.at=ghUpdatedAt||Date.now()}
       if(!S.at&&prevAt)S.at=prevAt;
 
       var fallbackSilverGhTs=ghUpdatedAt||prevSilverAt||0;
-      if(newestSilver){S.silverAt=newestSilver}
+      if(hasManualSilver){S.silverAt=Date.now()}
+      else if(newestSilver){S.silverAt=newestSilver}
       else if(usedSilverFallback&&fallbackSilverGhTs){S.silverAt=fallbackSilverGhTs}
-      else if(!S.silverAt&&(S.xag||(CFG.manual&&(CFG.manual.silver999SellPerGram||CFG.manual.xagUsd||CFG.manual.usdRate)))){S.silverAt=ghUpdatedAt||Date.now()}
+      else if(!S.silverAt&&S.xag){S.silverAt=ghUpdatedAt||Date.now()}
       if(!S.silverAt&&prevSilverAt)S.silverAt=prevSilverAt;
       S.live=errs.length===0;
       ls('cache',{xau:S.xau,xag:S.xag,rates:S.rates,ratesAt:S.ratesAt,at:S.at,silverAt:S.silverAt});
@@ -671,7 +676,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     var dt=new Date(ts);if(isNaN(dt))return '';
     try{
       var p={};
-      new Intl.DateTimeFormat('en-US',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
+      new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
         .formatToParts(dt).forEach(function(x){p[x.type]=x.value});
       var hr=(p.hour==='24')?'00':p.hour;
       if(p.day&&p.month&&p.year&&hr&&p.minute){
@@ -905,7 +910,17 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       h+='<div class="trow"><span class="k">'+(b.name||BNAME[k]||k)+'</span><span class="num">'+(hasBuy?fmt(r[0],2):'—')+'</span><span class="num">'+(hasSell?fmt(r[1],2):'—')+'</span></div>';
     });
     $('fxRows').innerHTML=h?h:'<div class="trow"><span class="k">لسه مفيش أسعار متاحة</span></div>';
-    var fxStamp=(FX.data&&(FX.data.manualUpdatedAt||FX.data.updatedAt||FX.data.fetchedAt))||'';
+    var bmTs=0;
+    Object.keys(bm).forEach(function(k){
+      var u=bm[k]&&bm[k].updated;
+      if(!u)return;
+      var m=/^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})$/.exec(String(u).trim());
+      if(m){
+        var dCairo=new Date(Date.UTC(+m[3],+m[2]-1,+m[1],+m[4]-2,+m[5],0));
+        if(!isNaN(dCairo))bmTs=Math.max(bmTs,dCairo.getTime());
+      }
+    });
+    var fxStamp=bmTs||(FX.data&&(FX.data.manualUpdatedAt||FX.data.updatedAt||FX.data.fetchedAt))||'';
     $('fxNote').innerHTML=(any&&fxStamp)?'<div>آخر تحديث العملات: <bdi dir="ltr">'+fxTime(fxStamp)+'</bdi></div>':'';
   }
   function loadFx(){
