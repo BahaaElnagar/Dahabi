@@ -495,11 +495,11 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       var M=res[1];
       var closed=marketClosed();
       if(M&&typeof M==='object'){
-        ghUpdatedAt=Date.parse(M.updatedAt||M.fetchedAt||M.generatedAt||M.checked||'')||0;
+        ghUpdatedAt=Date.parse(M.fetchedAt||M.updatedAt||M.generatedAt||M.checked||'')||0;
       }
       function metal(key,sym,label){
         var e=mp(M,key),age=e?Date.now()-Date.parse(e.checked||e.at):Infinity;
-        var eTs=e?(Date.parse(e.at||e.checked)||ghUpdatedAt||0):0;
+        var eTs=e?(Date.parse(e.checked||e.at)||ghUpdatedAt||0):0;
         var setNewest=function(ts){if(key==='xau')newestGold=Math.max(newestGold,ts);else newestSilver=Math.max(newestSilver,ts)};
         if(e&&(closed||(age<FRESH_MS&&e.ok!==false))){S[key]=e.price;setNewest(eTs);return Promise.resolve()}
         if(closed&&S[key])return Promise.resolve();
@@ -540,7 +540,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       if(errs.length){e.style.display='block';e.textContent='تعذّر تحديث: '+errs.join('، ')+'. بنعرض آخر أسعار متاحة أو الأسعار اليدوية من الإعدادات.'}
       else e.style.display='none';
       render();
-      if(S.tab==='fx')renderFx();
+      loadFx();
     }).finally(function(){refreshInFlight=null});
     return refreshInFlight;
   }
@@ -926,16 +926,16 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
         if(!isNaN(dCairo))bmTs=Math.max(bmTs,dCairo.getTime());
       }
     });
-    var fxStamp=(FX.data&&FX.data.manualUpdatedAt)||bmTs||(FX.data&&(FX.data.updatedAt||FX.data.fetchedAt))||'';
+    var fxStamp=(FX.data&&FX.data.manualUpdatedAt)||bmTs||(FX.data&&(FX.data.fetchedAt||FX.data.updatedAt))||'';
     $('fxNote').innerHTML=(any&&fxStamp)?'<div>آخر تحديث العملات: <bdi dir="ltr">'+fxTime(fxStamp)+'</bdi></div>':'';
   }
   function loadFx(){
     getJSON('bank-rates.json?t='+Date.now()).then(function(d){
       if(d&&typeof d==='object'){
         var prev=FX.data&&typeof FX.data==='object'?FX.data:{};
-        var fileTs=Date.parse(d.updatedAt||d.fetchedAt||'')||0;
+        var fileTs=Date.parse(d.fetchedAt||d.updatedAt||'')||0;
         var manTs=prev.manualUpdatedAt||0;
-        FX.data=(manTs>fileTs)?Object.assign({},d,{manualUpdatedAt:manTs}):d;
+        FX.data=(manTs>=fileTs)?Object.assign({},d,{manualUpdatedAt:manTs}):Object.assign({},d,{manualUpdatedAt:0});
         ls('fx',FX.data);
       }
       renderFx();
