@@ -519,16 +519,20 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
       return Promise.all([metal('xau','XAU','الذهب'),metal('xag','XAG','الفضة'),pUsd]);
     }).then(function(){
       var prevAt=S.at,prevSilverAt=S.silverAt;
+      var manGoldTs=ls('manualGoldAt')||0;
+      var manSilverTs=ls('manualSilverAt')||0;
       var fallbackGhTs=ghUpdatedAt||prevAt||0;
-      if(newestGold){S.at=newestGold}
+      if(manGoldTs && (!newestGold || manGoldTs >= newestGold)){S.at=manGoldTs}
+      else if(newestGold){S.at=newestGold}
       else if(usedGoldFallback&&fallbackGhTs){S.at=fallbackGhTs}
-      else if(!S.at&&S.xau){S.at=ghUpdatedAt||0}
+      else if(!S.at&&S.xau){S.at=manGoldTs||ghUpdatedAt||0}
       if(!S.at&&prevAt)S.at=prevAt;
 
       var fallbackSilverGhTs=ghUpdatedAt||prevSilverAt||0;
-      if(newestSilver){S.silverAt=newestSilver}
+      if(manSilverTs && (!newestSilver || manSilverTs >= newestSilver)){S.silverAt=manSilverTs}
+      else if(newestSilver){S.silverAt=newestSilver}
       else if(usedSilverFallback&&fallbackSilverGhTs){S.silverAt=fallbackSilverGhTs}
-      else if(!S.silverAt&&S.xag){S.silverAt=ghUpdatedAt||0}
+      else if(!S.silverAt&&S.xag){S.silverAt=manSilverTs||ghUpdatedAt||0}
       if(!S.silverAt&&prevSilverAt)S.silverAt=prevSilverAt;
       S.live=errs.length===0;
       ls('cache',{xau:S.xau,xag:S.xag,rates:S.rates,ratesAt:S.ratesAt,at:S.at,silverAt:S.silverAt});
@@ -1292,8 +1296,14 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     var sigB=manualSignature(bm);
     var prev=ls('manualSig')||{};
     var now=Date.now();
-    if(prev.g!==undefined&&prev.g!==sigG){S.at=now}
-    if(prev.s!==undefined&&prev.s!==sigS){S.silverAt=now}
+    if(prev.g!==undefined&&prev.g!==sigG){
+      S.at=now;
+      ls('manualGoldAt',now);
+    }
+    if(prev.s!==undefined&&prev.s!==sigS){
+      S.silverAt=now;
+      ls('manualSilverAt',now);
+    }
     if(prev.b!==undefined&&prev.b!==sigB){
       var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
       var next=(base&&typeof base==='object')?Object.assign({},base):{};
@@ -1305,8 +1315,8 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
   }
   window.__DAHABI_MARK_MANUAL__=function(section){
     var now=Date.now();
-    if(!section||section==='gold'||section==='all'||section==='market')S.at=now;
-    if(!section||section==='silver'||section==='all'||section==='market')S.silverAt=now;
+    if(!section||section==='gold'||section==='all'||section==='market'){S.at=now;ls('manualGoldAt',now)}
+    if(!section||section==='silver'||section==='all'||section==='market'){S.silverAt=now;ls('manualSilverAt',now)}
     if(!section||section==='fx'||section==='banks'||section==='all'){
       var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
       var next=(base&&typeof base==='object')?Object.assign({},base):{};
@@ -1340,24 +1350,28 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
     }
     if(kind==='silver'){
       S.silverAt=syncTs;
+      ls('manualSilverAt',syncTs);
       renderStatus();
       refresh().then(function(){
-        if(S.silverAt<syncTs)S.silverAt=syncTs;
+        if(S.silverAt<syncTs){S.silverAt=syncTs;ls('manualSilverAt',syncTs)}
         renderStatus();
       });
       return;
     }
     if(kind==='gold'){
       S.at=syncTs;
+      ls('manualGoldAt',syncTs);
       renderStatus();
       refresh().then(function(){
-        if(S.at<syncTs)S.at=syncTs;
+        if(S.at<syncTs){S.at=syncTs;ls('manualGoldAt',syncTs)}
         renderStatus();
       });
       return;
     }
     S.at=syncTs;
     S.silverAt=syncTs;
+    ls('manualGoldAt',syncTs);
+    ls('manualSilverAt',syncTs);
     try{
       var b0=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
       var n0=(b0&&typeof b0==='object')?Object.assign({},b0):{};
@@ -1377,8 +1391,8 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
         ls('fx',FX.data);
       }).catch(function(){})
     ]).then(function(){
-      if(S.at<syncTs)S.at=syncTs;
-      if(S.silverAt<syncTs)S.silverAt=syncTs;
+      if(S.at<syncTs){S.at=syncTs;ls('manualGoldAt',syncTs)}
+      if(S.silverAt<syncTs){S.silverAt=syncTs;ls('manualSilverAt',syncTs)}
       renderStatus();
       renderFx();
     });
