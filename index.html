@@ -710,15 +710,17 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
     $('bSell').textContent=sell===null?'—':fmt(sell*grams*pur+fee,0)+' '+u;
     $('bNote').textContent=isPound?(isGold?'جنيه الذهب: ٨ جرام عيار ٢١ بدون مصنعية.':'جنيه الفضة: ٨ جرام عيار ٩٩٩ بدون مصنعية.'):('سبيكة '+S.weight+' جرام '+(isGold?'عيار ٢٤':'عيار ٩٩٩')+(fee?' (شامل مصاريف السبيكة)':'')+'.');
   }
-  function localLocale(){
-    try{return navigator.language||undefined}catch(e){return undefined}
+  function countryTimeZone(){
+    try{
+      var tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if(tz)return tz;
+    }catch(e){}
+    return 'Africa/Cairo';
   }
-  function fmtStamp(ts){
-    if(!ts)return '';
-    var dt=new Date(ts);if(isNaN(dt))return '';
+  function formatInTz(dt,tz){
     try{
       var p={};
-      new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+      new Intl.DateTimeFormat('en-GB',{timeZone:tz,day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
         .formatToParts(dt).forEach(function(x){p[x.type]=x.value});
       var hr=(p.hour==='24')?'00':p.hour;
       if(p.day&&p.month&&p.year&&hr&&p.minute){
@@ -727,6 +729,39 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
     }catch(e){}
     return dt.getDate()+'/'+(dt.getMonth()+1)+'/'+dt.getFullYear()+' '+
            String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');
+  }
+  function parseSourceTimestamp(val,sourceTz){
+    if(val===null||val===undefined||val==='')return 0;
+    if(typeof val==='number')return isFinite(val)&&val>0?val:0;
+    var s=String(val).trim();
+    if(!s)return 0;
+    if(/^\d+$/.test(s)){var n=Number(s);return isFinite(n)&&n>0?n:0}
+    // صيغ مثل DD-MM-YYYY HH:mm أو DD/MM/YYYY HH:mm القادمة من مصادر محلية (توقيت مصر افتراضياً إن لم يحدد توقيت)
+    var dm=/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(s);
+    if(dm){
+      var day=+dm[1],mon=+dm[2]-1,yr=+dm[3],hr=+(dm[4]||0),min=+(dm[5]||0),sec=+(dm[6]||0);
+      var tz=sourceTz||'Africa/Cairo';
+      var utcGuess=Date.UTC(yr,mon,day,hr,min,sec);
+      try{
+        var parts={};
+        new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})
+          .formatToParts(new Date(utcGuess)).forEach(function(x){parts[x.type]=x.value});
+        var zHr=(parts.hour==='24')?0:+parts.hour;
+        var asUtc=Date.UTC(+parts.year,+parts.month-1,+parts.day,zHr,+parts.minute,+parts.second);
+        var offsetMs=asUtc-utcGuess;
+        var realUtc=utcGuess-offsetMs;
+        if(!isNaN(realUtc))return realUtc;
+      }catch(e){}
+      return utcGuess;
+    }
+    var isoParsed=Date.parse(s);
+    return isNaN(isoParsed)?0:isoParsed;
+  }
+  function fmtStamp(ts,sourceTz){
+    var ms=parseSourceTimestamp(ts,sourceTz);
+    if(!ms)return '';
+    var dt=new Date(ms);if(isNaN(dt.getTime()))return '';
+    return formatInTz(dt,countryTimeZone());
   }
   function renderStatus(){
     var d=$('dot'),st=$('stat'),up=$('upd'),sup=$('supd');
@@ -868,10 +903,8 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
   var ALWAYS={cbe:'البنك المركزي المصري'};
   function fxTime(u){
     if(!u)return '—';
-    var d=new Date(u);
-    if(!isNaN(d))return fmtStamp(d.getTime())||u;
-    var m=/^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})/.exec(u);
-    if(m)return m[1]+'/'+m[2]+'/'+m[3]+' '+m[4]+':'+m[5];
+    var ms=parseSourceTimestamp(u,'Africa/Cairo');
+    if(ms)return fmtStamp(ms,'Africa/Cairo')||u;
     return u;
   }
   function getFxLabels(){
@@ -962,11 +995,8 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
       if(!hasAnyRate)return;
       var u=entry&&entry.updated;
       if(!u)return;
-      var m=/^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})$/.exec(String(u).trim());
-      if(m){
-        var dCairo=new Date(Date.UTC(+m[3],+m[2]-1,+m[1],+m[4]-2,+m[5],0));
-        if(!isNaN(dCairo))bmTs=Math.max(bmTs,dCairo.getTime());
-      }
+      var parsedBm=parseSourceTimestamp(u,'Africa/Cairo');
+      if(parsedBm)bmTs=Math.max(bmTs,parsedBm);
     });
     var fxStamp=(FX.data&&FX.data.manualUpdatedAt)||bmTs||(FX.data&&(FX.data.fetchedAt||FX.data.updatedAt))||'';
     $('fxNote').innerHTML=(any&&fxStamp)?'<div>آخر تحديث العملات: <bdi dir="ltr">'+fxTime(fxStamp)+'</bdi></div>':'';
