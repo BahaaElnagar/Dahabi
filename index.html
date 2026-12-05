@@ -517,15 +517,17 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
     }catch(e){return true}
   }
   function mp(m,k){return(m&&m[k]&&m[k].price>0)?m[k]:null}
-  function loadMarket(){return getJSON('market.json').catch(function(){return null})}
+  function loadMarket(){return getJSON('market.json?t='+Date.now()).catch(function(){return null})}
 
   var refreshInFlight=null;
-  function refresh(){
+  var refreshQueued=false;
+  function refresh(force){
+    if(force&&refreshInFlight){refreshQueued=true;return refreshInFlight}
     if(refreshInFlight)return refreshInFlight;
     var errs=[],usedGoldFallback=false,usedSilverFallback=false,newestGold=0,newestSilver=0;
     var ghUpdatedAt=0;
     refreshInFlight=Promise.all([
-      getJSON('config.json').then(function(c){
+      getJSON('config.json?t='+Date.now()).then(function(c){
         for(var k in c){if(k.charAt(0)!=='_')CFG[k]=c[k]}
         if(c.appName)$('brand').textContent=c.appName;
         setSocial(c.facebookUrl,c.youtubeUrl);ls('ckey',c.contactKey||'');
@@ -564,10 +566,11 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
       var manGoldTs=ls('manualGoldAt')||0;
       var manSilverTs=ls('manualSilverAt')||0;
       var fallbackGhTs=ghUpdatedAt||prevAt||0;
-      if(manGoldTs && (!newestGold || manGoldTs >= newestGold)){S.at=manGoldTs}
+      if(manGoldTs && manGoldTs > newestGold){S.at=manGoldTs}
       else if(newestGold){S.at=newestGold}
+      else if(manGoldTs){S.at=manGoldTs}
       else if(usedGoldFallback&&fallbackGhTs){S.at=fallbackGhTs}
-      else if(!S.at&&S.xau){S.at=manGoldTs||ghUpdatedAt||0}
+      else if(!S.at&&S.xau){S.at=ghUpdatedAt||Date.now()}
       if(!S.at&&prevAt)S.at=prevAt;
 
       var fallbackSilverGhTs=ghUpdatedAt||prevSilverAt||0;
@@ -583,7 +586,10 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
       else e.style.display='none';
       render();
       loadFx();
-    }).finally(function(){refreshInFlight=null});
+    }).finally(function(){
+      refreshInFlight=null;
+      if(refreshQueued){refreshQueued=false;refresh(false)}
+    });
     return refreshInFlight;
   }
 
@@ -1442,7 +1448,9 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
   window.addEventListener('storage',function(e){
     if(!e||!e.key)return;
     if(e.key==='fx'||e.key==='bankRatesUpdatedAt'){loadFx()}
-    if(e.key==='market'||e.key==='marketUpdatedAt'||e.key==='goldUpdatedAt'||e.key==='silverUpdatedAt'||e.key==='configUpdatedAt'){refresh()}
+    if(e.key==='goldUpdatedAt'||e.key==='manualGoldAt'){var ts=+ls('manualGoldAt')||Date.now();S.at=ts;renderStatus();refresh(true)}
+    else if(e.key==='silverUpdatedAt'||e.key==='manualSilverAt'){var sts=+ls('manualSilverAt')||Date.now();S.silverAt=sts;renderStatus();refresh(true)}
+    else if(e.key==='market'||e.key==='marketUpdatedAt'||e.key==='configUpdatedAt'){refresh(true)}
   });
   window.addEventListener('message',function(e){
     var d=e&&e.data;
