@@ -119,11 +119,11 @@
         "code": ""
       },
       "inline": {
-        "on": true,
+        "on": false,
         "code": ""
       },
       "bottom": {
-        "on": false,
+        "on": true,
         "code": ""
       }
     }
