@@ -115,7 +115,7 @@
     "bannerId": "",
     "slots": {
       "top": {
-        "on": true,
+        "on": false,
         "code": ""
       },
       "inline": {
@@ -123,7 +123,7 @@
         "code": ""
       },
       "bottom": {
-        "on": true,
+        "on": false,
         "code": ""
       }
     }
