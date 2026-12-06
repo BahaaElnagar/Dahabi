@@ -119,7 +119,7 @@
         "code": ""
       },
       "inline": {
-        "on": false,
+        "on": true,
         "code": ""
       },
       "bottom": {
