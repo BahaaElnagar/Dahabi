@@ -117,8 +117,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <div class="card" id="actionsBox">
     <h2>تحديث يدوي عبر GitHub Actions</h2>
     <div class="hint">شغّل أي سير عمل مباشرة من لوحة التحكم دون الحاجة لفتح تبويب Actions.</div>
-    <button type="button" id="runMarket">تحديث أسعار السوق الآن (market.yml)</button>
-    <button type="button" class="sec" id="runRates">تحديث أسعار البنوك الآن (rates.yml)</button>
+    <button type="button" id="runMarket">تحديث الذهب والفضة والدولار الآن (market.yml)</button>
+    <button type="button" class="sec" id="runRates">تحديث البنوك والعملات الآن (rates.yml)</button>
     <div class="msg" id="wfMsg"></div>
   </div>
 
@@ -373,36 +373,73 @@ button:disabled{opacity:.5;cursor:not-allowed}
   function enc(s){return btoa(unescape(encodeURIComponent(s)))}
 
   function wfMsg(t,ok){var m=$('wfMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+  function stampKind(kind){
+    var nowIso=new Date().toISOString();
+    return fetchLatest().then(function(x){
+      var out=JSON.parse(JSON.stringify(x.cfg));
+      out.manualTimestamps=out.manualTimestamps||{};
+      if(kind==='market'){out.manualTimestamps.gold=nowIso;out.manualTimestamps.silver=nowIso}
+      else{out.manualTimestamps.banks=nowIso}
+      var body={message:'تحديث طابع الوقت ('+kind+')',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(pr){
+        if(!pr.ok)throw new Error('تعذّر كتابة وقت التحديث ('+pr.status+')');
+        LAST=out;showCurrent(out);setHint();
+      });
+    });
+  }
+  function lastRunId(wfFile){
+    return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/runs?event=workflow_dispatch&per_page=1&t='+Date.now(),{headers:hdr(),cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('norun');return r.json()})
+      .then(function(j){var a=(j&&j.workflow_runs)||[];return a.length?a[0].id:0});
+  }
+  function waitRun(wfFile,afterId,tries){
+    return new Promise(function(res){
+      var n=0;
+      (function poll(){
+        n++;
+        fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/runs?event=workflow_dispatch&per_page=5&t='+Date.now(),{headers:hdr(),cache:'no-store'})
+          .then(function(r){if(!r.ok)throw new Error('norun');return r.json()})
+          .then(function(j){
+            var run=((j&&j.workflow_runs)||[]).filter(function(x){return x.id>afterId})[0];
+            if(run&&run.status==='completed')return res({done:true,ok:run.conclusion==='success',conclusion:run.conclusion,url:run.html_url});
+            if(n>=tries)return res({done:false});
+            setTimeout(poll,5000);
+          })
+          .catch(function(){res({unknown:true})});
+      })();
+    });
+  }
   function runWorkflow(wfFile,label,btn){
     consumeTokInput();
     if(!getTok()){wfMsg('اكتب مفتاح GitHub الأول في خانة مفتاح الدخول واضغط "حفظ المفتاح وتشغيل اللوحة".',false);return}
-    var orig=btn.textContent;
+    var orig=btn.textContent,kind=(wfFile==='market.yml')?'market':'rates';
     btn.disabled=true;btn.textContent='جاري إرسال أمر التشغيل…';
-    fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/dispatches',{
-      method:'POST',
-      headers:Object.assign({'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},hdr()),
-      body:JSON.stringify({ref:'main'})
-    }).then(function(r){
-      if(r.status===204){
-        var kind=(wfFile==='market.yml')?'market':'rates';
-        var nowIso=new Date().toISOString();
-        return fetchLatest().then(function(x){
-          var out=JSON.parse(JSON.stringify(x.cfg));
-          out.manualTimestamps=out.manualTimestamps||{};
-          if(kind==='market'){out.manualTimestamps.gold=nowIso;out.manualTimestamps.silver=nowIso}
-          else if(kind==='rates'){out.manualTimestamps.banks=nowIso}
-          var body={message:'تحديث طابع الوقت ('+kind+')',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
-          return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(pr){
-            if(pr.ok){LAST=out;showCurrent(out);setHint()}
+    lastRunId(wfFile).catch(function(){return -1}).then(function(beforeId){
+      return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/dispatches',{
+        method:'POST',
+        headers:Object.assign({'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},hdr()),
+        body:JSON.stringify({ref:'main'})
+      }).then(function(r){
+        if(r.status!==204){
+          return r.json().catch(function(){return {}}).then(function(j){
+            if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية تشغيل Actions. تأكد من تفعيل صلاحية workflow.');
+            if(r.status===404)throw new Error('ملف '+wfFile+' مش موجود في المستودع أو فرع main.');
+            throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
           });
-        }).catch(function(){}).then(function(){
-          wfMsg('تم إرسال أمر تشغيل '+label+' ('+wfFile+') بنجاح وتحديث وقت العرض.',true);
+        }
+        // التنفيذ اليدوي بيتخطى قيود الأيام والساعات (FORCE) ويشتغل فورًا
+        if(beforeId<0){
+          // مفيش صلاحية لقراءة حالة التنفيذ: نحدّث الوقت فورًا بدون تأكيد
+          return stampKind(kind).then(function(){wfMsg('تم إرسال أمر '+label+' وتحديث وقت العرض (تعذّر التأكد من انتهاء التنفيذ).',true)});
+        }
+        btn.textContent='جاري التنفيذ…';
+        wfMsg('تم إرسال أمر '+label+'، بانتظار انتهاء التنفيذ (غالبًا أقل من دقيقة)…',true);
+        return waitRun(wfFile,beforeId,24).then(function(w){
+          if(w.done&&w.ok)return stampKind(kind).then(function(){wfMsg('تم '+label+' بنجاح، وتم تحديث وقت العرض: '+cairoNow()+' (توقيت القاهرة).',true)});
+          if(w.done)throw new Error('فشل تنفيذ '+label+' ('+(w.conclusion||'')+'). افتح تبويب Actions لمعرفة السبب'+(w.url?': '+w.url:'')+'.');
+          if(w.unknown)return stampKind(kind).then(function(){wfMsg('تم إرسال أمر '+label+' وتحديث وقت العرض (تعذّر التأكد من انتهاء التنفيذ).',true)});
+          wfMsg('أمر '+label+' لسه شغّال. استنى دقيقة وحدّث الصفحة، ولو الوقت ما اتحدّثش افتح تبويب Actions.',false);
         });
-      }
-      return r.json().catch(function(){return {}}).then(function(j){
-        if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية تشغيل Actions. تأكد من تفعيل صلاحية workflow.');
-        if(r.status===404)throw new Error('ملف '+wfFile+' مش موجود في المستودع أو فرع main.');
-        throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
       });
     }).catch(function(e){
       wfMsg(e.message||'تعذّر الاتصال بـ GitHub',false);
@@ -694,6 +731,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
         if(!(out.bankManual&&out.bankManual[slug]))throw new Error('مفيش تعديلات يدوية محفوظة لـ'+BKN[slug]+'.');
         delete out.bankManual[slug];if(!Object.keys(out.bankManual).length)delete out.bankManual;
       }
+      out.manualTimestamps=out.manualTimestamps||{};out.manualTimestamps.banks=new Date().toISOString();
       var body={message:'تحديث من لوحة التحكم: مسح أسعار '+BKN[slug]+' اليدوية',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
       return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
         return r.json().then(function(j){return {r:r,j:j,out:out}});
@@ -985,8 +1023,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
   };
   $('tok').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();activatePanel()}});
   $('tokActivate').onclick=activatePanel;
-  $('runMarket').onclick=function(){runWorkflow('market.yml','تحديث أسعار السوق',this)};
-  $('runRates').onclick=function(){runWorkflow('rates.yml','تحديث أسعار البنوك',this)};
+  $('runMarket').onclick=function(){runWorkflow('market.yml','تحديث الذهب والفضة والدولار',this)};
+  $('runRates').onclick=function(){runWorkflow('rates.yml','تحديث البنوك والعملات',this)};
   $('nPub').onclick=nPublish;
   $('nCancel').onclick=function(){nReset();nmsg('اتلغى التعديل.',true)};
   $('nReload').onclick=function(){nmsg('جاري التحميل…',true);nLoad(false).then(function(){if($('nmsg').textContent==='جاري التحميل…')$('nmsg').className='msg'}).catch(function(){})};
