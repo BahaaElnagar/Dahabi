@@ -524,7 +524,7 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
     var errs=[],usedGoldFallback=false,usedSilverFallback=false,newestGold=0,newestSilver=0;
     var ghUpdatedAt=0;
     refreshInFlight=Promise.all([
-      getJSON('config.json').then(function(c){
+      getJSON('config.json?t='+Date.now()).then(function(c){
         for(var k in c){if(k.charAt(0)!=='_')CFG[k]=c[k]}
         if(c.appName)$('brand').textContent=c.appName;
         setSocial(c.facebookUrl,c.youtubeUrl);ls('ckey',c.contactKey||'');
@@ -990,7 +990,9 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
       var parsedBm=parseSourceTimestamp(u,'Africa/Cairo');
       if(parsedBm)bmTs=Math.max(bmTs,parsedBm);
     });
-    var fxStamp=(FX.data&&FX.data.manualUpdatedAt)||bmTs||(FX.data&&(FX.data.fetchedAt||FX.data.updatedAt))||'';
+    var autoFxTs=parseSourceTimestamp((FX.data&&(FX.data.fetchedAt||FX.data.updatedAt))||'','Africa/Cairo');
+    var manFxTs=Math.max(parseSourceTimestamp((FX.data&&FX.data.manualUpdatedAt)||0,'Africa/Cairo'),bmTs);
+    var fxStamp=Math.max(autoFxTs,manFxTs);
     $('fxNote').innerHTML=(any&&fxStamp)?'<div>آخر تحديث العملات: <bdi dir="ltr">'+fxTime(fxStamp)+'</bdi></div>':'';
   }
   function loadFx(){
@@ -1345,6 +1347,21 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
     try{return JSON.stringify(obj||{})}catch(e){return ''}
   }
   function syncManualTimestampsFromConfig(cfg){
+    var mt=(cfg&&cfg.manualTimestamps)||{};
+    var cfgGoldTs=mt.gold?Date.parse(mt.gold):0;
+    var cfgSilverTs=mt.silver?Date.parse(mt.silver):0;
+    var cfgBanksTs=mt.banks?Date.parse(mt.banks):0;
+    if(cfgGoldTs>0&&cfgGoldTs>(ls('manualGoldAt')||0)){S.at=cfgGoldTs;ls('manualGoldAt',cfgGoldTs)}
+    if(cfgSilverTs>0&&cfgSilverTs>(ls('manualSilverAt')||0)){S.silverAt=cfgSilverTs;ls('manualSilverAt',cfgSilverTs)}
+    if(cfgBanksTs>0){
+      var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
+      var next=(base&&typeof base==='object')?Object.assign({},base):{};
+      if(cfgBanksTs>(next.manualUpdatedAt||0)){
+        next.manualUpdatedAt=cfgBanksTs;
+        FX.data=next;
+        ls('fx',next);
+      }
+    }
     var m=cfg&&cfg.manual?cfg.manual:{};
     var bm=cfg&&cfg.bankManual?cfg.bankManual:{};
     var sigG=manualSignature({
@@ -1369,11 +1386,11 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
       ls('manualSilverAt',now);
     }
     if(prev.b!==undefined&&prev.b!==sigB){
-      var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
-      var next=(base&&typeof base==='object')?Object.assign({},base):{};
-      next.manualUpdatedAt=now;
-      FX.data=next;
-      ls('fx',next);
+      var base2=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
+      var next2=(base2&&typeof base2==='object')?Object.assign({},base2):{};
+      next2.manualUpdatedAt=now;
+      FX.data=next2;
+      ls('fx',next2);
     }
     ls('manualSig',{g:sigG,s:sigS,b:sigB});
   }

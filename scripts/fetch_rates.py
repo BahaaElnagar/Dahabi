@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """يجلب كل البنوك والعملات من دليلك (getdaleelak.com) ويكتب bank-rates.json.
-- يعمل تلقائيًا في مواعيد عمل البنوك: الأحد-الخميس 09:00 → 16:00 بتوقيت القاهرة.
+- يعمل تلقائيًا: الأحد-الخميس من 07:00 صباحًا حتى 16:00 (4:00 عصرًا) بتوقيت القاهرة.
+- متوقف تلقائيًا: الجمعة والسبت، وبعد 16:00، وقبل 07:00.
 - عند التشغيل اليدوي (FORCE=1 / workflow_dispatch) يعمل فورًا في أي وقت.
 - يحدّث usdEgp داخل market.json أيضًا إذا كان متاحًا."""
 import datetime
@@ -17,13 +18,17 @@ OUT = ROOT / "bank-rates.json"
 MARKET_OUT = ROOT / "market.json"
 FEED_URL = (os.environ.get("DALEELAK_FEED_URL") or "https://getdaleelak.com/api/v1/feed.json").strip()
 
+CAIRO_TZ = ZoneInfo("Africa/Cairo")
+START_MIN = 7 * 60    # 07:00 صباحًا
+END_MIN = 16 * 60   # 16:00 (4:00 عصرًا)
 
-def in_window(now):
-    wd = now.weekday()  # الاثنين=0 ... الأحد=6
-    if wd in (4, 5):  # الجمعة والسبت
+
+def in_window(now_cairo):
+    # Python weekday(): الاثنين=0 ... الخميس=3، الجمعة=4، السبت=5، الأحد=6
+    if now_cairo.weekday() in (4, 5):  # الجمعة والسبت إجازة
         return False
-    m = now.hour * 60 + now.minute
-    return 9 * 60 <= m <= 16 * 60
+    mins = now_cairo.hour * 60 + now_cairo.minute
+    return START_MIN <= mins <= END_MIN
 
 
 def sane_price(val):
@@ -107,10 +112,10 @@ def parse_ts(val):
 
 
 def main():
-    now_cairo = datetime.datetime.now(ZoneInfo("Africa/Cairo"))
+    now_cairo = datetime.datetime.now(CAIRO_TZ)
     force = os.environ.get("FORCE") == "1"
     if not in_window(now_cairo) and not force:
-        print("برّه ساعات البنوك، مفيش تحديث")
+        print("خارج أوقات التحديث التلقائي للعملات (الأحد-الخميس 07:00 - 16:00 بتوقيت القاهرة)")
         return
 
     try:
