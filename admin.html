@@ -103,6 +103,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <button type="button" class="nav-tab" data-page="social">الروابط والتواصل</button>
     <button type="button" class="nav-tab" data-page="news">الأخبار</button>
     <button type="button" class="nav-tab" data-page="ads">الإعلانات</button>
+    <button type="button" class="nav-tab" data-page="live">الشارت المباشر</button>
     <button type="button" class="nav-tab" data-page="notify">التنبيهات</button>
   </nav>
 
@@ -276,21 +277,26 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <select id="adsOn_bottom"><option value="0">متوقف</option><option value="1">يظهر</option></select>
     <label for="adsCode_bottom">كود الإعلان (اختياري، HTML أو سكريبت للتجربة)</label>
     <textarea id="adsCode_bottom" rows="3" dir="ltr" maxlength="6000" placeholder="سيبه فاضي لعرض مربع تجريبي، أو الصق كود إعلان لتجربته"></textarea>
-    <h2 style="margin-top:18px">أزرار الشارت المباشر (ذهب / فضة / دولار)</h2>
-    <div class="hint">تحكم في إظهار أو إخفاء أزرار «ذهب مباشر» و«فضة مباشر» و«دولار مباشر» داخل التطبيق في أي وقت (مثلًا قبل المراجعة).</div>
-    <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0 6px">
-      <button type="button" class="sec" id="lwToggle_gold" data-lw="gold">ذهب مباشر: ظاهر</button>
-      <button type="button" class="sec" id="lwToggle_silver" data-lw="silver">فضة مباشر: ظاهر</button>
-      <button type="button" class="sec" id="lwToggle_fx" data-lw="fx">دولار مباشر: ظاهر</button>
-    </div>
-    <div style="margin-bottom:14px"><button type="button" class="sec" id="lwSave">حفظ حالة أزرار المباشر</button></div>
     <button type="button" id="adsSave">حفظ إعدادات الإعلانات</button>
     <div class="msg" id="adsMsg"></div>
   </div>
   </div><!-- /ads -->
+  <div class="admin-page is-hidden" data-page="live">
+  <div class="card" id="liveCard">
+    <h2>٧) أزرار الشارت المباشر (ذهب / فضة / دولار)</h2>
+    <div class="hint">تحكم في إظهار أو إخفاء أزرار «ذهب مباشر» و«فضة مباشر» و«دولار مباشر» داخل التطبيق في أي وقت (مثلًا قبل المراجعة).</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px">
+      <button type="button" class="sec" id="lwToggle_gold" data-lw="gold">ذهب مباشر: ظاهر</button>
+      <button type="button" class="sec" id="lwToggle_silver" data-lw="silver">فضة مباشر: ظاهر</button>
+      <button type="button" class="sec" id="lwToggle_fx" data-lw="fx">دولار مباشر: ظاهر</button>
+    </div>
+    <button type="button" id="lwSave">حفظ حالة أزرار المباشر</button>
+    <div class="msg" id="lwMsg"></div>
+  </div>
+  </div><!-- /live -->
   <div class="admin-page is-hidden" data-page="notify">
   <div class="card" id="notifyCard">
-    <h2>٧) إرسال تنبيه للمستخدمين</h2>
+    <h2>٨) إرسال تنبيه للمستخدمين</h2>
     <div class="hint">بيبعت تنبيه Push لكل المشتركين في أي وقت عن طريق OneSignal. محتاج تكون ضفت السرّين ONESIGNAL_APP_ID و ONESIGNAL_API_KEY في GitHub (Settings &gt; Secrets and variables &gt; Actions)، ويكون التطبيق اتبنى بـ OneSignal عشان فيه مشتركين يستلموا.</div>
     <label for="ntTitle">عنوان التنبيه</label>
     <input id="ntTitle" type="text" maxlength="80" placeholder="مثال: تحليل الذهب اليوم">
@@ -562,6 +568,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   $('ntSend').addEventListener('click',sendNotif);
 
   function adsMsg(t,ok){var m=$('adsMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+  function lwMsg(t,ok){var m=$('lwMsg');if(!m)return;m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function saveAds(){
     consumeTokInput();
     var enabled=$('adsEnabled').value==='1',test=$('adsMode').value!=='0',id=$('adsBannerId').value.trim();
@@ -610,13 +617,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
     if(b)b.addEventListener('click',function(){
       LW_STATE[k]=!(LW_STATE[k]!==false);
       renderLwButtons();
-      adsMsg('تم تبديل «'+LW_LABELS[k]+'» إلى '+(LW_STATE[k]?'ظاهر':'مخفي')+' — اضغط "حفظ حالة أزرار المباشر" لنشره.',true);
+      lwMsg('تم تبديل «'+LW_LABELS[k]+'» إلى '+(LW_STATE[k]?'ظاهر':'مخفي')+' — اضغط "حفظ حالة أزرار المباشر" لنشره.',true);
     });
   });
   function saveLiveWidgets(){
     consumeTokInput();
     if($('lwSave'))$('lwSave').disabled=true;
-    adsMsg('جاري حفظ حالة أزرار المباشر…',true);
+    lwMsg('جاري حفظ حالة أزرار المباشر…',true);
     fetchLatest().then(function(x){
       var out=JSON.parse(JSON.stringify(x.cfg));
       out.liveWidgets={
@@ -633,8 +640,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
       if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
       if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
       LAST=y.out;
-      adsMsg('تم حفظ حالة أزرار المباشر بنجاح.',true);
-    }).catch(function(e){adsMsg(e.message||'تعذّر الاتصال',false)}).then(function(){if($('lwSave'))$('lwSave').disabled=false});
+      lwMsg('تم حفظ حالة أزرار المباشر بنجاح.',true);
+    }).catch(function(e){lwMsg(e.message||'تعذّر الاتصال',false)}).then(function(){if($('lwSave'))$('lwSave').disabled=false});
   }
   if($('lwSave'))$('lwSave').addEventListener('click',saveLiveWidgets);
   renderLwButtons();
@@ -1239,7 +1246,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   setHint();
   updateGold24Calc();
   bkLoadAuto();
-  var ADMIN_PAGES = ['auth', 'prices', 'banks', 'social', 'news', 'ads', 'notify'];
+  var ADMIN_PAGES = ['auth', 'prices', 'banks', 'social', 'news', 'ads', 'live', 'notify'];
   function setAdminPage(pageKey, keepScroll) {
     if (ADMIN_PAGES.indexOf(pageKey) === -1) pageKey = 'auth';
     Array.prototype.forEach.call(document.querySelectorAll('.admin-page'), function(el) {
