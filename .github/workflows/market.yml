@@ -1,7 +1,12 @@
 name: update-market-prices
+
+# جدول التشغيل التلقائي (UTC). السكريبت نفسه بيفلتر الساعات والأيام:
+#  - الذهب والفضة: بيتوقف السبت والأحد (وصيانة الجمعة بعد 5م نيويورك)
+#  - الدولار: الأحد-الخميس من 07:00 لـ 16:00 بتوقيت القاهرة فقط
+# السبت مفيش أي تشغيل تلقائي. التشغيل اليدوي (workflow_dispatch) بيتخطى كل القيود.
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    - cron: "7,22,37,52 * * * 0-5"
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -25,4 +30,10 @@ jobs:
           git config user.name "dahabi-bot"
           git config user.email "bot@users.noreply.github.com"
           git add market.json
-          git diff --cached --quiet || (git commit -m "تحديث أسعار المعادن والدولار" && git pull --rebase -q && git push)
+          git diff --cached --quiet && { echo "no changes"; exit 0; }
+          git commit -m "تحديث أسعار المعادن والدولار"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin main && git push origin main && exit 0
+            sleep 3
+          done
+          exit 1
