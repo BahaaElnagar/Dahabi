@@ -1,0 +1,4 @@
+# app-ads.txt لتطبيق ذهبي
+# بعد ما تفتح حساب AdMob: افتح الملف واستبدل pub-0000000000000000 برقم الناشر بتاعك (Publisher ID)
+# وشيل علامة # من أول السطر اللي تحت. الرقم موجود في AdMob > Settings > Account information.
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

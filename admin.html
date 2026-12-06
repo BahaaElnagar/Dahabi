@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>لوحة تحكم ذهبي</title>
 <style>
 :root{--bg:#12100a;--panel:#1d1a10;--ink:#f6efd8;--muted:#a99f84;--gold:#f2bf2a;--line:#3a3220;--ok:#4ade80;--bad:#f87171}
@@ -401,8 +403,25 @@ button:disabled{opacity:.5;cursor:not-allowed}
   var URLS={facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب',contactKey:'مفتاح نموذج التواصل'};
   var touched={};
 
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  // خروج تلقائي: المفتاح بيتمسح من الجهاز بعد 60 دقيقة من آخر نشاط في اللوحة
+  var IDLE_MS=60*60*1000;
+  function touchActive(){try{localStorage.setItem('gh_token_at',String(Date.now()))}catch(e){}}
+  function idleCheck(){
+    try{
+      var t=localStorage.getItem('gh_token'),at=+localStorage.getItem('gh_token_at')||0;
+      if(t&&at&&Date.now()-at>IDLE_MS){
+        localStorage.removeItem('gh_token');localStorage.removeItem('gh_token_at');
+        var m=document.getElementById('tokMsg');
+        if(m){m.className='msg bad';m.textContent='اتمسح المفتاح من الجهاز بعد ساعة بدون نشاط. اكتبه تاني للدخول.'}
+        var h=document.getElementById('tokHint');if(h)h.textContent='بيتحفظ على جهازك بس. ما تبعتوش لأي حد.';
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
   function getTok(){try{return (localStorage.getItem('gh_token')||'').trim()}catch(e){return ''}}
-  function setTok(t){try{localStorage.setItem('gh_token',String(t||'').trim())}catch(e){}}
+  function setTok(t){try{localStorage.setItem('gh_token',String(t||'').trim());touchActive()}catch(e){}}
   function consumeTokInput(){
     var inp=$('tok');
     var v=inp?inp.value.trim():'';
@@ -665,7 +684,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       items.push([slug,nm]);
     });
     sel.innerHTML=items.map(function(it){
-      return '<option value="'+it[0]+'">'+it[1]+'</option>';
+      return '<option value="'+esc(it[0])+'">'+esc(it[1])+'</option>';
     }).join('');
     if(seen[prev])bkCur=prev;
     else if(items.length)bkCur=items[0][0];
@@ -684,7 +703,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     var fxMap=getAllFxMap();
     var h='';
     Object.keys(fxMap).forEach(function(c){
-      h+='<div class="bkrow"><div class="bkn"><span>'+fxMap[c]+'</span><button type="button" class="mini" data-bkclr="'+c+'">مسح</button></div>'+
+      h+='<div class="bkrow"><div class="bkn"><span>'+esc(fxMap[c])+'</span><button type="button" class="mini" data-bkclr="'+esc(c)+'">مسح</button></div>'+
          '<div class="bkin">'+
          '<div class="bkcell"><label class="bklbl" for="bk_'+c+'_0">شراء</label><input id="bk_'+c+'_0" type="number" step="any" inputmode="decimal"></div>'+
          '<div class="bkcell"><label class="bklbl" for="bk_'+c+'_1">بيع</label><input id="bk_'+c+'_1" type="number" step="any" inputmode="decimal"></div>'+
@@ -1152,6 +1171,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
   $('save').onclick=save;
   $('reload').onclick=function(){load(false).catch(function(){})};
 
+  idleCheck();
+  ['click','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){if(getTok())touchActive()},{passive:true})});
+  setInterval(idleCheck,60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)idleCheck()});
   setHint();
   updateGold24Calc();
   bkLoadAuto();
