@@ -8,8 +8,8 @@
   "silverSpreadPct": 3.8,
   "barFeePerGram": 0,
   "manual": {
-    "usdRate": 53.87,
-    "xauUsd": 3794,
+    "usdRate": null,
+    "xauUsd": null,
     "gold24SellPerGram": 6754,
     "silver999SellPerGram": 82,
     "xagUsd": null,
@@ -106,8 +106,8 @@
   },
   "manualTimestamps": {
     "banks": "2026-12-06T18:02:59.785Z",
-    "gold": "2026-12-06T19:04:54.235Z",
-    "silver": "2026-12-06T19:04:54.235Z"
+    "gold": "2026-12-06T20:38:53.575Z",
+    "silver": "2026-12-06T20:38:53.575Z"
   },
   "ads": {
     "enabled": false,
