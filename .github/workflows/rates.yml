@@ -1,12 +1,20 @@
 name: update-bank-rates
 
+# التشغيل التلقائي (UTC): الأحد-الخميس فقط، 04:00-14:59 UTC.
+# السكريبت بيقصرها على 07:00-16:00 بتوقيت القاهرة (الجمعة والسبت وبعد 4 عصرًا: مفيش طلبات لدليلك).
+# دليلك بيحدّث بياناته كل ساعة تقريبًا، فطلب كل 30 دقيقة كافي (حوالي 20 طلب في اليوم).
+# التشغيل اليدوي (workflow_dispatch) بيتخطى كل القيود.
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '11,41 4-14 * * 0-4'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: bank-rates
+  cancel-in-progress: false
 
 jobs:
   fetch:
@@ -47,7 +55,20 @@ jobs:
             git reset --hard origin/main
 
             [ -f /tmp/bank-rates.json ] && cp /tmp/bank-rates.json bank-rates.json
-            [ -f /tmp/market.json ] && cp /tmp/market.json market.json
+
+            # ندمج سعر الدولار (usdEgp) فقط داخل market.json الأحدث،
+            # عشان ما نكتبش فوق أسعار الذهب والفضة اللي حدّثها market.yml في نفس الوقت
+            python3 - <<'PY'
+          import json, os
+          try:
+              mine = json.load(open('/tmp/market.json', encoding='utf-8'))
+              cur = json.load(open('market.json', encoding='utf-8')) if os.path.exists('market.json') else {}
+              if isinstance(mine, dict) and isinstance(cur, dict) and mine.get('usdEgp'):
+                  cur['usdEgp'] = mine['usdEgp']
+                  open('market.json', 'w', encoding='utf-8').write(json.dumps(cur, ensure_ascii=False, indent=2) + '\n')
+          except Exception as e:
+              print('market merge skipped:', e)
+          PY
 
             if git diff --quiet && git diff --staged --quiet; then
               echo "Already up to date with origin/main"
