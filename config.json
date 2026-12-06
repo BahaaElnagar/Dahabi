@@ -129,8 +129,8 @@
     }
   },
   "liveWidgets": {
-    "gold": true,
-    "silver": true,
-    "fx": true
+    "gold": false,
+    "silver": false,
+    "fx": false
   }
 }
