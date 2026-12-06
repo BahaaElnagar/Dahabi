@@ -193,6 +193,14 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
 .stickyTop .thead{padding:4px 14px 2px}
 .stickyTop .fxbar{margin-bottom:6px}
 .stickyTop .chead{margin:6px 2px 4px}
+
+.adbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;padding:6px 8px max(6px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.adbar[hidden]{display:none}
+.adbox{width:100%;max-width:468px;min-height:50px;border:1px dashed var(--gold);border-radius:10px;background:var(--panel);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 10px;text-align:center;font-size:12px;line-height:1.5;position:relative}
+.adbox b{color:var(--gold);font-size:14px}
+.adbox bdi{direction:ltr;unicode-bidi:isolate;font-size:11px;word-break:break-all}
+.adbox i{position:absolute;top:3px;left:6px;font-style:normal;font-size:10px;background:var(--gold);color:#1a1405;border-radius:4px;padding:0 5px;font-weight:700}
+body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -406,6 +414,9 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
     </div>
   </section></div>
 
+<div class="adbar" id="adBar" hidden aria-label="إعلان">
+  <div class="adbox"><i>إعلان</i><b>بانر تجريبي (محاكاة AdMob)</b><span id="adMode"></span><bdi id="adId"></bdi></div>
+</div>
 <div class="dov" id="dOv"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="القائمة">
   <div class="dhead"><b>القائمة</b><button class="dclose" id="dClose" type="button" aria-label="إغلاق">✕</button></div>
@@ -530,6 +541,7 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
         setSocial(c.facebookUrl,c.youtubeUrl);ls('ckey',c.contactKey||'');
         ls('social',{fb:c.facebookUrl||'',yt:c.youtubeUrl||''});
         syncManualTimestampsFromConfig(CFG);
+        applyAds();
       }).catch(function(){}),
       loadMarket()
     ]).then(function(res){
@@ -1496,26 +1508,47 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
   if(initTab==='chart')initTab='gold';
   setTab(initTab);
 
-  // ---- إعلانات AdMob (داخل تطبيق Capacitor فقط). المعرّفات التالية تجريبية: استبدلها بمعرّفاتك الحقيقية قبل النشر ----
-  var ADMOB={banner:'ca-app-pub-3940256099942544/9214589741',interstitial:'ca-app-pub-3940256099942544/1033173712'};
-  function initAds(){
+  // ---- الإعلانات (بانر AdMob) ----
+  // الإعدادات من config.json > ads (بتتغيّر من لوحة التحكم): enabled / test / bannerId
+  // داخل تطبيق Capacitor: بانر AdMob حقيقي. في المتصفح/PWA: AdMob مش بيشتغل، فبنعرض بانر محاكاة بنفس المعرّف عشان تجرّب الشكل.
+  var TEST_BANNER='ca-app-pub-3940256099942544/9214589741';   // معرّف جوجل التجريبي الرسمي
+  var adsStarted=false;
+  function adsCfg(){
+    var a=CFG.ads||{},id=String(a.bannerId||'').trim();
+    return {enabled:a.enabled===true,test:a.test!==false,bannerId:/^ca-app-pub-\d{16}\/\d{10}$/.test(id)?id:''};
+  }
+  function applyAds(){
+    var a=adsCfg(),bar=$('adBar');
+    var useId=(a.test||!a.bannerId)?TEST_BANNER:a.bannerId;
+    if(NATIVE){
+      var A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;
+      if(a.enabled&&!adsStarted){adsStarted=true;initAds(a,useId)}
+      else if(!a.enabled&&adsStarted&&A&&A.removeBanner){adsStarted=false;A.removeBanner().catch(function(){});document.body.style.paddingBottom=''}
+      return;
+    }
+    if(!a.enabled){bar.hidden=true;document.body.classList.remove('hasAd');return}
+    $('adId').textContent=useId;
+    $('adMode').textContent=(a.test||!a.bannerId)?'وضع الاختبار: معرّف جوجل التجريبي':'وضع حقيقي: معرّفك';
+    bar.hidden=false;document.body.classList.add('hasAd');
+  }
+  function initAds(a,useId){
     var A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!A)return;
-    A.initialize({initializeForTesting:false}).then(function(){
+    var testing=(a.test||!a.bannerId);
+    A.initialize({initializeForTesting:testing}).then(function(){
       return A.requestConsentInfo().then(function(i){
         if(i&&i.isConsentFormAvailable&&i.status==='REQUIRED')return A.showConsentForm();
       }).catch(function(){});
     }).then(function(){
       A.addListener('bannerAdSizeChanged',function(sz){document.body.style.paddingBottom=(sz&&sz.height?sz.height:0)+'px'});
-      return A.showBanner({adId:ADMOB.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0});
-    }).catch(function(){});
+      return A.showBanner({adId:useId,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:testing});
+    }).catch(function(){adsStarted=false});
   }
   loadNews();setInterval(loadNews,10*60*1000);
   refresh();
   setInterval(function(){refresh()},Math.max(30,CFG.refreshSeconds)*1000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
 
-  if(NATIVE){initAds()}
-  else if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
+  if(!NATIVE&&'serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   }
 })();

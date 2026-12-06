@@ -100,6 +100,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <button type="button" class="nav-tab" data-page="banks">البنوك</button>
     <button type="button" class="nav-tab" data-page="social">الروابط والتواصل</button>
     <button type="button" class="nav-tab" data-page="news">الأخبار</button>
+    <button type="button" class="nav-tab" data-page="ads">الإعلانات</button>
   </nav>
 
   <div class="admin-page" data-page="auth">
@@ -246,6 +247,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <button class="sec" id="nReload" type="button">تحديث القائمة</button>
   </div>
   </div><!-- /news -->
+  <div class="admin-page is-hidden" data-page="ads">
+  <div class="card" id="adsCard">
+    <h2>٦) الإعلانات (AdMob)</h2>
+    <div class="hint">البانر بيظهر أسفل التطبيق. داخل تطبيق الأندرويد (Capacitor) بيظهر إعلان AdMob فعلي، وفي المتصفح بيظهر بانر محاكاة بنفس المعرّف عشان تشوف الشكل، لأن AdMob مش بيعرض إعلانات داخل صفحات الويب. الإعدادات دي مستقلة عن زر "حفظ ونشر" بتاع الأسعار.</div>
+    <label for="adsEnabled">حالة الإعلانات</label>
+    <select id="adsEnabled"><option value="0">متوقفة</option><option value="1">مفعّلة</option></select>
+    <label for="adsMode">الوضع</label>
+    <select id="adsMode"><option value="1">اختبار: معرّف جوجل التجريبي (آمن، الموصى به الآن)</option><option value="0">حقيقي: معرّف وحدتي الإعلانية</option></select>
+    <label for="adsBannerId">معرّف وحدة البانر (Banner Ad Unit ID)</label>
+    <input id="adsBannerId" type="text" dir="ltr" autocomplete="off" placeholder="ca-app-pub-0000000000000000/0000000000">
+    <div class="hint">من AdMob: Apps &gt; تطبيقك &gt; Ad units &gt; Add ad unit &gt; Banner، وانسخ الـ Ad unit ID. بيتطبّق في الوضع الحقيقي فقط. تجاهله في وضع الاختبار.</div>
+    <div class="hint" style="color:#f2bf2a">تنبيه: ممنوع تضغط على إعلاناتك الحقيقية بنفسك، لأن ده بيعرّض حساب AdMob للإيقاف. أثناء التجربة سيب الوضع "اختبار".</div>
+    <div class="hint">معرّف التطبيق (App ID اللي بيبدأ بـ ca-app-pub-...~...) بيتحط مرة واحدة في ملف الأندرويد AndroidManifest.xml مش هنا.</div>
+    <button type="button" id="adsSave">حفظ إعدادات الإعلانات</button>
+    <div class="msg" id="adsMsg"></div>
+  </div>
+  </div><!-- /ads -->
 </div><!-- /w -->
 
 <div class="fixedBar" id="bottomBar">
@@ -448,6 +466,30 @@ button:disabled{opacity:.5;cursor:not-allowed}
     });
   }
 
+  function adsMsg(t,ok){var m=$('adsMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+  function saveAds(){
+    consumeTokInput();
+    var enabled=$('adsEnabled').value==='1',test=$('adsMode').value!=='0',id=$('adsBannerId').value.trim();
+    if(id&&!/^ca-app-pub-\d{16}\/\d{10}$/.test(id)){adsMsg('معرّف البانر غير صحيح. الشكل الصحيح: ca-app-pub-1234567890123456/1234567890',false);return}
+    if(enabled&&!test&&!id){adsMsg('اكتب معرّف وحدة البانر أو رجّع الوضع إلى "اختبار".',false);return}
+    $('adsSave').disabled=true;adsMsg('جاري الحفظ…',true);
+    fetchLatest().then(function(x){
+      var out=JSON.parse(JSON.stringify(x.cfg));
+      out.ads={enabled:enabled,test:test,bannerId:id};
+      var body={message:'تحديث من لوحة التحكم: إعدادات الإعلانات',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+        return r.json().catch(function(){return {}}).then(function(j){return {r:r,j:j,out:out}});
+      });
+    }).then(function(y){
+      if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. اضغط حفظ تاني.');
+      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
+      LAST=y.out;
+      adsMsg('تم الحفظ: الإعلانات '+(enabled?'مفعّلة':'متوقفة')+' ('+(test?'وضع اختبار':'وضع حقيقي')+'). هتظهر في التطبيق خلال دقائق.',true);
+    }).catch(function(e){adsMsg(e.message||'تعذّر الاتصال',false)}).then(function(){$('adsSave').disabled=false});
+  }
+  $('adsSave').addEventListener('click',saveAds);
+
   function cairoNow(){
     try{var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),o={};
       p.forEach(function(x){o[x.type]=x.value});return o.day+'-'+o.month+'-'+o.year+' '+o.hour+':'+o.minute}catch(e){return new Date().toISOString()}
@@ -522,6 +564,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
     LAST=cfg;bkRefresh();updateGold24Calc();
     $('contactKey').placeholder=cfg.contactKey?'الحالي: '+String(cfg.contactKey).slice(0,8)+'…':'الصق المفتاح اللي وصلك على الإيميل';
     $('facebookUrl').placeholder=cfg.facebookUrl?'الحالي: '+cfg.facebookUrl:'https://facebook.com/...';
+    var ad=cfg.ads||{};
+    $('adsEnabled').value=ad.enabled===true?'1':'0';
+    $('adsMode').value=ad.test===false?'0':'1';
+    $('adsBannerId').value=ad.bannerId||'';
     $('youtubeUrl').placeholder=cfg.youtubeUrl?'الحالي: '+cfg.youtubeUrl:'https://youtube.com/@...';
   }
 
