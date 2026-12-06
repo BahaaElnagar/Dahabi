@@ -386,21 +386,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
       if(r.status===204){
         var kind=(wfFile==='market.yml')?'market':'rates';
         var nowIso=new Date().toISOString();
-        if(getTok()){
-          fetchLatest().then(function(x){
-            var out=JSON.parse(JSON.stringify(x.cfg));
-            out.manualTimestamps=out.manualTimestamps||{};
-            if(kind==='market'){out.manualTimestamps.gold=nowIso;out.manualTimestamps.silver=nowIso}
-            else if(kind==='rates'){out.manualTimestamps.banks=nowIso}
-            var body={message:'تحديث طابع الوقت اليدوي ('+kind+')',content:enc(JSON.stringify(out,null,2)+'
-'),sha:x.sha,branch:'main'};
-            return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(pr){
-              if(pr.ok){LAST=out;showCurrent(out);setHint()}
-            });
-          }).catch(function(){});
-        }
-        wfMsg('تم إرسال أمر تشغيل '+label+' ('+wfFile+') بنجاح وتم تحديث الوقت فوراً.',true);
-        return;
+        return fetchLatest().then(function(x){
+          var out=JSON.parse(JSON.stringify(x.cfg));
+          out.manualTimestamps=out.manualTimestamps||{};
+          if(kind==='market'){out.manualTimestamps.gold=nowIso;out.manualTimestamps.silver=nowIso}
+          else if(kind==='rates'){out.manualTimestamps.banks=nowIso}
+          var body={message:'تحديث طابع الوقت ('+kind+')',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+          return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(pr){
+            if(pr.ok){LAST=out;showCurrent(out);setHint()}
+          });
+        }).catch(function(){}).then(function(){
+          wfMsg('تم إرسال أمر تشغيل '+label+' ('+wfFile+') بنجاح وتحديث وقت العرض.',true);
+        });
       }
       return r.json().catch(function(){return {}}).then(function(j){
         if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية تشغيل Actions. تأكد من تفعيل صلاحية workflow.');

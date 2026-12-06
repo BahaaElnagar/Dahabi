@@ -1,4 +1,4 @@
-var CACHE = 'dahabi-v8';
+var CACHE = 'dahabi-v9';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -19,14 +19,13 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin !== location.origin) return;               // أسعار الإنترنت دايماً من الشبكة
+  if (url.origin !== location.origin) return;
   var isPage = req.mode === 'navigate' || /\.(html|json)$/.test(url.pathname) || url.pathname.slice(-1) === '/';
-  if (isPage) {                                             // الصفحات والإعدادات: الأحدث أولاً، والكاش عند انقطاع النت
-    // المفتاح بدون ?t=... عشان الكاش ما يكبرش ويلاقي النسخة القديمة وقت انقطاع النت
+  if (isPage) {
     var key = url.origin + url.pathname;
     e.respondWith(
-      fetch(req).then(function (res) {
-        if (res && res.ok) {                                // ما نخزّنش ردود الخطأ (404 وغيرها)
+      fetch(req, { cache: 'no-store' }).then(function (res) {
+        if (res && res.ok) {
           var copy = res.clone();
           caches.open(CACHE).then(function (c) { c.put(key, copy); });
         }
