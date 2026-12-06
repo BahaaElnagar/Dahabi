@@ -101,6 +101,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <button type="button" class="nav-tab" data-page="social">الروابط والتواصل</button>
     <button type="button" class="nav-tab" data-page="news">الأخبار</button>
     <button type="button" class="nav-tab" data-page="ads">الإعلانات</button>
+    <button type="button" class="nav-tab" data-page="notify">التنبيهات</button>
   </nav>
 
   <div class="admin-page" data-page="auth">
@@ -277,6 +278,21 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <div class="msg" id="adsMsg"></div>
   </div>
   </div><!-- /ads -->
+  <div class="admin-page is-hidden" data-page="notify">
+  <div class="card" id="notifyCard">
+    <h2>٧) إرسال تنبيه للمستخدمين</h2>
+    <div class="hint">بيبعت تنبيه Push لكل المشتركين في أي وقت عن طريق OneSignal. محتاج تكون ضفت السرّين ONESIGNAL_APP_ID و ONESIGNAL_API_KEY في GitHub (Settings &gt; Secrets and variables &gt; Actions)، ويكون التطبيق اتبنى بـ OneSignal عشان فيه مشتركين يستلموا.</div>
+    <label for="ntTitle">عنوان التنبيه</label>
+    <input id="ntTitle" type="text" maxlength="80" placeholder="مثال: تحليل الذهب اليوم">
+    <label for="ntMsg">نص التنبيه</label>
+    <textarea id="ntMsg" rows="3" maxlength="300" placeholder="اكتب نص قصير وواضح"></textarea>
+    <label for="ntUrl">رابط يتفتح عند الضغط (اختياري)</label>
+    <input id="ntUrl" type="url" inputmode="url" dir="ltr" placeholder="https://youtube.com/...">
+    <div class="hint">بلاش تبعت أكتر من مرة أو اتنين في اليوم، وما تكتبش صيغة نصيحة استثمارية زي "اشتري الآن".</div>
+    <button type="button" id="ntSend">إرسال التنبيه الآن</button>
+    <div class="msg" id="ntMsgBox"></div>
+  </div>
+  </div><!-- /notify -->
 </div><!-- /w -->
 
 <div class="fixedBar" id="bottomBar">
@@ -478,6 +494,45 @@ button:disabled{opacity:.5;cursor:not-allowed}
       btn.disabled=false;btn.textContent=orig;
     });
   }
+
+  function ntMsg(t,ok){var m=$('ntMsgBox');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+  var ntLast=0;
+  function sendNotif(){
+    consumeTokInput();
+    var title=$('ntTitle').value.trim(),msg=$('ntMsg').value.trim(),url=$('ntUrl').value.trim();
+    if(!getTok()){ntMsg('اكتب مفتاح GitHub الأول في تبويب "المفتاح والتشغيل".',false);return}
+    if(!title||!msg){ntMsg('اكتب العنوان والنص.',false);return}
+    if(url&&!/^https?:\/\//i.test(url)){ntMsg('الرابط لازم يبدأ بـ https://',false);return}
+    if(Date.now()-ntLast<60000){ntMsg('استنى دقيقة قبل ما تبعت تنبيه تاني.',false);return}
+    if(!confirm('هتبعت التنبيه ده لكل المستخدمين:\n\n'+title+'\n'+msg+'\n\nمتأكد؟'))return;
+    var btn=$('ntSend');btn.disabled=true;ntMsg('جاري إرسال الأمر…',true);
+    var wf='notify.yml';
+    lastRunId(wf).catch(function(){return -1}).then(function(beforeId){
+      return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wf+'/dispatches',{
+        method:'POST',
+        headers:Object.assign({'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},hdr()),
+        body:JSON.stringify({ref:'main',inputs:{title:title,message:msg,url:url}})
+      }).then(function(r){
+        if(r.status!==204){
+          return r.json().catch(function(){return {}}).then(function(j){
+            if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية تشغيل Actions.');
+            if(r.status===404)throw new Error('ملف notify.yml مش موجود في .github/workflows على فرع main.');
+            throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
+          });
+        }
+        ntLast=Date.now();
+        if(beforeId<0){ntMsg('تم إرسال أمر التنبيه (تعذّر التأكد من نتيجة التنفيذ، راجع تبويب Actions).',true);return}
+        ntMsg('تم إرسال الأمر، بانتظار نتيجة الإرسال…',true);
+        return waitRun(wf,beforeId,24).then(function(w){
+          if(w.done&&w.ok){ntMsg('تم إرسال التنبيه بنجاح ('+cairoNow()+' بتوقيت القاهرة).',true);$('ntTitle').value='';$('ntMsg').value='';$('ntUrl').value='';return}
+          if(w.done)throw new Error('فشل إرسال التنبيه ('+(w.conclusion||'')+'). افتح تبويب Actions لمعرفة السبب'+(w.url?': '+w.url:'')+'.');
+          if(w.unknown){ntMsg('تم إرسال الأمر (تعذّر التأكد من النتيجة، راجع تبويب Actions).',true);return}
+          ntMsg('الأمر لسه شغّال. راجع تبويب Actions بعد دقيقة.',false);
+        });
+      });
+    }).catch(function(e){ntMsg(e.message||'تعذّر الاتصال بـ GitHub',false)}).then(function(){btn.disabled=false});
+  }
+  $('ntSend').addEventListener('click',sendNotif);
 
   function adsMsg(t,ok){var m=$('adsMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function saveAds(){
@@ -1100,7 +1155,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   setHint();
   updateGold24Calc();
   bkLoadAuto();
-  var ADMIN_PAGES = ['auth', 'prices', 'banks', 'social', 'news', 'ads'];
+  var ADMIN_PAGES = ['auth', 'prices', 'banks', 'social', 'news', 'ads', 'notify'];
   function setAdminPage(pageKey, keepScroll) {
     if (ADMIN_PAGES.indexOf(pageKey) === -1) pageKey = 'auth';
     Array.prototype.forEach.call(document.querySelectorAll('.admin-page'), function(el) {

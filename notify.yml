@@ -1,0 +1,45 @@
+name: send-notification
+
+# بيتشغّل من زر "إرسال التنبيه" في لوحة التحكم فقط (مفيش إرسال تلقائي).
+# محتاج Secrets: ONESIGNAL_APP_ID و ONESIGNAL_API_KEY
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "عنوان التنبيه"
+        required: true
+        type: string
+      message:
+        description: "نص التنبيه"
+        required: true
+        type: string
+      url:
+        description: "رابط يتفتح عند الضغط (اختياري)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: send-notification
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send
+        env:
+          ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
+          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
+          NOTIF_TITLE: ${{ inputs.title }}
+          NOTIF_MESSAGE: ${{ inputs.message }}
+          NOTIF_URL: ${{ inputs.url }}
+        run: python scripts/send_notification.py
