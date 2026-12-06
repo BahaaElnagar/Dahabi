@@ -260,6 +260,19 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <div class="hint">من AdMob: Apps &gt; تطبيقك &gt; Ad units &gt; Add ad unit &gt; Banner، وانسخ الـ Ad unit ID. بيتطبّق في الوضع الحقيقي فقط. تجاهله في وضع الاختبار.</div>
     <div class="hint" style="color:#f2bf2a">تنبيه: ممنوع تضغط على إعلاناتك الحقيقية بنفسك، لأن ده بيعرّض حساب AdMob للإيقاف. أثناء التجربة سيب الوضع "اختبار".</div>
     <div class="hint">معرّف التطبيق (App ID اللي بيبدأ بـ ca-app-pub-...~...) بيتحط مرة واحدة في ملف الأندرويد AndroidManifest.xml مش هنا.</div>
+    <div class="hint">مكان كل إعلان في التطبيق. لو سيبت الكود فاضي هيظهر مربع تجريبي مكتوب عليه اسم المكان. لو لصقت كود هيتعرض داخل إطار معزول. الأماكن الأعلى والداخلية بتظهر في المتصفح/PWA فقط، وفي تطبيق الأندرويد بيظهر بانر AdMob أسفل الشاشة فقط.</div>
+    <h2 style="margin-top:16px">بانر أعلى الصفحة (تحت الهيدر) (320×50)</h2>
+    <select id="adsOn_top"><option value="0">متوقف</option><option value="1">يظهر</option></select>
+    <label for="adsCode_top">كود الإعلان (اختياري، HTML أو سكريبت للتجربة)</label>
+    <textarea id="adsCode_top" rows="3" dir="ltr" maxlength="6000" placeholder="سيبه فاضي لعرض مربع تجريبي، أو الصق كود إعلان لتجربته"></textarea>
+    <h2 style="margin-top:16px">مستطيل داخل الصفحات (آخر صفحات الذهب والفضة والعملات والسبائك والأخبار) (300×250)</h2>
+    <select id="adsOn_inline"><option value="0">متوقف</option><option value="1">يظهر</option></select>
+    <label for="adsCode_inline">كود الإعلان (اختياري، HTML أو سكريبت للتجربة)</label>
+    <textarea id="adsCode_inline" rows="3" dir="ltr" maxlength="6000" placeholder="سيبه فاضي لعرض مربع تجريبي، أو الصق كود إعلان لتجربته"></textarea>
+    <h2 style="margin-top:16px">بانر أسفل الشاشة (320×50)</h2>
+    <select id="adsOn_bottom"><option value="0">متوقف</option><option value="1">يظهر</option></select>
+    <label for="adsCode_bottom">كود الإعلان (اختياري، HTML أو سكريبت للتجربة)</label>
+    <textarea id="adsCode_bottom" rows="3" dir="ltr" maxlength="6000" placeholder="سيبه فاضي لعرض مربع تجريبي، أو الصق كود إعلان لتجربته"></textarea>
     <button type="button" id="adsSave">حفظ إعدادات الإعلانات</button>
     <div class="msg" id="adsMsg"></div>
   </div>
@@ -475,7 +488,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
     $('adsSave').disabled=true;adsMsg('جاري الحفظ…',true);
     fetchLatest().then(function(x){
       var out=JSON.parse(JSON.stringify(x.cfg));
-      out.ads={enabled:enabled,test:test,bannerId:id};
+      var slots={};
+      ['top','inline','bottom'].forEach(function(k){slots[k]={on:$('adsOn_'+k).value==='1',code:$('adsCode_'+k).value.trim()}});
+      out.ads={enabled:enabled,test:test,bannerId:id,slots:slots};
       var body={message:'تحديث من لوحة التحكم: إعدادات الإعلانات',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
       return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
         return r.json().catch(function(){return {}}).then(function(j){return {r:r,j:j,out:out}});
@@ -568,6 +583,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
     $('adsEnabled').value=ad.enabled===true?'1':'0';
     $('adsMode').value=ad.test===false?'0':'1';
     $('adsBannerId').value=ad.bannerId||'';
+    ['top','inline','bottom'].forEach(function(k){
+      var sl=(ad.slots&&ad.slots[k])||{},on=(sl.on===undefined)?(k==='bottom'):(sl.on===true);
+      $('adsOn_'+k).value=on?'1':'0';$('adsCode_'+k).value=sl.code||'';
+    });
     $('youtubeUrl').placeholder=cfg.youtubeUrl?'الحالي: '+cfg.youtubeUrl:'https://youtube.com/@...';
   }
 
@@ -1081,7 +1100,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   setHint();
   updateGold24Calc();
   bkLoadAuto();
-  var ADMIN_PAGES = ['auth', 'prices', 'banks', 'social', 'news'];
+  var ADMIN_PAGES = ['auth', 'prices', 'banks', 'social', 'news', 'ads'];
   function setAdminPage(pageKey, keepScroll) {
     if (ADMIN_PAGES.indexOf(pageKey) === -1) pageKey = 'auth';
     Array.prototype.forEach.call(document.querySelectorAll('.admin-page'), function(el) {
