@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """يجيب الذهب والفضة والدولار من Twelve Data ويكتب market.json.
+- الفضة بتتجاب من gold-api.com (مجاني)، لأن Twelve Data المجاني مش بيدعم XAG/USD.
 - الذهب والفضة: إيقاف التحديث التلقائي يومي السبت والأحد، والجمعة بعد 5 مساءً بتوقيت نيويورك، وفترة الصيانة اليومية 5-6 مساءً.
 - الدولار: الأحد-الخميس من 07:00 صباحًا حتى 16:00 (4:00 عصرًا) بتوقيت القاهرة (متوقف الجمعة والسبت وبعد 16:00).
 - عند التشغيل اليدوي (FORCE=1 / workflow_dispatch) يعمل فورًا."""
@@ -32,6 +33,17 @@ def usd_open(now_utc):
         return False
     m = c.hour * 60 + c.minute
     return USD_START[0] * 60 + USD_START[1] <= m <= USD_END[0] * 60 + USD_END[1]
+
+
+def gold_api_price(sym):
+    """سعر الفضة من gold-api.com (مجاني بدون مفتاح). Twelve Data الخطة المجانية مش بتدعم XAG/USD."""
+    req = urllib.request.Request("https://api.gold-api.com/price/" + sym, headers={"User-Agent": "dahabi-market"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        j = json.loads(r.read().decode("utf-8"))
+    p = float(j.get("price"))
+    if not p > 0:
+        raise ValueError("سعر غير منطقي")
+    return p
 
 
 def get_prices(symbols, key):
@@ -76,10 +88,19 @@ def main():
     data = {k: old.get(k) for k in SYMBOLS if old.get(k)}
     stamp = now.isoformat(timespec="minutes")
 
-    try:
-        res = get_prices([SYMBOLS[k] for k in want], key)
-    except Exception as e:
-        sys.exit("فشل الاتصال: %s" % e)
+    # الفضة: من gold-api.com. الذهب والدولار: من Twelve Data
+    td_keys = [k for k in want if k != "xag"]
+    res = {}
+    if td_keys:
+        try:
+            res = get_prices([SYMBOLS[k] for k in td_keys], key)
+        except Exception as e:
+            sys.exit("فشل الاتصال: %s" % e)
+    if "xag" in want:
+        try:
+            res[SYMBOLS["xag"]] = (gold_api_price("XAG"), None)
+        except Exception as e:
+            res[SYMBOLS["xag"]] = (None, "gold-api: %s" % e)
 
     changed, failed = False, 0
     for k in want:
@@ -91,9 +112,13 @@ def main():
             new = dict(prev, ok=False)
         elif prev.get("price") == price:
             new = dict(prev, ok=True, checked=stamp)
+            if k == "xag":
+                new["source"] = "gold-api"
             changed = True
         else:
             new = {"price": price, "at": stamp, "checked": stamp, "ok": True}
+            if k == "xag":
+                new["source"] = "gold-api"
             changed = True
         data[k] = new
 
