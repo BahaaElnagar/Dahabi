@@ -9,7 +9,7 @@
 :root{--bg:#12100a;--panel:#1d1a10;--ink:#f6efd8;--muted:#a99f84;--gold:#f2bf2a;--line:#3a3220;--ok:#4ade80;--bad:#f87171}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
-.w{max-width:560px;margin:0 auto;padding:16px 14px 150px}
+.w{max-width:560px;margin:0 auto;padding:16px 14px 220px}
 h1{color:var(--gold);font-size:24px;margin:6px 0 14px}
 .secNav{position:sticky;top:0;z-index:35;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;background:rgba(29,26,16,.96);backdrop-filter:blur(8px);padding:8px;border-radius:12px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .secNav a{color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:700;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
@@ -88,6 +88,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .secNav button.nav-tab:hover{border-color:var(--gold);color:var(--gold)}
 .secNav button.nav-tab.active{background:var(--gold);color:#1a1405;border-color:var(--gold)}
 
+.chkRow{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.chkRow input[type="checkbox"]{width:20px;height:20px;margin:0;flex:none;accent-color:var(--gold)}
+.chkRow label{margin:0;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;flex:1}
+.adPreviewBox{margin-top:12px;padding:12px;border-radius:12px;border:1px dashed var(--gold);background:var(--bg)}
+.adPreviewTitle{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:8px}
+.mockBannerDemo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:linear-gradient(90deg,#2a220c,#1d180a);border:1px solid rgba(242,191,42,.35)}
+.mockBadge{display:inline-block;font-size:11px;font-weight:800;padding:2px 6px;border-radius:5px;background:var(--gold);color:#1a1405;margin-inline-end:6px}
+.mockMain{min-width:0;flex:1}
+.mockHeadline{font-size:14px;font-weight:800;color:var(--ink)}
+.mockSub{font-size:12px;color:var(--muted)}
+.mockCta{width:auto;margin:0;padding:8px 12px;font-size:13px;border-radius:8px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -100,6 +111,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <button type="button" class="nav-tab" data-page="banks">البنوك</button>
     <button type="button" class="nav-tab" data-page="social">الروابط والتواصل</button>
     <button type="button" class="nav-tab" data-page="news">الأخبار</button>
+    <button type="button" class="nav-tab" data-page="ads">الإعلانات</button>
   </nav>
 
   <div class="admin-page" data-page="auth">
@@ -121,7 +133,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <button type="button" class="sec" id="runRates">تحديث أسعار البنوك الآن (rates.yml)</button>
     <div class="msg" id="wfMsg"></div>
   </div>
-
   </div><!-- /auth -->
 
   <div class="admin-page is-hidden" data-page="prices">
@@ -169,7 +180,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <label>مصاريف السبيكة للجرام (بالعملة)</label>
     <input id="barFeePerGram" type="number" step="any" inputmode="decimal">
   </div>
-
   </div><!-- /prices -->
 
   <div class="admin-page is-hidden" data-page="banks">
@@ -189,7 +199,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <button class="sec" id="clearNbe" type="button">مسح التعديلات اليدوية</button>
     <div class="hint" id="bkClearHint"></div>
   </div>
-
   </div><!-- /banks -->
 
   <div class="admin-page is-hidden" data-page="social">
@@ -203,7 +212,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <input id="contactKey" type="text" dir="ltr" autocomplete="off" placeholder="الصق المفتاح اللي وصلك على الإيميل">
     <div class="hint">من web3forms.com اكتب إيميلك واضغط Create Access Key، هيوصلك المفتاح على الإيميل. المفتاح ده ليس سرّي، وبيخلّي رسائل الزوار توصل لإيميلك من غير ما الإيميل يظهر في التطبيق. سيبه فاضي لو عايز توقف النموذج.</div>
   </div>
-
   </div><!-- /social -->
 
   <div class="admin-page is-hidden" data-page="news">
@@ -246,6 +254,67 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <button class="sec" id="nReload" type="button">تحديث القائمة</button>
   </div>
   </div><!-- /news -->
+
+  <div class="admin-page is-hidden" data-page="ads">
+  <div class="card" id="adsCard">
+    <h2>٦) اختبار الإعلانات والبانر السفلي (AdMob)</h2>
+    <div class="hint">ودجات اختبارية لتجربة بانر أسفل الشاشة كأنك مشترك في AdMob قبل ربط المعرّفات النهائية أو رفع التطبيق.</div>
+
+    <div class="chkRow">
+      <input type="checkbox" id="adEnabled" checked>
+      <label for="adEnabled">تفعيل عرض البانر الإعلاني السفلي</label>
+    </div>
+
+    <label for="adMode">وضع التشغيل والاختبار</label>
+    <select id="adMode">
+      <option value="mock">محاكاة بانر سفلي AdMob (تجريبي)</option>
+      <option value="admob_test">أكواد AdMob الاختبارية الرسمية</option>
+      <option value="custom_html">كود HTML / بانر مخصص</option>
+    </select>
+
+    <label for="adPreset">قالب بانر سفلي جاهز للتجربة</label>
+    <select id="adPreset">
+      <option value="gold">بانر ١: تحديثات الذهب عيار ٢١ و٢٤ لحظة بلحظة</option>
+      <option value="fx">بانر ٢: مقارنة أسعار الدولار والعملات في البنوك</option>
+      <option value="alert">بانر ٣: تنبيهات فورية عند تحرك الأسعار</option>
+    </select>
+
+    <div class="grid">
+      <div>
+        <label for="adTitle">عنوان البانر (اختياري)</label>
+        <input id="adTitle" type="text" maxlength="90" placeholder="مثال: عروض وتنبيهات سوق الذهب">
+      </div>
+      <div>
+        <label for="adCta">نص الزر (CTA)</label>
+        <input id="adCta" type="text" maxlength="25" placeholder="مثال: عرض الآن">
+      </div>
+    </div>
+
+    <label for="adUrl">رابط الضغط عند النقر على البانر (اختياري)</label>
+    <input id="adUrl" type="url" inputmode="url" dir="ltr" placeholder="https://example.com">
+
+    <label for="adAppId">AdMob App ID</label>
+    <input id="adAppId" type="text" dir="ltr" autocomplete="off" placeholder="ca-app-pub-3940256099942544~3347511713">
+
+    <label for="adBannerId">Banner Ad Unit ID</label>
+    <input id="adBannerId" type="text" dir="ltr" autocomplete="off" placeholder="ca-app-pub-3940256099942544/9214589741">
+
+    <label for="adInterstitialId">Interstitial Ad Unit ID (اختياري)</label>
+    <input id="adInterstitialId" type="text" dir="ltr" autocomplete="off" placeholder="ca-app-pub-3940256099942544/1033173712">
+
+    <label for="adCustomHtml">ودجة كود HTML / بانر مخصص</label>
+    <textarea id="adCustomHtml" rows="4" dir="ltr" placeholder="<div style='padding:8px;text-align:center'>كود بانر تجريبي</div>"></textarea>
+
+    <div class="adPreviewBox">
+      <div class="adPreviewTitle">معاينة البانر السفلي داخل اللوحة</div>
+      <div id="adAdminPreview"></div>
+    </div>
+
+    <button type="button" id="adSaveLocal">حفظ وتطبيق إعدادات الإعلان فورًا</button>
+    <button type="button" class="sec" id="adResetDefault">استعادة القيم الافتراضية للاختبار</button>
+    <div class="msg" id="adMsg"></div>
+  </div>
+  </div><!-- /ads -->
 </div><!-- /w -->
 
 <div class="fixedBar" id="bottomBar">
@@ -324,6 +393,90 @@ button:disabled{opacity:.5;cursor:not-allowed}
   };
   var BK={};
   var bkCur='nbe',LAST=null,AUTO=null;
+
+  var AD_STORAGE_KEY='dahabi_admob_test_cfg';
+  var AD_PRESETS={
+    gold:{title:'متابعة أسعار الذهب عيار ٢١ و٢٤ لحظة بلحظة',sub:'حاسبة السبائك والزكاة متاحة',cta:'تصفح الأسعار',url:'#gold'},
+    fx:{title:'أسعار الدولار والعملات في البنوك المصرية',sub:'مقارنة فورية للشراء والبيع',cta:'عرض العملات',url:'#fx'},
+    alert:{title:'إعلان اختباري AdMob • بانر سفلي',sub:'اختبار عرض الإعلانات قبل النشر',cta:'اكتشف المزيد',url:'#bars'}
+  };
+  var DEFAULT_AD={
+    enabled:true,
+    mode:'mock',
+    preset:'gold',
+    title:'',
+    cta:'',
+    url:'',
+    appId:'ca-app-pub-3940256099942544~3347511713',
+    bannerId:'ca-app-pub-3940256099942544/9214589741',
+    interstitialId:'ca-app-pub-3940256099942544/1033173712',
+    customHtml:''
+  };
+
+  function adMsg(t,ok){var m=$('adMsg');if(!m)return;m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+  function readAdForm(){
+    var p=$('adPreset')?$('adPreset').value:'gold';
+    var pr=AD_PRESETS[p]||AD_PRESETS.gold;
+    return {
+      enabled:$('adEnabled')?!!$('adEnabled').checked:true,
+      mode:$('adMode')?$('adMode').value:'mock',
+      preset:p,
+      title:($('adTitle')?$('adTitle').value.trim():'')||pr.title,
+      sub:pr.sub,
+      cta:($('adCta')?$('adCta').value.trim():'')||pr.cta,
+      url:($('adUrl')?$('adUrl').value.trim():'')||pr.url,
+      appId:($('adAppId')?$('adAppId').value.trim():'')||DEFAULT_AD.appId,
+      bannerId:($('adBannerId')?$('adBannerId').value.trim():'')||DEFAULT_AD.bannerId,
+      interstitialId:($('adInterstitialId')?$('adInterstitialId').value.trim():'')||DEFAULT_AD.interstitialId,
+      customHtml:$('adCustomHtml')?$('adCustomHtml').value:''
+    };
+  }
+  function fillAdForm(cfg){
+    var d=Object.assign({},DEFAULT_AD,cfg||{});
+    if($('adEnabled'))$('adEnabled').checked=d.enabled!==false;
+    if($('adMode'))$('adMode').value=d.mode||'mock';
+    if($('adPreset'))$('adPreset').value=d.preset||'gold';
+    if($('adTitle'))$('adTitle').value=cfg&&cfg.title?cfg.title:'';
+    if($('adCta'))$('adCta').value=cfg&&cfg.cta?cfg.cta:'';
+    if($('adUrl'))$('adUrl').value=cfg&&cfg.url?cfg.url:'';
+    if($('adAppId'))$('adAppId').value=d.appId||DEFAULT_AD.appId;
+    if($('adBannerId'))$('adBannerId').value=d.bannerId||DEFAULT_AD.bannerId;
+    if($('adInterstitialId'))$('adInterstitialId').value=d.interstitialId||DEFAULT_AD.interstitialId;
+    if($('adCustomHtml'))$('adCustomHtml').value=d.customHtml||'';
+    renderAdAdminPreview();
+  }
+  function renderAdAdminPreview(){
+    var box=$('adAdminPreview');if(!box)return;
+    var d=readAdForm();
+    if(!d.enabled){
+      box.innerHTML='<div class="hint">البانر السفلي متوقف حاليًا (Enabled = false).</div>';
+      return;
+    }
+    if(d.mode==='custom_html'&&d.customHtml.trim()){
+      box.innerHTML=d.customHtml;
+      return;
+    }
+    var tagText=d.mode==='admob_test'?'إعلان AdMob اختباري':'محاكاة AdMob';
+    var unitText=d.mode==='admob_test'?d.bannerId:'TEST-BOTTOM-BANNER';
+    box.innerHTML=
+      '<div class="mockBannerDemo">'+
+      '<div class="mockMain">'+
+      '<div class="mockHeadline"><span class="mockBadge">'+tagText+'</span>'+escapeHtml(d.title)+'</div>'+
+      '<div class="mockSub" dir="ltr">'+escapeHtml(unitText)+'</div>'+
+      '</div>'+
+      '<button type="button" class="mockCta">'+escapeHtml(d.cta)+'</button>'+
+      '</div>';
+  }
+  function escapeHtml(s){
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function saveAdConfig(silent){
+    var d=readAdForm();
+    try{localStorage.setItem(AD_STORAGE_KEY,JSON.stringify(d))}catch(e){}
+    renderAdAdminPreview();
+    if(!silent)adMsg('تم حفظ إعدادات الإعلان وتطبيقها محليًا على هذا الجهاز.',true);
+  }
+
   function getAllFxMap(){
     var map=Object.assign({},FXN);
     var meta=(AUTO&&AUTO.currenciesMeta)||{};
@@ -415,8 +568,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
     try{var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),o={};
       p.forEach(function(x){o[x.type]=x.value});return o.day+'-'+o.month+'-'+o.year+' '+o.hour+':'+o.minute}catch(e){return new Date().toISOString()}
   }
-  function mark(id){touched[id]=true;$(id).classList.add('chg');updateGold24Calc()}
-  function unmarkAll(){touched={};Object.keys(allIds()).forEach(function(k){$(k).classList.remove('chg')});updateGold24Calc()}
+  function mark(id){touched[id]=true;if($(id))$(id).classList.add('chg');updateGold24Calc()}
+  function unmarkAll(){touched={};Object.keys(allIds()).forEach(function(k){if($(k))$(k).classList.remove('chg')});updateGold24Calc()}
   function allIds(){var o={};Object.keys(TOP).forEach(function(k){o[k]=1});Object.keys(MAN).forEach(function(k){o[k]=1});Object.keys(URLS).forEach(function(k){o[k]=1});Object.keys(BK).forEach(function(k){o[k]=1});return o}
 
   function num(id){
@@ -428,7 +581,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
   }
 
   function effectiveVal(id,fallback){
-    var v=$(id).value.trim();
+    var el=$(id);
+    var v=el?el.value.trim():'';
     if(v!==''){
       var n=parseFloat(v);
       if(isFinite(n)&&n>=0)return n;
@@ -477,15 +631,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
   function showCurrent(cfg){
     var m=cfg.manual||{};
     Object.keys(MAN).forEach(function(k){
-      var v=m[k];$('c_'+k).textContent='الحالي: '+((v===null||v===undefined)?'تلقائي':v);
+      var v=m[k];if($('c_'+k))$('c_'+k).textContent='الحالي: '+((v===null||v===undefined)?'تلقائي':v);
     });
     Object.keys(TOP).forEach(function(k){
-      $(k).placeholder=(cfg[k]===null||cfg[k]===undefined)?'':'الحالي: '+cfg[k];
+      if($(k))$(k).placeholder=(cfg[k]===null||cfg[k]===undefined)?'':'الحالي: '+cfg[k];
     });
     LAST=cfg;bkRefresh();updateGold24Calc();
-    $('contactKey').placeholder=cfg.contactKey?'الحالي: '+String(cfg.contactKey).slice(0,8)+'…':'الصق المفتاح اللي وصلك على الإيميل';
-    $('facebookUrl').placeholder=cfg.facebookUrl?'الحالي: '+cfg.facebookUrl:'https://facebook.com/...';
-    $('youtubeUrl').placeholder=cfg.youtubeUrl?'الحالي: '+cfg.youtubeUrl:'https://youtube.com/@...';
+    if($('contactKey'))$('contactKey').placeholder=cfg.contactKey?'الحالي: '+String(cfg.contactKey).slice(0,8)+'…':'الصق المفتاح اللي وصلك على الإيميل';
+    if($('facebookUrl'))$('facebookUrl').placeholder=cfg.facebookUrl?'الحالي: '+cfg.facebookUrl:'https://facebook.com/...';
+    if($('youtubeUrl'))$('youtubeUrl').placeholder=cfg.youtubeUrl?'الحالي: '+cfg.youtubeUrl:'https://youtube.com/@...';
   }
 
   function r4(v){return String(Math.round(v*10000)/10000)}
@@ -622,7 +776,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
   function save(){
     consumeTokInput();
-    if(!Object.keys(touched).length){msg('ما غيّرتش أي خانة.',false);return}
+    saveAdConfig(true);
+    if(!Object.keys(touched).length){msg('تم حفظ إعدادات الإعلانات محليًا. (لا توجد تغييرات أخرى في config.json)',true);return}
     var edits;
     try{
       edits={};
@@ -665,7 +820,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
       if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
       unmarkAll();
-      Object.keys(allIds()).forEach(function(k){$(k).value=''});
+      Object.keys(allIds()).forEach(function(k){if($(k))$(k).value=''});
       showCurrent(y.out);setHint();
       msg('تم حفظ: '+y.names.join('، ')+'. باقي الإعدادات زي ما هي. التطبيق هيقرا التغيير خلال دقائق.',true);
     }).catch(function(e){msg(e.message||'تعذّر الاتصال',false)}).then(function(){$('save').disabled=false});
@@ -712,7 +867,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     Object.keys(BK).forEach(function(k){delete touched[k];$(k).value='';$(k).classList.remove('chg')});
     bkCur=$('bkSel').value;bkRefresh();
   });
-
 
   function nvVideo(u){
     var m;
@@ -994,10 +1148,28 @@ button:disabled{opacity:.5;cursor:not-allowed}
   $('save').onclick=save;
   $('reload').onclick=function(){load(false).catch(function(){})};
 
+  ['adEnabled','adMode','adPreset','adTitle','adCta','adUrl','adAppId','adBannerId','adInterstitialId','adCustomHtml'].forEach(function(id){
+    var el=$(id);if(!el)return;
+    el.addEventListener('input',renderAdAdminPreview);
+    el.addEventListener('change',renderAdAdminPreview);
+  });
+  if($('adSaveLocal'))$('adSaveLocal').onclick=function(){saveAdConfig(false)};
+  if($('adResetDefault'))$('adResetDefault').onclick=function(){
+    try{localStorage.removeItem(AD_STORAGE_KEY)}catch(e){}
+    fillAdForm(DEFAULT_AD);
+    adMsg('تمت استعادة القيم الافتراضية للاختبار.',true);
+  };
+
   setHint();
   updateGold24Calc();
   bkLoadAuto();
-  var ADMIN_PAGES = ['auth', 'prices', 'banks', 'social', 'news'];
+  (function(){
+    var savedAd=null;
+    try{savedAd=JSON.parse(localStorage.getItem(AD_STORAGE_KEY)||'null')}catch(e){}
+    fillAdForm(savedAd||DEFAULT_AD);
+  })();
+
+  var ADMIN_PAGES = ['auth', 'prices', 'banks', 'social', 'news', 'ads'];
   function setAdminPage(pageKey, keepScroll) {
     if (ADMIN_PAGES.indexOf(pageKey) === -1) pageKey = 'auth';
     Array.prototype.forEach.call(document.querySelectorAll('.admin-page'), function(el) {
