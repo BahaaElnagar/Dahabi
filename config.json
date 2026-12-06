@@ -127,5 +127,10 @@
         "code": ""
       }
     }
+  },
+  "liveWidgets": {
+    "gold": true,
+    "silver": true,
+    "fx": true
   }
 }

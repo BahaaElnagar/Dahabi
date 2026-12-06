@@ -276,6 +276,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <select id="adsOn_bottom"><option value="0">متوقف</option><option value="1">يظهر</option></select>
     <label for="adsCode_bottom">كود الإعلان (اختياري، HTML أو سكريبت للتجربة)</label>
     <textarea id="adsCode_bottom" rows="3" dir="ltr" maxlength="6000" placeholder="سيبه فاضي لعرض مربع تجريبي، أو الصق كود إعلان لتجربته"></textarea>
+    <h2 style="margin-top:18px">أزرار الشارت المباشر (ذهب / فضة / دولار)</h2>
+    <div class="hint">تحكم في إظهار أو إخفاء أزرار «ذهب مباشر» و«فضة مباشر» و«دولار مباشر» داخل التطبيق في أي وقت (مثلًا قبل المراجعة).</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0 6px">
+      <button type="button" class="sec" id="lwToggle_gold" data-lw="gold">ذهب مباشر: ظاهر</button>
+      <button type="button" class="sec" id="lwToggle_silver" data-lw="silver">فضة مباشر: ظاهر</button>
+      <button type="button" class="sec" id="lwToggle_fx" data-lw="fx">دولار مباشر: ظاهر</button>
+    </div>
+    <div style="margin-bottom:14px"><button type="button" class="sec" id="lwSave">حفظ حالة أزرار المباشر</button></div>
     <button type="button" id="adsSave">حفظ إعدادات الإعلانات</button>
     <div class="msg" id="adsMsg"></div>
   </div>
@@ -578,6 +586,58 @@ button:disabled{opacity:.5;cursor:not-allowed}
     }).catch(function(e){adsMsg(e.message||'تعذّر الاتصال',false)}).then(function(){$('adsSave').disabled=false});
   }
   $('adsSave').addEventListener('click',saveAds);
+  var LW_LABELS={gold:'ذهب مباشر',silver:'فضة مباشر',fx:'دولار مباشر'};
+  var LW_STATE={gold:true,silver:true,fx:true};
+  function renderLwButtons(){
+    ['gold','silver','fx'].forEach(function(k){
+      var b=$('lwToggle_'+k);if(!b)return;
+      var on=LW_STATE[k]!==false;
+      b.textContent=LW_LABELS[k]+': '+(on?'ظاهر':'مخفي');
+      b.style.borderColor=on?'#2e7d32':'#b71c1c';
+      b.style.opacity=on?'1':'0.75';
+    });
+  }
+  function syncLiveWidgetsUi(lw){
+    LW_STATE={
+      gold:!(lw&&lw.gold===false),
+      silver:!(lw&&lw.silver===false),
+      fx:!(lw&&lw.fx===false)
+    };
+    renderLwButtons();
+  }
+  ['gold','silver','fx'].forEach(function(k){
+    var b=$('lwToggle_'+k);
+    if(b)b.addEventListener('click',function(){
+      LW_STATE[k]=!(LW_STATE[k]!==false);
+      renderLwButtons();
+      adsMsg('تم تبديل «'+LW_LABELS[k]+'» إلى '+(LW_STATE[k]?'ظاهر':'مخفي')+' — اضغط "حفظ حالة أزرار المباشر" لنشره.',true);
+    });
+  });
+  function saveLiveWidgets(){
+    consumeTokInput();
+    if($('lwSave'))$('lwSave').disabled=true;
+    adsMsg('جاري حفظ حالة أزرار المباشر…',true);
+    fetchLatest().then(function(x){
+      var out=JSON.parse(JSON.stringify(x.cfg));
+      out.liveWidgets={
+        gold:LW_STATE.gold!==false,
+        silver:LW_STATE.silver!==false,
+        fx:LW_STATE.fx!==false
+      };
+      var body={message:'تحديث من لوحة التحكم: إظهار/إخفاء أزرار الشارت المباشر',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+        return r.json().catch(function(){return {}}).then(function(j){return {r:r,j:j,out:out}});
+      });
+    }).then(function(y){
+      if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. اضغط حفظ تاني.');
+      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
+      LAST=y.out;
+      adsMsg('تم حفظ حالة أزرار المباشر بنجاح.',true);
+    }).catch(function(e){adsMsg(e.message||'تعذّر الاتصال',false)}).then(function(){if($('lwSave'))$('lwSave').disabled=false});
+  }
+  if($('lwSave'))$('lwSave').addEventListener('click',saveLiveWidgets);
+  renderLwButtons();
 
   function cairoNow(){
     try{var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),o={};
@@ -662,6 +722,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       $('adsOn_'+k).value=on?'1':'0';$('adsCode_'+k).value=sl.code||'';
     });
     $('youtubeUrl').placeholder=cfg.youtubeUrl?'الحالي: '+cfg.youtubeUrl:'https://youtube.com/@...';
+    syncLiveWidgetsUi(cfg.liveWidgets);
   }
 
   function r4(v){return String(Math.round(v*10000)/10000)}

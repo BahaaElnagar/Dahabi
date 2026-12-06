@@ -448,7 +448,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 (function(){
   'use strict';
   var OZ = 31.1035;
-  var CFG = {defaultCurrency:'EGP',goldSellPremiumPct:0,goldSpreadPct:0.86,silverSellPremiumPct:0,silverSpreadPct:3.8,barFeePerGram:0,manual:{},refreshSeconds:300};
+  var CFG = {defaultCurrency:'EGP',goldSellPremiumPct:0,goldSpreadPct:0.86,silverSellPremiumPct:0,silverSpreadPct:3.8,barFeePerGram:0,manual:{},refreshSeconds:300,liveWidgets:{gold:true,silver:true,fx:true}};
   var S = {cur:'EGP',tab:'gold',metal:'gold',kind:'bar',weight:1,xau:null,xag:null,rates:null,ratesAt:0,at:0,silverAt:0,live:false};
   var GOLD_BARS=[1,2.5,5,10,20,31.1,50,100,116.65,250,500,1000];
   var SILVER_BARS=[1,5,10,15.55,31.1,50,100,250,500,1000];
@@ -548,6 +548,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         setSocial(c.facebookUrl,c.youtubeUrl);ls('ckey',c.contactKey||'');
         ls('social',{fb:c.facebookUrl||'',yt:c.youtubeUrl||''});
         syncManualTimestampsFromConfig(CFG);
+        applyLiveWidgets();
         applyAds();
       }).catch(function(){}),
       loadMarket()
@@ -1221,7 +1222,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   Array.prototype.forEach.call(document.querySelectorAll('[data-live]'),function(btn){
     btn.addEventListener('click',function(){
       var k=btn.getAttribute('data-live');
-      if(!WIDGET_META[k])return;
+      if(!WIDGET_META[k]||!liveWidgetEnabled(k))return;
       LIVE_STATE.kind=k;
       setTab('live');
     });
@@ -1273,6 +1274,21 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   })();
 
 
+  function liveWidgetEnabled(k){
+    var lw=CFG&&CFG.liveWidgets;
+    if(!lw||typeof lw!=='object')return true;
+    return lw[k]!==false;
+  }
+  function applyLiveWidgets(){
+    var map={gold:'goldLiveSec',silver:'silverLiveSec',fx:'fxLiveSec'};
+    Object.keys(map).forEach(function(k){
+      var sec=$(map[k]);
+      if(sec)sec.classList.toggle('hide',!liveWidgetEnabled(k));
+    });
+    if(S.tab==='live'&&!liveWidgetEnabled(LIVE_STATE.kind)){
+      returnFromLive();
+    }
+  }
   // صفحة الودجت المباشر المنفصلة: الذهب (OANDA:XAUUSD)، الفضة (OANDA:XAGUSD)، الدولار (FX_IDC:USDEGP)
   var WIDGET_META={
     gold:{title:'ذهب مباشر',symbol:'OANDA:XAUUSD',tvUrl:'https://www.tradingview.com/symbols/XAUUSD/',tvLabel:'شارت XAUUSD من TradingView',note:'الشارت للعرض فقط ومصدره TradingView، وسعره بالدولار للأونصة العالمية، فممكن يختلف عن أسعار الذهب المصري في التطبيق. وليس نصيحة استثمارية.'},
@@ -1590,7 +1606,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       return A.showBanner({adId:useId,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:testing});
     }).catch(function(){adsStarted=false});
   }
-  loadNews();setInterval(loadNews,10*60*1000);
+  applyLiveWidgets();loadNews();setInterval(loadNews,10*60*1000);
   refresh();
   setInterval(function(){refresh()},Math.max(30,CFG.refreshSeconds)*1000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
