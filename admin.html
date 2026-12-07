@@ -14,11 +14,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe
 .w{max-width:560px;margin:0 auto;padding:16px 14px 150px}
 h1{color:var(--gold);font-size:24px;margin:6px 0 14px}
 .secNav{position:sticky;top:0;z-index:35;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;background:rgba(29,26,16,.96);backdrop-filter:blur(8px);padding:8px;border-radius:12px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.secNav a{color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:700;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.secNav a:hover{border-color:var(--gold);color:var(--gold)}
 .card{scroll-margin-top:68px;background:var(--panel);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid rgba(242,191,42,.12)}
 h2{font-size:16px;margin:0 0 6px}
 label{display:block;font-size:13.5px;color:var(--muted);margin:12px 0 3px}
 input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
 input:focus{outline:2px solid var(--gold)}
+textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;resize:vertical;line-height:1.7}
+textarea:focus{outline:2px solid var(--gold)}
+select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
 .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
 .fr{display:flex;gap:8px;align-items:stretch}
 .fr input{flex:1;min-width:0}
@@ -26,7 +31,7 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--gold
 button.sec{background:transparent;color:var(--gold);border:1px solid var(--gold)}
 button.mini{width:auto;margin:0;padding:0 14px;font-size:14px;font-weight:600;background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:10px;white-space:nowrap}
 button:disabled{opacity:.5;cursor:not-allowed}
-.msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;display:none;word-break:break-word}
+.msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;display:none}
 .msg.ok{display:block;background:#12301f;color:var(--ok)}
 .msg.bad{display:block;background:#3b1c1c;color:#fecaca}
 .fixedBar{position:fixed;left:0;right:0;bottom:0;background:rgba(18,16,10,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px 12px;z-index:40}
@@ -41,7 +46,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .secNav button.nav-tab{color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:700;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);cursor:pointer;margin-top:0;width:auto}
 .secNav button.nav-tab:hover{border-color:var(--gold);color:var(--gold)}
 .secNav button.nav-tab.active{background:var(--gold);color:#1a1405;border-color:var(--gold)}
-.statusBox{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:13px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -80,7 +84,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
         <button type="button" class="mini" id="cfTokenToggle" title="إظهار / إخفاء الرمز">إظهار</button>
       </div>
       <button type="button" class="sec" id="cfTokenSave">حفظ رمز التحديث</button>
-      <div class="statusBox" id="cfTokenStatus">حالة الرمز: غير محفوظ بعد</div>
       <div class="hint" id="cfTokenHint">بيتحفظ على جهازك بس داخل المتصفح ومش بيتبعت لـ GitHub.</div>
       <div class="msg" id="cfTokenMsg"></div>
       <button type="button" id="runMarket">تحديث الذهب والفضة والدولار الآن (Worker)</button>
@@ -90,25 +93,25 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
 
   <div class="admin-page is-hidden" data-page="prices">
-    <div class="card"><h2>٢) الأسعار والهوامش</h2><div class="hint">قسم الأسعار والهوامش جاهز.</div></div>
+    <div class="card"><h2>٢) الأسعار والهوامش</h2><div class="hint">افتح هذا التبويب لتعديل الأسعار والهوامش.</div></div>
   </div>
   <div class="admin-page is-hidden" data-page="banks">
-    <div class="card"><h2>أسعار البنوك (يدوي)</h2><div class="hint">قسم أسعار البنوك جاهز.</div></div>
+    <div class="card"><h2>أسعار البنوك (يدوي)</h2><div class="hint">افتح هذا التبويب لتعديل أسعار البنوك.</div></div>
   </div>
   <div class="admin-page is-hidden" data-page="social">
-    <div class="card"><h2>٤) روابط التواصل والرسائل</h2><div class="hint">قسم الروابط والتواصل جاهز.</div></div>
+    <div class="card"><h2>٤) روابط التواصل والرسائل</h2><div class="hint">افتح هذا التبويب لتعديل الروابط.</div></div>
   </div>
   <div class="admin-page is-hidden" data-page="news">
-    <div class="card"><h2>٥) أخبار الذهب</h2><div class="hint">قسم الأخبار جاهز.</div></div>
+    <div class="card"><h2>٥) أخبار الذهب</h2><div class="hint">افتح هذا التبويب لإدارة الأخبار.</div></div>
   </div>
   <div class="admin-page is-hidden" data-page="ads">
-    <div class="card"><h2>٦) الإعلانات (AdMob)</h2><div class="hint">قسم الإعلانات جاهز.</div></div>
+    <div class="card"><h2>٦) الإعلانات (AdMob)</h2><div class="hint">افتح هذا التبويب لإدارة الإعلانات.</div></div>
   </div>
   <div class="admin-page is-hidden" data-page="live">
-    <div class="card"><h2>٧) أزرار الشارت المباشر</h2><div class="hint">قسم الشارت المباشر جاهز.</div></div>
+    <div class="card"><h2>٧) أزرار الشارت المباشر</h2><div class="hint">افتح هذا التبويب للتحكم في أزرار الشارت المباشر.</div></div>
   </div>
   <div class="admin-page is-hidden" data-page="notify">
-    <div class="card"><h2>٨) إرسال تنبيه للمستخدمين</h2><div class="hint">قسم التنبيهات جاهز.</div></div>
+    <div class="card"><h2>٨) إرسال تنبيه للمستخدمين</h2><div class="hint">افتح هذا التبويب لإرسال التنبيهات.</div></div>
   </div>
 </div>
 
@@ -125,181 +128,255 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <script>
 (function(){
-  try{
-    var WORKER_URL='https://dahabi-prices.shahedalyoum-e76.workers.dev';
-    var STORAGE_KEY='dahabi_cf_admin_token';
-    var memToken='';
+  'use strict';
+  var OWNER='BahaaElnagar',REPO='Dahabi',PATH='config.json';
+  var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+PATH;
+  var WORKER_URL='https://dahabi-prices.shahedalyoum-e76.workers.dev';
+  var STORAGE_KEY='dahabi_cf_admin_token';
+  var $=function(id){return document.getElementById(id)};
 
-    function byId(id){return document.getElementById(id);}
-    function cairoNow(){
-      try{return new Date().toLocaleString('ar-EG',{timeZone:'Africa/Cairo'});}
-      catch(e){return new Date().toISOString();}
-    }
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function getTok(){try{return (localStorage.getItem('gh_token')||'').trim()}catch(e){return ''}}
+  function setTok(t){try{localStorage.setItem('gh_token',String(t||'').trim())}catch(e){}}
+  function hdr(){return {'Authorization':'Bearer '+getTok(),'Accept':'application/vnd.github+json'}}
+  function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,''))))}
+  function enc(s){return btoa(unescape(encodeURIComponent(s)))}
+  function cairoNow(){
+    try{return new Date().toLocaleString('ar-EG',{timeZone:'Africa/Cairo'})}
+    catch(e){return new Date().toISOString()}
+  }
 
-    function getToken(){
-      try{var a=localStorage.getItem(STORAGE_KEY);if(a&&a.trim())return a.trim();}catch(e){}
-      try{var b=sessionStorage.getItem(STORAGE_KEY);if(b&&b.trim())return b.trim();}catch(e){}
-      return memToken||'';
-    }
-
-    function saveTokenValue(val){
-      var clean=String(val||'').trim();
-      memToken=clean;
-      try{
-        if(clean)localStorage.setItem(STORAGE_KEY,clean);
-        else localStorage.removeItem(STORAGE_KEY);
-      }catch(e){}
-      try{
-        if(clean)sessionStorage.setItem(STORAGE_KEY,clean);
-        else sessionStorage.removeItem(STORAGE_KEY);
-      }catch(e){}
-      return clean;
-    }
-
-    function setBoxMsg(elId,text,isOk){
-      var el=byId(elId);
-      if(!el)return;
-      el.className='msg '+(isOk?'ok':'bad');
-      el.style.display='block';
-      el.textContent=text;
-    }
-
-    function updateStatus(){
-      var tok=getToken();
-      var st=byId('cfTokenStatus');
-      if(!st)return;
-      if(tok){
-        var last4=tok.length>4?tok.slice(-4):tok;
-        st.textContent='حالة الرمز: محفوظ وجاهز (••••'+last4+')';
-      }else{
-        st.textContent='حالة الرمز: غير محفوظ بعد';
-      }
-    }
-
-    function handleSaveToken(){
-      var inp=byId('cfAdminToken');
-      var typed=inp?String(inp.value||'').trim():'';
-      var current=getToken();
-      var chosen=typed||current;
-      if(!chosen){
-        setBoxMsg('cfTokenMsg','اكتب رمز ADMIN_TOKEN الأول في الخانة ثم اضغط حفظ رمز التحديث.',false);
-        return '';
-      }
-      saveTokenValue(chosen);
-      if(inp){
-        inp.value='';
-        inp.type='password';
-        var tog=byId('cfTokenToggle');
-        if(tog)tog.textContent='إظهار';
-      }
-      updateStatus();
-      setBoxMsg('cfTokenMsg','تم حفظ رمز التحديث بنجاح.',true);
-      return getToken();
-    }
-
-    function triggerWorker(kind,label,btn){
-      var inp=byId('cfAdminToken');
-      var tok=(inp&&String(inp.value||'').trim())?handleSaveToken():getToken();
-      if(!tok){
-        setBoxMsg('wfMsg','اكتب رمز ADMIN_TOKEN الأول واضغط حفظ رمز التحديث.',false);
-        return;
-      }
-      var oldText=btn?btn.textContent:'';
-      if(btn){btn.disabled=true;btn.textContent='جاري التحديث عبر Worker…';}
-      setBoxMsg('wfMsg','جاري إرسال طلب التحديث إلى Cloudflare Worker…',true);
-
-      fetch(WORKER_URL+'/refresh?kind='+encodeURIComponent(kind),{
-        method:'POST',
-        headers:{
-          'Authorization':'Bearer '+tok
-        }
-      }).then(function(res){
-        return res.text().then(function(txt){
-          var data=null;
-          try{data=txt?JSON.parse(txt):{};}catch(e){data=null;}
-          if(!res.ok){
-            var detail=(data&&(data.error||data.message))||(txt&&txt.slice(0,160))||('كود '+res.status);
-            throw new Error('فشل ('+res.status+'): '+detail);
-          }
-          if(data&&data.ok===false){
-            throw new Error(data.error||data.message||'فشل التحديث');
-          }
-          setBoxMsg('wfMsg','تم '+label+' بنجاح عبر Cloudflare Worker: '+cairoNow(),true);
-        });
-      }).catch(function(err){
-        setBoxMsg('wfMsg',(err&&err.message)?err.message:'تعذّر الاتصال بـ Worker',false);
-      }).finally(function(){
-        if(btn){btn.disabled=false;btn.textContent=oldText;}
-      });
-    }
-
-    document.addEventListener('click',function(ev){
-      var btn=ev.target&&ev.target.closest?ev.target.closest('button'):null;
-      if(!btn)return;
-
-      if(btn.id==='cfTokenSave'){
-        ev.preventDefault();
-        handleSaveToken();
-      }else if(btn.id==='cfTokenToggle'){
-        ev.preventDefault();
-        var i1=byId('cfAdminToken');
-        if(i1){
-          if(i1.type==='password'){i1.type='text';btn.textContent='إخفاء';}
-          else{i1.type='password';btn.textContent='إظهار';}
-        }
-      }else if(btn.id==='runMarket'){
-        ev.preventDefault();
-        triggerWorker('market','تحديث الذهب والفضة والدولار',btn);
-      }else if(btn.id==='runRates'){
-        ev.preventDefault();
-        triggerWorker('banks','تحديث البنوك والعملات',btn);
-      }else if(btn.id==='tokToggle'){
-        ev.preventDefault();
-        var i2=byId('tok');
-        if(i2){
-          if(i2.type==='password'){i2.type='text';btn.textContent='إخفاء';}
-          else{i2.type='password';btn.textContent='إظهار';}
-        }
-      }else if(btn.id==='tokActivate'){
-        ev.preventDefault();
-        var i3=byId('tok');
-        var v=i3?String(i3.value||'').trim():'';
-        if(!v){setBoxMsg('tokMsg','اكتب مفتاح GitHub الأول.',false);return;}
-        try{localStorage.setItem('gh_token',v);}catch(e){}
-        if(i3){i3.value='';i3.type='password';}
-        var t2=byId('tokToggle');if(t2)t2.textContent='إظهار';
-        setBoxMsg('tokMsg','تم حفظ مفتاح GitHub على هذا الجهاز.',true);
-      }else if(btn.id==='save'){
-        ev.preventDefault();
-        setBoxMsg('msg','تم حفظ الإعدادات المحلية. لتشغيل التحديث المباشر استخدم أزرار Cloudflare Worker في الأعلى.',true);
-      }else if(btn.id==='reload'){
-        ev.preventDefault();
-        updateStatus();
-        setBoxMsg('msg','تم تحديث حالة اللوحة والرمز المحفوظ.',true);
-      }else if(btn.classList.contains('nav-tab')){
-        ev.preventDefault();
-        var page=btn.getAttribute('data-page');
-        var tabs=document.querySelectorAll('#adminPageNav .nav-tab');
-        for(var k=0;k<tabs.length;k++)tabs[k].classList.remove('active');
-        btn.classList.add('active');
-        var pages=document.querySelectorAll('.admin-page');
-        for(var p=0;p<pages.length;p++){
-          var isMatch=pages[p].getAttribute('data-page')===page;
-          if(isMatch)pages[p].classList.remove('is-hidden');
-          else pages[p].classList.add('is-hidden');
-        }
-      }
-    },true);
-
-    updateStatus();
-  }catch(fatalErr){
-    var fallback=document.getElementById('cfTokenMsg')||document.getElementById('msg');
-    if(fallback){
-      fallback.className='msg bad';
-      fallback.style.display='block';
-      fallback.textContent='خطأ في تشغيل سكربت الصفحة: '+(fatalErr&&fatalErr.message?fatalErr.message:fatalErr);
+  function getCfToken(){
+    try{return (localStorage.getItem(STORAGE_KEY)||'').trim()}catch(e){return ''}
+  }
+  function setCfToken(t){
+    try{
+      var clean=String(t||'').trim();
+      if(clean)localStorage.setItem(STORAGE_KEY,clean);
+      else localStorage.removeItem(STORAGE_KEY);
+      return true;
+    }catch(e){
+      return false;
     }
   }
+  function showCfTokenMsg(text,ok){
+    var m=$('cfTokenMsg');
+    if(!m)return;
+    m.className='msg '+(ok?'ok':'bad');
+    m.style.display='block';
+    m.textContent=text;
+  }
+  function updateCfTokenHint(){
+    var h=$('cfTokenHint');
+    if(!h)return;
+    var existing=getCfToken();
+    if(existing){
+      h.textContent='رمز ADMIN_TOKEN محفوظ على هذا الجهاز (الطول: '+existing.length+' حرف). لتغييره اكتب الجديد واضغط "حفظ رمز التحديث".';
+    }else{
+      h.textContent='بيتحفظ على جهازك بس داخل المتصفح ومش بيتبعت لـ GitHub.';
+    }
+  }
+  function saveCfTokenFromInput(){
+    var inp=$('cfAdminToken');
+    var raw=inp?inp.value.trim():'';
+    var existing=getCfToken();
+    var target=raw||existing;
+    if(!target){
+      showCfTokenMsg('اكتب رمز ADMIN_TOKEN أولًا في الخانة ثم اضغط "حفظ رمز التحديث".',false);
+      if(inp)inp.focus();
+      return '';
+    }
+    var saved=setCfToken(target);
+    if(!saved){
+      showCfTokenMsg('تعذّر حفظ الرمز في المتصفح (تحقق من إعدادات التخزين المحلي).',false);
+      return '';
+    }
+    if(inp){
+      inp.value='';
+      inp.type='password';
+      if($('cfTokenToggle'))$('cfTokenToggle').textContent='إظهار';
+    }
+    updateCfTokenHint();
+    showCfTokenMsg(raw?'تم حفظ رمز التحديث الجديد على هذا الجهاز بنجاح.':'تم تأكيد رمز التحديث المحفوظ على هذا الجهاز.',true);
+    return getCfToken();
+  }
+
+  function showWfMsg(text,ok){
+    var m=$('wfMsg');
+    if(!m)return;
+    m.className='msg '+(ok?'ok':'bad');
+    m.style.display='block';
+    m.textContent=text;
+  }
+  function showBarMsg(text,ok){
+    var m=$('msg');
+    if(!m)return;
+    m.className='msg '+(ok?'ok':'bad');
+    m.style.display='block';
+    m.textContent=text;
+  }
+
+  function fetchLatest(){
+    var h={'Accept':'application/vnd.github+json'};
+    if(getTok())h['Authorization']='Bearer '+getTok();
+    return fetch(API+'?t='+Date.now(),{headers:h,cache:'no-store'}).then(function(r){
+      if(!r.ok)throw new Error('تعذّر قراءة config.json ('+r.status+')');
+      return r.json();
+    }).then(function(j){
+      return {cfg:JSON.parse(dec(j.content)),sha:j.sha};
+    });
+  }
+  function stampKind(kind){
+    if(!getTok())return Promise.resolve();
+    var nowIso=new Date().toISOString();
+    return fetchLatest().then(function(x){
+      var out=JSON.parse(JSON.stringify(x.cfg));
+      out.manualTimestamps=out.manualTimestamps||{};
+      if(kind==='market'){out.manualTimestamps.gold=nowIso;out.manualTimestamps.silver=nowIso}
+      else{out.manualTimestamps.banks=nowIso}
+      var body={message:'تحديث طابع الوقت ('+kind+')',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)});
+    }).catch(function(){});
+  }
+
+  function callWorkerRefresh(kind,token){
+    var target=kind==='market'?'/refresh/market':'/refresh/banks';
+    var headers={
+      'Content-Type':'application/json',
+      'Authorization':'Bearer '+token,
+      'X-Admin-Token':token
+    };
+    return fetch(WORKER_URL+target,{
+      method:'POST',
+      headers:headers,
+      body:JSON.stringify({scope:kind,force:true})
+    }).then(function(r){
+      if(r.status===404){
+        return fetch(WORKER_URL+'/refresh',{
+          method:'POST',
+          headers:headers,
+          body:JSON.stringify({scope:kind,kind:kind,force:true})
+        });
+      }
+      return r;
+    }).then(function(r){
+      return r.text().then(function(txt){
+        var parsed=null;
+        try{parsed=txt?JSON.parse(txt):{}}catch(e){parsed=null}
+        if(!r.ok){
+          var errMsg=(parsed&&(parsed.error||parsed.message))||(txt&&txt.slice(0,180))||('خطأ '+r.status);
+          if(r.status===401||r.status===403)throw new Error('رمز ADMIN_TOKEN غير صحيح أو مرفوض ('+r.status+').');
+          throw new Error('فشل التحديث عبر Worker ('+r.status+'): '+errMsg);
+        }
+        if(parsed&&parsed.ok===false){
+          throw new Error(parsed.error||parsed.message||'فشل التحديث من الـ Worker');
+        }
+        return parsed||{ok:true};
+      });
+    });
+  }
+
+  function runWorkerKind(kind,label,btn){
+    var token=saveCfTokenFromInput();
+    if(!token){
+      showWfMsg('اكتب رمز ADMIN_TOKEN أولًا في خانة رمز التحديث السري واضغط "حفظ رمز التحديث".',false);
+      return;
+    }
+    var orig=btn.textContent;
+    btn.disabled=true;
+    btn.textContent='جاري التحديث عبر Worker…';
+    showWfMsg('جاري إرسال طلب التحديث إلى Cloudflare Worker…',true);
+    callWorkerRefresh(kind,token).then(function(){
+      return stampKind(kind).then(function(){
+        showWfMsg('تم '+label+' بنجاح عبر Cloudflare Worker: '+cairoNow()+' (توقيت القاهرة).',true);
+      });
+    }).catch(function(e){
+      showWfMsg(e&&e.message?e.message:'تعذّر الاتصال بـ Cloudflare Worker',false);
+    }).then(function(){
+      btn.disabled=false;
+      btn.textContent=orig;
+    });
+  }
+
+  function initEvents(){
+    if($('cfTokenToggle')){
+      $('cfTokenToggle').addEventListener('click',function(){
+        var inp=$('cfAdminToken');
+        if(!inp)return;
+        if(inp.type==='password'){inp.type='text';this.textContent='إخفاء';}
+        else{inp.type='password';this.textContent='إظهار';}
+      });
+    }
+    if($('cfTokenSave')){
+      $('cfTokenSave').addEventListener('click',function(e){
+        e.preventDefault();
+        saveCfTokenFromInput();
+      });
+    }
+    if($('cfAdminToken')){
+      $('cfAdminToken').addEventListener('keydown',function(e){
+        if(e.key==='Enter'){
+          e.preventDefault();
+          saveCfTokenFromInput();
+        }
+      });
+    }
+    if($('runMarket')){
+      $('runMarket').addEventListener('click',function(){
+        runWorkerKind('market','تحديث الذهب والفضة والدولار',this);
+      });
+    }
+    if($('runRates')){
+      $('runRates').addEventListener('click',function(){
+        runWorkerKind('rates','تحديث البنوك والعملات',this);
+      });
+    }
+    if($('tokToggle')){
+      $('tokToggle').addEventListener('click',function(){
+        var inp=$('tok');
+        if(!inp)return;
+        if(inp.type==='password'){inp.type='text';this.textContent='إخفاء';}
+        else{inp.type='password';this.textContent='إظهار';}
+      });
+    }
+    if($('tokActivate')){
+      $('tokActivate').addEventListener('click',function(){
+        var v=$('tok')?$('tok').value.trim():'';
+        var m=$('tokMsg');
+        if(!v){
+          if(m){m.className='msg bad';m.style.display='block';m.textContent='اكتب المفتاح أولًا.';}
+          return;
+        }
+        setTok(v);
+        $('tok').value='';
+        $('tok').type='password';
+        if($('tokToggle'))$('tokToggle').textContent='إظهار';
+        if(m){m.className='msg ok';m.style.display='block';m.textContent='تم حفظ المفتاح وتفعيل اللوحة.';}
+      });
+    }
+    if($('reload')){
+      $('reload').addEventListener('click',function(){
+        fetchLatest().then(function(){
+          showBarMsg('تم تحميل الإعدادات الحالية.',true);
+        }).catch(function(e){
+          showBarMsg(e&&e.message?e.message:'تعذّر تحميل الإعدادات',false);
+        });
+      });
+    }
+    document.querySelectorAll('#adminPageNav .nav-tab').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var page=this.getAttribute('data-page');
+        document.querySelectorAll('#adminPageNav .nav-tab').forEach(function(b){b.classList.remove('active')});
+        this.classList.add('active');
+        document.querySelectorAll('.admin-page').forEach(function(p){
+          p.classList.toggle('is-hidden',p.getAttribute('data-page')!==page);
+        });
+      });
+    });
+  }
+
+  initEvents();
+  updateCfTokenHint();
 })();
 </script>
 </body>
