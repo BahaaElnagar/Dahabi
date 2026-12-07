@@ -9,4 +9,4 @@ crons = ["*/15 * * * *"]
 # بعد ما تعمل KV namespace من لوحة Cloudflare، حط الـ id هنا
 [[kv_namespaces]]
 binding = "PRICES"
-id = "ضع_معرف_KV_هنا"
+id = "22a0dbd19b3041f3a0b7df289faed46f"
