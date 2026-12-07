@@ -509,20 +509,10 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   function fetchMetal(sym){
     return getJSON('https://api.gold-api.com/price/'+sym).then(function(j){
       var p=parseFloat(j.price);if(!(p>0))throw new Error('bad');return p;
-    }).catch(function(e){
-      if(sym!=='XAU')throw e;
-      return getJSON('https://xaus.com/api/v1/spot').then(function(j){
-        var p=parseFloat(j.spot_usd_oz);if(!(p>0))throw new Error('bad');return p;
-      });
     });
   }
-  function fetchRates(){
-    if(S.rates&&Date.now()-S.ratesAt<6*3600*1000)return Promise.resolve();
-    return getJSON('https://open.er-api.com/v6/latest/USD').then(function(j){
-      if(j.result!=='success')throw new Error('fx');
-      S.rates=j.rates;S.ratesAt=Date.now();
-    });
-  }
+  // الذهب والدولار: من Twelve Data فقط (عن طريق market.json). الفضة: gold-api (من السكريبت، والتطبيق احتياطي).
+  // العملات من البنوك: من دليلك (bank-rates.json).
   // ---- الأسعار الأساسية: market.json (بيتحدّث كل 15 دقيقة من Twelve Data عن طريق GitHub Actions) ----
   var FRESH_MS=45*60*1000;
   function usdWindow(){          // نفس نافذة السكريبت: الأحد-الخميس 9:00-16:00 بتوقيت القاهرة
@@ -562,7 +552,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         var e=mp(M,key),age=e?Date.now()-Date.parse(e.checked||e.at):Infinity;
         var eTs=e?(Date.parse(e.checked||e.at)||ghUpdatedAt||0):0;
         var setNewest=function(ts){if(key==='xau')newestGold=Math.max(newestGold,ts);else newestSilver=Math.max(newestSilver,ts)};
-        if(e&&(closed||(age<FRESH_MS&&e.ok!==false))){S[key]=e.price;setNewest(eTs);return Promise.resolve()}
+        if(e&&(key==='xau'||closed||(age<FRESH_MS&&e.ok!==false))){S[key]=e.price;setNewest(eTs);return Promise.resolve()}
+        if(key==='xau'){if(!S[key])errs.push(label);return Promise.resolve()}
         if(closed&&S[key])return Promise.resolve();
         return fetchMetal(sym).then(function(p){S[key]=p;if(key==='xau')usedGoldFallback=true;else usedSilverFallback=true},function(){
           if(e){S[key]=e.price;setNewest(eTs)}
@@ -575,7 +566,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         S.ratesAt=Date.parse(u.at||u.checked)||ghUpdatedAt||Date.now();
         pUsd=Promise.resolve();
       }else{
-        pUsd=fetchRates().catch(function(){if(!S.rates)errs.push('سعر الصرف')});
+        if(!S.rates)errs.push('سعر الصرف');
+        pUsd=Promise.resolve();
       }
       return Promise.all([metal('xau','XAU','الذهب'),metal('xag','XAG','الفضة'),pUsd]);
     }).then(function(){
@@ -584,9 +576,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       var manSilverTs=ls('manualSilverAt')||0;
       var nowTs=Date.now();
       var pickStamp=function(manTs,srcTs,usedFb,prevTs){
-        if(manTs && (!srcTs || manTs >= srcTs))return manTs;
-        if(usedFb)return nowTs;
-        if(srcTs)return srcTs;
+        // أحدث وقت بين: التحديث اليدوي، آخر فحص للمصدر، ووقت الجلب المباشر الحالي (لو اتستخدم)
+        var best=Math.max(manTs||0,srcTs||0,usedFb?nowTs:0);
+        if(best)return best;
         if(ghUpdatedAt)return ghUpdatedAt;
         if(prevTs)return prevTs;
         return nowTs;
