@@ -10,10 +10,10 @@
   "manual": {
     "usdRate": null,
     "xauUsd": null,
-    "gold24SellPerGram": null,
+    "gold24SellPerGram": 6765,
     "silver999SellPerGram": 82,
     "xagUsd": null,
-    "gold24BuyPerGram": null,
+    "gold24BuyPerGram": 6720,
     "silver999BuyPerGram": 80
   },
   "facebookUrl": "https://www.facebook.com/shahedegy/",
