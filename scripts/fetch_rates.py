@@ -3,7 +3,7 @@
 - يعمل تلقائيًا: الأحد-الخميس من 07:00 صباحًا حتى 16:00 (4:00 عصرًا) بتوقيت القاهرة.
 - متوقف تلقائيًا: الجمعة والسبت، وبعد 16:00، وقبل 07:00.
 - عند التشغيل اليدوي (FORCE=1 / workflow_dispatch) يعمل فورًا في أي وقت.
-- يكتب جميع أسعار البنوك والعملات في bank-rates.json من دليلك فقط."""
+- يحدّث usdEgp داخل market.json أيضًا إذا كان متاحًا."""
 import datetime
 import json
 import os
@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "bank-rates.json"
+MARKET_OUT = ROOT / "market.json"
 FEED_URL = (os.environ.get("DALEELAK_FEED_URL") or "https://getdaleelak.com/api/v1/feed.json").strip()
 
 CAIRO_TZ = ZoneInfo("Africa/Cairo")
@@ -191,15 +192,70 @@ def main():
         print("لم يتم العثور على أسعار عملات صالحة في رد دليلك", file=sys.stderr)
         sys.exit(1)
 
+    prev_payload = {}
+    if OUT.exists():
+        try:
+            prev_payload = json.loads(OUT.read_text(encoding="utf-8"))
+            if not isinstance(prev_payload, dict):
+                prev_payload = {}
+        except Exception:
+            prev_payload = {}
+
+    today_cairo = now_cairo.strftime("%Y-%m-%d")
+    prev_day = prev_payload.get("dayKey")
+    prev_open = prev_payload.get("dayOpen") if isinstance(prev_payload.get("dayOpen"), dict) else {}
+    prev_banks = prev_payload.get("banks") if isinstance(prev_payload.get("banks"), dict) else {}
+
+    day_open = {}
+    for slug, b_info in banks.items():
+        b_rates = b_info.get("rates") or {}
+        old_b_open = prev_open.get(slug) if (prev_day == today_cairo and isinstance(prev_open.get(slug), dict)) else {}
+        old_b_rates = ((prev_banks.get(slug) or {}).get("rates") or {}) if isinstance(prev_banks.get(slug), dict) else {}
+        day_open[slug] = {}
+        for code, pair in b_rates.items():
+            sell_now = pair[1] if isinstance(pair, list) and len(pair) >= 2 and sane_price(pair[1]) else None
+            if sell_now is None:
+                continue
+            if prev_day == today_cairo and sane_price(old_b_open.get(code)):
+                day_open[slug][code] = float(old_b_open[code])
+            else:
+                old_pair = old_b_rates.get(code)
+                old_sell = old_pair[1] if isinstance(old_pair, list) and len(old_pair) >= 2 and sane_price(old_pair[1]) else None
+                day_open[slug][code] = float(old_sell) if old_sell is not None else float(sell_now)
+
     out_payload = {
         "source": "daleelak",
         "creditUrl": "https://getdaleelak.com/",
         "updatedAt": feed_updated or now_utc_iso,
         "fetchedAt": now_utc_iso,
+        "dayKey": today_cairo,
+        "dayOpen": day_open,
         "currenciesMeta": currencies_meta,
         "banks": banks,
     }
     OUT.write_text(json.dumps(out_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    usd_sell = None
+    for preferred in ("nbe", "banquemisr", "cbe"):
+        r_usd = ((banks.get(preferred) or {}).get("rates") or {}).get("USD")
+        if isinstance(r_usd, list) and len(r_usd) >= 2 and isinstance(r_usd[1], (int, float)) and r_usd[1] > 0:
+            usd_sell = float(r_usd[1])
+            break
+
+    if usd_sell and MARKET_OUT.exists():
+        try:
+            mkt = json.loads(MARKET_OUT.read_text(encoding="utf-8"))
+            if isinstance(mkt, dict):
+                mkt["usdEgp"] = {
+                    "price": usd_sell,
+                    "source": "daleelak",
+                    "at": feed_updated or now_utc_iso,
+                    "checked": now_utc_iso,
+                    "ok": True,
+                }
+                MARKET_OUT.write_text(json.dumps(mkt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        except Exception as e:
+            print("تنبيه: تعذر تحديث usdEgp في market.json:", e, file=sys.stderr)
 
     print(f"تم تحديث {len(banks)} بنك من دليلك بنجاح.")
 
