@@ -969,7 +969,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     });
     [['nbe','البنك الأهلي المصري']].forEach(function(o){
       var c=CFG[o[0]];
-      if(c&&c.rates)banks[o[0]]={name:c.name||o[1],updated:c.updated,ok:true,rates:c.rates};
+      if(!banks[o[0]]&&c&&c.rates)banks[o[0]]={name:c.name||o[1],updated:c.updated,ok:true,rates:c.rates};
     });
     var h='',any=false;
     Object.keys(ALWAYS).forEach(function(k){if(!banks[k])banks[k]={name:ALWAYS[k],ok:true,rates:{}}});
