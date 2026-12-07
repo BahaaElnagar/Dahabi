@@ -511,7 +511,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   var NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
   var DATA_BASE=NATIVE?'https://bahaaelnagar.github.io/Dahabi/':'';
   // رابط الـ Worker على Cloudflare (الأسعار والبنوك). سيبه فاضي لو لسه ما اتفعّلش: التطبيق هيقرأ من الملفات.
-  var API_BASE='';
+  var API_BASE='https://dahabi-prices.shahedalyoum-e76.workers.dev/';
   function getData(name){
     var q=name+'?t='+Date.now();
     if(!API_BASE)return getJSON(q);
