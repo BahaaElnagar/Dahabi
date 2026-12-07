@@ -988,26 +988,48 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   function neutralChangeHtml(){
     return '<span class="fx-chg flat"><span class="fx-tri" aria-hidden="true">-</span></span>';
   }
+  // يحفظ "آخر سعر إغلاق/آخر سعر معروف" لكل يوم في localStorage بحيث:
+  // - اليوم الحالي: يتم تحديث lastClose لليوم باستمرار بآخر سعر وصل، والمقارنة تتم أمام سعر إغلاق اليوم السابق (prevDayClose) إن وجد.
+  // - لو لم يكن هناك سجل ليوم سابق (أول تشغيل)، يُسجّل السعر الحالي كـ lastClose لليوم الحالي ويُعرض "-" حتى يأتي اليوم التالي أو يتغير السعر المسجل.
   function dayChangeHtml(bankKey, curCode, sellVal){
     if(!(typeof sellVal==='number'&&isFinite(sellVal)&&sellVal>0)){
       return neutralChangeHtml();
     }
-    var dayKey=getCairoDayKey();
-    var storeKey='dahabi_fx_day_'+dayKey;
-    var baseMap={};
-    try{baseMap=JSON.parse(localStorage.getItem(storeKey)||'{}')||{};}catch(e){baseMap={};}
+    var todayKey=getCairoDayKey();
+    var histKey='dahabi_fx_close_history_v1';
+    var hist={};
+    try{hist=JSON.parse(localStorage.getItem(histKey)||'{}')||{};}catch(e){hist={};}
     var pairKey=bankKey+'_'+curCode;
-    var srvOpen=(FX.data&&FX.data.dayKey===dayKey&&FX.data.dayOpen&&FX.data.dayOpen[bankKey])?FX.data.dayOpen[bankKey][curCode]:null;
-    var baseVal=(typeof srvOpen==='number'&&isFinite(srvOpen)&&srvOpen>0)?srvOpen:baseMap[pairKey];
-    if(!(typeof baseVal==='number'&&isFinite(baseVal)&&baseVal>0)){
-      baseMap[pairKey]=sellVal;
-      try{localStorage.setItem(storeKey,JSON.stringify(baseMap));}catch(e){}
+    var entry=hist[pairKey]||{}; // { day: 'YYYY-MM-DD', close: number, prevClose: number|null }
+
+    if(!entry.day){
+      // أول مرة يُسجّل فيها هذا الزوج: نسجل إغلاق اليوم الحالي ولا نعرض نسبة مقارنة بيوم سابق غير موجود
+      entry={day:todayKey,close:sellVal,prevClose:null};
+      hist[pairKey]=entry;
+      try{localStorage.setItem(histKey,JSON.stringify(hist));}catch(e){}
       return neutralChangeHtml();
     }
-    if(baseMap[pairKey]!==baseVal){
-      baseMap[pairKey]=baseVal;
-      try{localStorage.setItem(storeKey,JSON.stringify(baseMap));}catch(e){}
+
+    if(entry.day!==todayKey){
+      // بدأ يوم جديد: سعر إغلاق اليوم السابق يصبح هو المرجع (prevClose)، وسعر اليوم الجديد يبدأ كـ close لليوم الحالي
+      var refPrev=(typeof entry.close==='number'&&isFinite(entry.close)&&entry.close>0)?entry.close:null;
+      entry={day:todayKey,close:sellVal,prevClose:refPrev};
+      hist[pairKey]=entry;
+      try{localStorage.setItem(histKey,JSON.stringify(hist));}catch(e){}
+    }else{
+      // نحن في نفس اليوم: نحدّث سعر الإغلاق الجاري لليوم الحالي بأحدث سعر متاح
+      if(entry.close!==sellVal){
+        entry.close=sellVal;
+        hist[pairKey]=entry;
+        try{localStorage.setItem(histKey,JSON.stringify(hist));}catch(e){}
+      }
     }
+
+    var baseVal=(typeof entry.prevClose==='number'&&isFinite(entry.prevClose)&&entry.prevClose>0)?entry.prevClose:null;
+    if(!baseVal){
+      return neutralChangeHtml();
+    }
+
     var diff=sellVal-baseVal;
     var pct=(diff/baseVal)*100;
     if(!isFinite(pct)||Math.abs(diff)<1e-6){
