@@ -48,27 +48,12 @@ jobs:
           fi
 
           cp bank-rates.json /tmp/bank-rates.json 2>/dev/null || true
-          cp market.json /tmp/market.json 2>/dev/null || true
 
           for i in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
 
             [ -f /tmp/bank-rates.json ] && cp /tmp/bank-rates.json bank-rates.json
-
-            # ندمج سعر الدولار (usdEgp) فقط داخل market.json الأحدث،
-            # عشان ما نكتبش فوق أسعار الذهب والفضة اللي حدّثها market.yml في نفس الوقت
-            python3 - <<'PY'
-          import json, os
-          try:
-              mine = json.load(open('/tmp/market.json', encoding='utf-8'))
-              cur = json.load(open('market.json', encoding='utf-8')) if os.path.exists('market.json') else {}
-              if isinstance(mine, dict) and isinstance(cur, dict) and mine.get('usdEgp'):
-                  cur['usdEgp'] = mine['usdEgp']
-                  open('market.json', 'w', encoding='utf-8').write(json.dumps(cur, ensure_ascii=False, indent=2) + '\n')
-          except Exception as e:
-              print('market merge skipped:', e)
-          PY
 
             if git diff --quiet && git diff --staged --quiet; then
               echo "Already up to date with origin/main"
