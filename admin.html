@@ -192,10 +192,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <div class="admin-page is-hidden" data-page="news">
     <div class="card">
       <h2>٥) أخبار الذهب</h2>
-      <div class="hint">يتم تحميل الأخبار من ملف <code>news.json</code> داخل المستودع.</div>
+      <div class="hint">يتم تحميل وحفظ الأخبار في ملف <code>news.json</code> داخل المستودع.</div>
       <label for="newsJsonArea">محتوى news.json</label>
       <textarea id="newsJsonArea" rows="8" dir="ltr" placeholder='{"items":[]}'></textarea>
       <button type="button" class="sec" id="loadNewsBtn">تحميل news.json الحالي</button>
+      <button type="button" id="saveNewsBtn">حفظ news.json على GitHub</button>
     </div>
   </div>
 
@@ -249,6 +250,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   var memoryToken='';
   var currentCfg={};
   var currentSha='';
+  var currentNewsSha='';
   var $=function(id){return document.getElementById(id)};
 
   function getTok(){
@@ -517,10 +519,48 @@ button:disabled{opacity:.5;cursor:not-allowed}
       if(!r.ok)throw new Error('تعذّر قراءة news.json ('+r.status+')');
       return r.json();
     }).then(function(j){
+      currentNewsSha=j.sha||'';
       $('newsJsonArea').value=dec(j.content);
       showBarMsg('تم تحميل news.json بنجاح.',true);
     }).catch(function(e){
       showBarMsg(e&&e.message?e.message:'تعذّر تحميل news.json',false);
+    });
+  }
+
+  function saveNewsFile(){
+    if(!getTok()){
+      showBarMsg('احفظ مفتاح GitHub أولًا في قسم "المفتاح والتشغيل".',false);
+      return;
+    }
+    var raw=($('newsJsonArea').value||'').trim();
+    var parsed;
+    try{parsed=JSON.parse(raw);}catch(e){
+      showBarMsg('صيغة JSON في news.json غير صحيحة.',false);
+      return;
+    }
+    var ensureSha=currentNewsSha?Promise.resolve(currentNewsSha):fetch(NEWS_API+'?t='+Date.now(),{headers:hdr(),cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('تعذّر قراءة news.json ('+r.status+')');return r.json();})
+      .then(function(j){currentNewsSha=j.sha;return j.sha;});
+    ensureSha.then(function(sha){
+      var body={
+        message:'تحديث الأخبار (news.json)',
+        content:enc(JSON.stringify(parsed,null,2)+'\n'),
+        sha:sha,
+        branch:'main'
+      };
+      return fetch(NEWS_API,{
+        method:'PUT',
+        headers:Object.assign({'Content-Type':'application/json'},hdr()),
+        body:JSON.stringify(body)
+      }).then(function(r){
+        if(!r.ok)throw new Error('فشل حفظ news.json ('+r.status+')');
+        return r.json();
+      }).then(function(res){
+        if(res&&res.content&&res.content.sha)currentNewsSha=res.content.sha;
+        showBarMsg('تم حفظ news.json بنجاح على GitHub: '+cairoNow(),true);
+      });
+    }).catch(function(e){
+      showBarMsg(e&&e.message?e.message:'تعذّر حفظ news.json',false);
     });
   }
 
@@ -571,6 +611,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
         }
         return parsed||{ok:true};
       });
+    },function(netErr){
+      var detail=(netErr&&netErr.message)?(' ('+netErr.message+')'):'';
+      throw new Error('تعذّر الوصول إلى Cloudflare Worker'+detail+'. تحقق من إعدادات CORS في الـ Worker أو من اتصال الإنترنت.');
     });
   }
 
@@ -656,6 +699,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
     if(btn.id==='loadNewsBtn'){
       e.preventDefault();
       loadNewsFile();
+      return;
+    }
+    if(btn.id==='saveNewsBtn'){
+      e.preventDefault();
+      saveNewsFile();
       return;
     }
     if(btn.id==='save'){
