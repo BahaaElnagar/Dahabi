@@ -19,9 +19,6 @@ h2{font-size:16px;margin:0 0 6px}
 label{display:block;font-size:13.5px;color:var(--muted);margin:12px 0 3px}
 input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
 input:focus{outline:2px solid var(--gold)}
-textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;resize:vertical;line-height:1.7}
-textarea:focus{outline:2px solid var(--gold)}
-select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
 .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
 .fr{display:flex;gap:8px;align-items:stretch}
 .fr input{flex:1;min-width:0}
@@ -207,19 +204,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
         setBoxMsg('wfMsg','اكتب رمز ADMIN_TOKEN الأول واضغط حفظ رمز التحديث.',false);
         return;
       }
-      var endpoint=kind==='market'?'/refresh/market':'/refresh/banks';
       var oldText=btn?btn.textContent:'';
       if(btn){btn.disabled=true;btn.textContent='جاري التحديث عبر Worker…';}
-      setBoxMsg('wfMsg','جاري الاتصال بـ Cloudflare Worker…',true);
+      setBoxMsg('wfMsg','جاري إرسال طلب التحديث إلى Cloudflare Worker…',true);
 
-      fetch(WORKER_URL+endpoint,{
+      fetch(WORKER_URL+'/refresh?kind='+encodeURIComponent(kind),{
         method:'POST',
         headers:{
-          'Content-Type':'application/json',
-          'Authorization':'Bearer '+tok,
-          'X-Admin-Token':tok
-        },
-        body:JSON.stringify({scope:kind,force:true})
+          'Authorization':'Bearer '+tok
+        }
       }).then(function(res){
         return res.text().then(function(txt){
           var data=null;
@@ -259,7 +252,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
         triggerWorker('market','تحديث الذهب والفضة والدولار',btn);
       }else if(btn.id==='runRates'){
         ev.preventDefault();
-        triggerWorker('rates','تحديث البنوك والعملات',btn);
+        triggerWorker('banks','تحديث البنوك والعملات',btn);
       }else if(btn.id==='tokToggle'){
         ev.preventDefault();
         var i2=byId('tok');
