@@ -44,7 +44,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .fx-chg{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;line-height:1;direction:ltr;white-space:nowrap;min-height:14px}
 .fx-chg.up{color:var(--up)}
 .fx-chg.dn{color:var(--down)}
-.fx-chg svg{width:8px;height:8px;flex:0 0 8px}
+.fx-chg .fx-tri{font-size:8px;line-height:1;display:inline-block;flex:0 0 auto}
 .trow.hl .k{color:#3a2c06}
 .num{text-align:center}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -986,16 +986,18 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       baseMap[pairKey]=baseVal;
       try{localStorage.setItem(storeKey,JSON.stringify(baseMap));}catch(e){}
     }
-    var pct=((sellVal-baseVal)/baseVal)*100;
-    if(!isFinite(pct)||Math.abs(pct)<0.005){
+    var diff=sellVal-baseVal;
+    var pct=(diff/baseVal)*100;
+    if(!isFinite(pct)||Math.abs(diff)<1e-6){
       return '<span class="fx-chg"></span>';
     }
-    var isUp=pct>0;
+    var isUp=diff>0;
     var sign=isUp?'+':'';
+    var pctText=Math.abs(pct)<0.01?(isUp?'+0.01%':'-0.01%'):(sign+pct.toFixed(2)+'%');
     var tri=isUp
-      ?'<svg viewBox="0 0 10 10" aria-hidden="true"><polygon points="5,1 9.5,9 0.5,9" fill="currentColor"/></svg>'
-      :'<svg viewBox="0 0 10 10" aria-hidden="true"><polygon points="0.5,1 9.5,1 5,9" fill="currentColor"/></svg>';
-    return '<span class="fx-chg '+(isUp?'up':'dn')+'">'+tri+'<span>'+sign+pct.toFixed(2)+'%</span></span>';
+      ?'<span class="fx-tri" aria-hidden="true">▲</span>'
+      :'<span class="fx-tri" aria-hidden="true">▼</span>';
+    return '<span class="fx-chg '+(isUp?'up':'dn')+'">'+tri+'<span>'+pctText+'</span></span>';
   }
   function renderFx(){
     syncCurVisibility(S.tab);
