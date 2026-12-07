@@ -3,7 +3,7 @@
 - يعمل تلقائيًا: الأحد-الخميس من 07:00 صباحًا حتى 16:00 (4:00 عصرًا) بتوقيت القاهرة.
 - متوقف تلقائيًا: الجمعة والسبت، وبعد 16:00، وقبل 07:00.
 - عند التشغيل اليدوي (FORCE=1 / workflow_dispatch) يعمل فورًا في أي وقت.
-- يحدّث usdEgp داخل market.json أيضًا إذا كان متاحًا."""
+- يكتب جميع أسعار البنوك والعملات في bank-rates.json من دليلك فقط."""
 import datetime
 import json
 import os
@@ -15,7 +15,6 @@ from zoneinfo import ZoneInfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "bank-rates.json"
-MARKET_OUT = ROOT / "market.json"
 FEED_URL = (os.environ.get("DALEELAK_FEED_URL") or "https://getdaleelak.com/api/v1/feed.json").strip()
 
 CAIRO_TZ = ZoneInfo("Africa/Cairo")
@@ -201,28 +200,6 @@ def main():
         "banks": banks,
     }
     OUT.write_text(json.dumps(out_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-    usd_sell = None
-    for preferred in ("nbe", "banquemisr", "cbe"):
-        r_usd = ((banks.get(preferred) or {}).get("rates") or {}).get("USD")
-        if isinstance(r_usd, list) and len(r_usd) >= 2 and isinstance(r_usd[1], (int, float)) and r_usd[1] > 0:
-            usd_sell = float(r_usd[1])
-            break
-
-    if usd_sell and MARKET_OUT.exists():
-        try:
-            mkt = json.loads(MARKET_OUT.read_text(encoding="utf-8"))
-            if isinstance(mkt, dict):
-                mkt["usdEgp"] = {
-                    "price": usd_sell,
-                    "source": "daleelak",
-                    "at": feed_updated or now_utc_iso,
-                    "checked": now_utc_iso,
-                    "ok": True,
-                }
-                MARKET_OUT.write_text(json.dumps(mkt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        except Exception as e:
-            print("تنبيه: تعذر تحديث usdEgp في market.json:", e, file=sys.stderr)
 
     print(f"تم تحديث {len(banks)} بنك من دليلك بنجاح.")
 
