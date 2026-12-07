@@ -106,9 +106,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
   <div class="admin-page" data-page="auth">
     <div class="card" id="tokBox">
-      <h2>١) مفتاح الدخول (مرة واحدة)</h2>
+      <h2>١) رمز الدخول ADMIN_TOKEN (مرة واحدة)</h2>
       <div class="fr">
-        <input id="tok" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_...">
+        <input id="tok" type="password" dir="ltr" autocomplete="off" placeholder="ADMIN_TOKEN">
         <button type="button" class="mini" id="tokToggle" title="إظهار / إخفاء المفتاح">إظهار</button>
       </div>
       <button type="button" id="tokActivate">حفظ المفتاح وتشغيل اللوحة</button>
@@ -117,10 +117,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
     </div>
 
     <div class="card" id="actionsBox">
-      <h2>تحديث يدوي عبر GitHub Actions</h2>
-      <div class="hint">شغّل أي سير عمل مباشرة من لوحة التحكم دون الحاجة لفتح تبويب Actions.</div>
-      <button type="button" id="runMarket">تحديث الذهب والفضة والدولار الآن (market.yml)</button>
-      <button type="button" class="sec" id="runRates">تحديث البنوك والعملات الآن (rates.yml)</button>
+      <h2>تحديث يدوي (من Cloudflare)</h2>
+      <div class="hint">بيجيب الأسعار فورًا من الـ Worker ويحدّث وقت العرض.</div>
+      <button type="button" id="runMarket">تحديث الذهب والفضة والدولار الآن</button>
+      <button type="button" class="sec" id="runRates">تحديث البنوك والعملات الآن</button>
       <div class="msg" id="wfMsg"></div>
     </div>
   </div><!-- /auth -->
@@ -151,7 +151,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <button type="button" id="cfTokenRun">تشغيل Admin Token الآن</button>
 
       <div class="statusBox" id="cfTokenStatus">حالة الرمز: غير محفوظ بعد | حالة التفعيل: غير مفعل</div>
-      <div class="hint" id="cfTokenHint">بيتحفظ على جهازك بس داخل المتصفح ومش بيتبعت لـ GitHub.</div>
+      <div class="hint" id="cfTokenHint">بيتحفظ على جهازك بس داخل المتصفح.</div>
       <div class="msg" id="cfTokenMsg"></div>
     </div>
   </div><!-- /admintoken -->
@@ -324,7 +324,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <div class="admin-page is-hidden" data-page="notify">
     <div class="card" id="notifyCard">
       <h2>٨) إرسال تنبيه للمستخدمين</h2>
-      <div class="hint">بيبعت تنبيه Push لكل المشتركين في أي وقت عن طريق OneSignal. محتاج تكون ضفت السرّين ONESIGNAL_APP_ID و ONESIGNAL_API_KEY في GitHub (Settings &gt; Secrets and variables &gt; Actions)، ويكون التطبيق اتبنى بـ OneSignal عشان فيه مشتركين يستلموا.</div>
+      <div class="hint">بيبعت تنبيه Push لكل المشتركين في أي وقت عن طريق OneSignal. محتاج تكون ضفت السرّين ONESIGNAL_APP_ID و ONESIGNAL_API_KEY في الـ Worker على Cloudflare (Settings &gt; Variables and Secrets)، ويكون التطبيق اتبنى بـ OneSignal عشان فيه مشتركين يستلموا.</div>
       <label for="ntTitle">عنوان التنبيه</label>
       <input id="ntTitle" type="text" maxlength="80" placeholder="مثال: تحليل الذهب اليوم">
       <label for="ntMsg">نص التنبيه</label>
@@ -353,7 +353,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 (function(){
   'use strict';
   var OWNER='BahaaElnagar',REPO='Dahabi',PATH='config.json';
-  var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+PATH;
   var WORKER_URL='https://dahabi-prices.shahedalyoum-e76.workers.dev';
   var CF_TOKEN_KEY='dahabi_cf_admin_token';
   var CF_ENDPOINT_KEY='dahabi_cf_admin_endpoint';
@@ -453,22 +452,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
   var IDLE_MS=60*60*1000;
-  function touchActive(){try{localStorage.setItem('gh_token_at',String(Date.now()))}catch(e){}}
+  function touchActive(){try{localStorage.setItem('cf_token_at',String(Date.now()))}catch(e){}}
   function idleCheck(){
     try{
-      var t=localStorage.getItem('gh_token'),at=+localStorage.getItem('gh_token_at')||0;
+      var t=readCfToken(),at=+localStorage.getItem('cf_token_at')||0;
       if(t&&at&&Date.now()-at>IDLE_MS){
-        localStorage.removeItem('gh_token');localStorage.removeItem('gh_token_at');
+        writeCfToken('');localStorage.removeItem('cf_token_at');
         var m=$('tokMsg');
-        if(m){m.className='msg bad';m.textContent='اتمسح المفتاح من الجهاز بعد ساعة بدون نشاط. اكتبه تاني للدخول.'}
+        if(m){m.className='msg bad';m.textContent='اتمسح الرمز من الجهاز بعد ساعة بدون نشاط. اكتبه تاني للدخول.'}
         var h=$('tokHint');if(h)h.textContent='بيتحفظ على جهازك بس. ما تبعتوش لأي حد.';
+        refreshCfTokenUI();
         return true;
       }
     }catch(e){}
     return false;
   }
-  function getTok(){try{return (localStorage.getItem('gh_token')||'').trim()}catch(e){return ''}}
-  function setTok(t){try{localStorage.setItem('gh_token',String(t||'').trim());touchActive()}catch(e){}}
+  function getTok(){return readCfToken()}
+  function setTok(t){writeCfToken(String(t||'').trim());touchActive();refreshCfTokenUI()}
   function consumeTokInput(){
     var inp=$('tok');
     var v=inp?inp.value.trim():'';
@@ -481,7 +481,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
   }
   function tokMsg(t,ok){var m=$('tokMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function msg(t,ok){var m=$('msg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
-  function hdr(){return {'Authorization':'Bearer '+getTok(),'Accept':'application/vnd.github+json'}}
+  function hdr(){return {'Authorization':'Bearer '+getTok(),'Accept':'application/json'}}
+  function cfPut(store,body){
+    var data=JSON.parse(dec(body.content));
+    return fetch(WORKER_URL+'/admin/'+store,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+getTok()},body:JSON.stringify({rev:body.sha||0,data:data})});
+  }
   function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,''))))}
   function enc(s){return btoa(unescape(encodeURIComponent(s)))}
 
@@ -558,7 +562,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     if(hint){
       hint.textContent=tok
         ?'الرمز محفوظ محليًا. اضغط "تشغيل Admin Token الآن" لتفعيل واختبار الاتصال بالمسار المحدد.'
-        :'بيتحفظ على جهازك بس داخل المتصفح ومش بيتبعت لـ GitHub.';
+        :'بيتحفظ على جهازك بس داخل المتصفح.';
     }
   }
   function saveCfToken(){
@@ -649,69 +653,28 @@ button:disabled{opacity:.5;cursor:not-allowed}
       if(kind==='market'){out.manualTimestamps.gold=nowIso;out.manualTimestamps.silver=nowIso}
       else{out.manualTimestamps.banks=nowIso}
       var body={message:'تحديث طابع الوقت ('+kind+')',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
-      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(pr){
+      return cfPut('config',body).then(function(pr){
         if(!pr.ok)throw new Error('تعذّر كتابة وقت التحديث ('+pr.status+')');
         LAST=out;showCurrent(out);setHint();
       });
     });
   }
-  function lastRunId(wfFile){
-    return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/runs?event=workflow_dispatch&per_page=1&t='+Date.now(),{headers:hdr(),cache:'no-store'})
-      .then(function(r){if(!r.ok)throw new Error('norun');return r.json()})
-      .then(function(j){var a=(j&&j.workflow_runs)||[];return a.length?a[0].id:0});
-  }
-  function waitRun(wfFile,afterId,tries){
-    return new Promise(function(res){
-      var n=0;
-      (function poll(){
-        n++;
-        fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/runs?event=workflow_dispatch&per_page=5&t='+Date.now(),{headers:hdr(),cache:'no-store'})
-          .then(function(r){if(!r.ok)throw new Error('norun');return r.json()})
-          .then(function(j){
-            var run=((j&&j.workflow_runs)||[]).filter(function(x){return x.id>afterId})[0];
-            if(run&&run.status==='completed')return res({done:true,ok:run.conclusion==='success',conclusion:run.conclusion,url:run.html_url});
-            if(n>=tries)return res({done:false});
-            setTimeout(poll,5000);
-          })
-          .catch(function(){res({unknown:true})});
-      })();
-    });
-  }
   function runWorkflow(wfFile,label,btn){
     consumeTokInput();
-    if(!getTok()){wfMsg('اكتب مفتاح GitHub الأول في خانة مفتاح الدخول واضغط "حفظ المفتاح وتشغيل اللوحة".',false);return}
-    var orig=btn.textContent,kind=(wfFile==='market.yml')?'market':'rates';
-    btn.disabled=true;btn.textContent='جاري إرسال أمر التشغيل…';
-    lastRunId(wfFile).catch(function(){return -1}).then(function(beforeId){
-      return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/dispatches',{
-        method:'POST',
-        headers:Object.assign({'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},hdr()),
-        body:JSON.stringify({ref:'main'})
-      }).then(function(r){
-        if(r.status!==204){
-          return r.json().catch(function(){return {}}).then(function(j){
-            if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية تشغيل Actions. تأكد من تفعيل صلاحية workflow.');
-            if(r.status===404)throw new Error('ملف '+wfFile+' مش موجود في المستودع أو فرع main.');
-            throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
-          });
-        }
-        if(beforeId<0){
-          return stampKind(kind).then(function(){wfMsg('تم إرسال أمر '+label+' وتحديث وقت العرض (تعذّر التأكد من انتهاء التنفيذ).',true)});
-        }
-        btn.textContent='جاري التنفيذ…';
-        wfMsg('تم إرسال أمر '+label+'، بانتظار انتهاء التنفيذ (غالبًا أقل من دقيقة)…',true);
-        return waitRun(wfFile,beforeId,24).then(function(w){
-          if(w.done&&w.ok)return stampKind(kind).then(function(){wfMsg('تم '+label+' بنجاح، وتم تحديث وقت العرض: '+cairoNow()+' (توقيت القاهرة).',true)});
-          if(w.done)throw new Error('فشل تنفيذ '+label+' ('+(w.conclusion||'')+'). افتح تبويب Actions لمعرفة السبب'+(w.url?': '+w.url:'')+'.');
-          if(w.unknown)return stampKind(kind).then(function(){wfMsg('تم إرسال أمر '+label+' وتحديث وقت العرض (تعذّر التأكد من انتهاء التنفيذ).',true)});
-          wfMsg('أمر '+label+' لسه شغّال. استنى دقيقة وحدّث الصفحة، ولو الوقت ما اتحدّثش افتح تبويب Actions.',false);
+    if(!getTok()){wfMsg('اكتب ADMIN_TOKEN الأول واضغط "حفظ المفتاح وتشغيل اللوحة".',false);return}
+    var kind=(wfFile==='market.yml')?'market':'rates',orig=btn.textContent;
+    btn.disabled=true;btn.textContent='جاري التحديث…';wfMsg('جاري '+label+'…',true);
+    fetch(WORKER_URL+'/refresh/'+kind,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+getTok()},body:JSON.stringify({force:true})})
+      .then(function(r){
+        return r.json().catch(function(){return {}}).then(function(j){
+          if(r.status===401)throw new Error('ADMIN_TOKEN غير صحيح.');
+          if(!r.ok||j.ok===false)throw new Error((j&&j.error)||('خطأ '+r.status));
+          return stampKind(kind);
         });
-      });
-    }).catch(function(e){
-      wfMsg(e.message||'تعذّر الاتصال بـ GitHub',false);
-    }).then(function(){
-      btn.disabled=false;btn.textContent=orig;
-    });
+      })
+      .then(function(){wfMsg('تم '+label+' بنجاح، وتم تحديث وقت العرض: '+cairoNow()+' (توقيت القاهرة).',true)})
+      .catch(function(e){wfMsg(e.message||'تعذّر الاتصال بالـ Worker',false)})
+      .then(function(){btn.disabled=false;btn.textContent=orig});
   }
 
   function ntMsg(t,ok){var m=$('ntMsgBox');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
@@ -719,37 +682,24 @@ button:disabled{opacity:.5;cursor:not-allowed}
   function sendNotif(){
     consumeTokInput();
     var title=$('ntTitle').value.trim(),bodyMsg=$('ntMsg').value.trim(),url=$('ntUrl').value.trim();
-    if(!getTok()){ntMsg('اكتب مفتاح GitHub الأول في تبويب "المفتاح والتشغيل".',false);return}
+    if(!getTok()){ntMsg('اكتب ADMIN_TOKEN في تبويب "المفتاح والتشغيل".',false);return}
     if(!title||!bodyMsg){ntMsg('اكتب العنوان والنص.',false);return}
     if(url&&!/^https?:\/\//i.test(url)){ntMsg('الرابط لازم يبدأ بـ https://',false);return}
     if(Date.now()-ntLast<60000){ntMsg('استنى دقيقة قبل ما تبعت تنبيه تاني.',false);return}
     if(!confirm('هتبعت التنبيه ده لكل المستخدمين:\n\n'+title+'\n'+bodyMsg+'\n\nمتأكد؟'))return;
-    var btn=$('ntSend');btn.disabled=true;ntMsg('جاري إرسال الأمر…',true);
-    var wf='notify.yml';
-    lastRunId(wf).catch(function(){return -1}).then(function(beforeId){
-      return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wf+'/dispatches',{
-        method:'POST',
-        headers:Object.assign({'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},hdr()),
-        body:JSON.stringify({ref:'main',inputs:{title:title,message:bodyMsg,url:url}})
-      }).then(function(r){
-        if(r.status!==204){
-          return r.json().catch(function(){return {}}).then(function(j){
-            if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية تشغيل Actions.');
-            if(r.status===404)throw new Error('ملف notify.yml مش موجود في .github/workflows على فرع main.');
-            throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
-          });
-        }
-        ntLast=Date.now();
-        if(beforeId<0){ntMsg('تم إرسال أمر التنبيه (تعذّر التأكد من نتيجة التنفيذ، راجع تبويب Actions).',true);return}
-        ntMsg('تم إرسال الأمر، بانتظار نتيجة الإرسال…',true);
-        return waitRun(wf,beforeId,24).then(function(w){
-          if(w.done&&w.ok){ntMsg('تم إرسال التنبيه بنجاح ('+cairoNow()+' بتوقيت القاهرة).',true);$('ntTitle').value='';$('ntMsg').value='';$('ntUrl').value='';return}
-          if(w.done)throw new Error('فشل إرسال التنبيه ('+(w.conclusion||'')+'). افتح تبويب Actions لمعرفة السبب'+(w.url?': '+w.url:'')+'.');
-          if(w.unknown){ntMsg('تم إرسال الأمر (تعذّر التأكد من النتيجة، راجع تبويب Actions).',true);return}
-          ntMsg('الأمر لسه شغّال. راجع تبويب Actions بعد دقيقة.',false);
+    var btn=$('ntSend');btn.disabled=true;ntMsg('جاري الإرسال…',true);
+    fetch(WORKER_URL+'/admin/notify',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+getTok()},body:JSON.stringify({title:title,message:bodyMsg,url:url})})
+      .then(function(r){
+        return r.json().catch(function(){return {}}).then(function(j){
+          if(r.status===401)throw new Error('ADMIN_TOKEN غير صحيح.');
+          if(!r.ok||j.ok===false)throw new Error((j&&j.error)||('خطأ '+r.status));
+          ntLast=Date.now();
+          ntMsg('تم إرسال التنبيه ('+cairoNow()+' بتوقيت القاهرة)'+(j.recipients!=null?' — عدد المستلمين: '+j.recipients:'')+'.',true);
+          $('ntTitle').value='';$('ntMsg').value='';$('ntUrl').value='';
         });
-      });
-    }).catch(function(e){ntMsg(e.message||'تعذّر الاتصال بـ GitHub',false)}).then(function(){btn.disabled=false});
+      })
+      .catch(function(e){ntMsg(e.message||'تعذّر الاتصال بالـ Worker',false)})
+      .then(function(){btn.disabled=false});
   }
   $('ntSend').addEventListener('click',sendNotif);
 
@@ -767,12 +717,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
       ['top','inline','bottom'].forEach(function(k){slots[k]={on:$('adsOn_'+k).value==='1',code:$('adsCode_'+k).value.trim()}});
       out.ads={enabled:enabled,test:test,bannerId:id,slots:slots};
       var body={message:'تحديث من لوحة التحكم: إعدادات الإعلانات',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
-      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+      return cfPut('config',body).then(function(r){
         return r.json().catch(function(){return {}}).then(function(j){return {r:r,j:j,out:out}});
       });
     }).then(function(y){
       if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. اضغط حفظ تاني.');
-      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(y.r.status===401||y.r.status===403)throw new Error('ADMIN_TOKEN غير صحيح أو مرفوض.');
       if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
       LAST=y.out;
       adsMsg('تم الحفظ: الإعلانات '+(enabled?'مفعّلة':'متوقفة')+' ('+(test?'وضع اختبار':'وضع حقيقي')+'). هتظهر في التطبيق خلال دقائق.',true);
@@ -818,12 +768,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
         fx:LW_STATE.fx!==false
       };
       var body={message:'تحديث من لوحة التحكم: إظهار/إخفاء أزرار الشارت المباشر',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
-      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+      return cfPut('config',body).then(function(r){
         return r.json().catch(function(){return {}}).then(function(j){return {r:r,j:j,out:out}});
       });
     }).then(function(y){
       if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. اضغط حفظ تاني.');
-      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(y.r.status===401||y.r.status===403)throw new Error('ADMIN_TOKEN غير صحيح أو مرفوض.');
       if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
       LAST=y.out;
       lwMsg('تم حفظ حالة أزرار المباشر بنجاح.',true);
@@ -886,13 +836,19 @@ button:disabled{opacity:.5;cursor:not-allowed}
   }
 
   function fetchLatest(){
-    if(!getTok())return Promise.reject(new Error('اكتب مفتاح GitHub الأول.'));
-    return fetch(API+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
-      if(r.status===401||r.status===403)throw new Error('المفتاح غير صحيح أو ماله صلاحية. اعمل مفتاح جديد.');
-      if(r.status===404)throw new Error('الملف مش موجود، أو المفتاح مش مربوط بالمستودع Dahabi.');
+    if(!getTok())return Promise.reject(new Error('اكتب ADMIN_TOKEN الأول.'));
+    return fetch(WORKER_URL+'/admin/config?t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
+      if(r.status===401)throw new Error('ADMIN_TOKEN غير صحيح.');
       if(!r.ok)throw new Error('خطأ '+r.status);
       return r.json();
-    }).then(function(j){return {sha:j.sha,cfg:JSON.parse(dec(j.content))}});
+    }).then(function(j){
+      if(j&&j.empty){
+        return fetch('config.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
+          if(!r.ok)throw new Error('تعذّر قراءة config.json الأساسي');return r.json();
+        }).then(function(cfg){return {sha:0,cfg:cfg}});
+      }
+      return {sha:j.rev,cfg:j.data};
+    });
   }
 
   function showCurrent(cfg){
@@ -986,7 +942,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   }
   function bkTouched(){return Object.keys(touched).some(function(k){return BK[k]})}
   function bkLoadAuto(){
-    return fetch('bank-rates.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){AUTO=d;bkRefresh()}).catch(function(){bkRefresh()});
+    return fetch(WORKER_URL+'/bank-rates.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('x');return r.json()}).catch(function(){return fetch('bank-rates.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})}).then(function(d){AUTO=d;bkRefresh()}).catch(function(){bkRefresh()});
   }
 
   function load(silent){
@@ -1005,14 +961,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
   function activatePanel(){
     var raw=$('tok').value.trim();
     if(raw){
-      if(raw.length<20){tokMsg('المفتاح قصير جدًا. تأكد من لصق مفتاح GitHub كامل.',false);return}
+      if(raw.length<8){tokMsg('الرمز قصير جدًا. اكتب ADMIN_TOKEN كامل.',false);return}
       setTok(raw);
       $('tok').value='';
       $('tok').type='password';
       $('tokToggle').textContent='إظهار';
       setHint();
     }
-    if(!getTok()){tokMsg('اكتب أو الصق مفتاح GitHub في الخانة أعلاه أولًا.',false);$('tok').focus();return}
+    if(!getTok()){tokMsg('اكتب ADMIN_TOKEN في الخانة أعلاه أولًا.',false);$('tok').focus();return}
 
     var btn=$('tokActivate');
     var orig=btn.textContent;
@@ -1028,7 +984,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       tokMsg('تم تفعيل المفتاح وتشغيل اللوحة بنجاح! جميع الأقسام جاهزة الآن.',true);
       msg('تم تحميل القيم الحالية بنجاح.',true);
     }).catch(function(e){
-      tokMsg(e.message||'تعذّر التحقق من المفتاح أو الاتصال بـ GitHub.',false);
+      tokMsg(e.message||'تعذّر التحقق من الرمز أو الاتصال بالـ Worker.',false);
     }).then(function(){
       btn.disabled=false;
       btn.textContent=orig;
@@ -1087,12 +1043,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
       if(sKeys.some(function(k){return Object.prototype.hasOwnProperty.call(edits,k)}))out.manualTimestamps.silver=nowIso;
       if(Object.keys(bkE).length)out.manualTimestamps.banks=nowIso;
       var body={message:'تحديث من لوحة التحكم: '+names.join('، '),content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
-      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+      return cfPut('config',body).then(function(r){
         return r.json().then(function(j){return {r:r,j:j,names:names,out:out}});
       });
     }).then(function(y){
       if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. اضغط "حفظ ونشر" تاني.');
-      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(y.r.status===401||y.r.status===403)throw new Error('ADMIN_TOKEN غير صحيح أو مرفوض.');
       if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
       unmarkAll();
       Object.keys(allIds()).forEach(function(k){$(k).value=''});
@@ -1126,12 +1082,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
       }
       out.manualTimestamps=out.manualTimestamps||{};out.manualTimestamps.banks=new Date().toISOString();
       var body={message:'تحديث من لوحة التحكم: مسح أسعار '+BKN[slug]+' اليدوية',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
-      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+      return cfPut('config',body).then(function(r){
         return r.json().then(function(j){return {r:r,j:j,out:out}});
       });
     }).then(function(y){
       if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء المسح. جرّب تاني.');
-      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(y.r.status===401||y.r.status===403)throw new Error('ADMIN_TOKEN غير صحيح أو مرفوض.');
       if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
       Object.keys(BK).forEach(function(k){delete touched[k];$(k).value='';$(k).classList.remove('chg')});
       showCurrent(y.out);setHint();
@@ -1199,7 +1155,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     }
   }
 
-  var NAPI='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/news.json';
   var MAXN=30,nEditId=null;
   function nmsg(t,ok){var m=$('nmsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function nAdd(items,item){return [item].concat(items||[]).slice(0,MAXN)}
@@ -1209,24 +1164,27 @@ button:disabled{opacity:.5;cursor:not-allowed}
     catch(e){return String(iso||'')}
   }
   function nFetch(){
-    if(!getTok())return Promise.reject(new Error('اكتب مفتاح GitHub الأول.'));
-    return fetch(NAPI+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
-      if(r.status===404)return {sha:null,items:[]};
-      if(r.status===401||r.status===403)throw new Error('المفتاح غير صحيح أو ماله صلاحية. اعمل مفتاح جديد.');
+    if(!getTok())return Promise.reject(new Error('اكتب ADMIN_TOKEN الأول.'));
+    return fetch(WORKER_URL+'/admin/news?t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
+      if(r.status===401)throw new Error('ADMIN_TOKEN غير صحيح.');
       if(!r.ok)throw new Error('خطأ '+r.status);
-      return r.json().then(function(j){
-        var d;try{d=JSON.parse(dec(j.content))}catch(e){d=null}
-        return {sha:j.sha,items:(d&&Array.isArray(d.items))?d.items:[]};
-      });
+      return r.json();
+    }).then(function(j){
+      if(j&&j.empty){
+        return fetch('news.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{items:[]}}).catch(function(){return {items:[]}}).then(function(d){
+          return {sha:0,items:(d&&Array.isArray(d.items))?d.items:[]};
+        });
+      }
+      return {sha:j.rev,items:(j.data&&Array.isArray(j.data.items))?j.data.items:[]};
     });
   }
   function nPut(x,items,message){
     var body={message:message,content:enc(JSON.stringify({items:items},null,2)+'\n'),branch:'main'};
     if(x.sha)body.sha=x.sha;
-    return fetch(NAPI,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+    return cfPut('news',body).then(function(r){
       return r.json().then(function(j){
         if(r.status===409||r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. جرّب تاني.');
-        if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+        if(r.status===401||r.status===403)throw new Error('ADMIN_TOKEN غير صحيح أو مرفوض.');
         if(!r.ok)throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
         return items;
       });

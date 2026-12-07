@@ -549,7 +549,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var errs=[],usedGoldFallback=false,usedSilverFallback=false,newestGold=0,newestSilver=0;
     var ghUpdatedAt=0;
     refreshInFlight=Promise.all([
-      getJSON('config.json?t='+Date.now()).then(function(c){
+      getData('config.json').then(function(c){
         for(var k in c){if(k.charAt(0)!=='_')CFG[k]=c[k]}
         if(c.appName)$('brand').textContent=c.appName;
         setSocial(c.facebookUrl,c.youtubeUrl);ls('ckey',c.contactKey||'');
@@ -1286,7 +1286,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   function loadNews(){
     if(NEWS.items===null){var old=ls('news');if(Array.isArray(old))NEWS.items=old}
     renderNews();updDot();
-    return getJSON('news.json?t='+Date.now()).then(function(d){
+    return getData('news.json').then(function(d){
       NEWS.items=(d&&Array.isArray(d.items))?d.items.slice(0,30):[];
       ls('news',NEWS.items);renderNews();updDot();
       if(NEWS.view){ls('newsSeen',newsLatest());updDot()}
