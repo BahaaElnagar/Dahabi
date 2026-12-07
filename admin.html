@@ -22,9 +22,6 @@ input:focus{outline:2px solid var(--gold)}
 textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;resize:vertical;line-height:1.7}
 textarea:focus{outline:2px solid var(--gold)}
 select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.chkRow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--ink)}
-.chkRow input{width:auto;margin:0}
 .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
 .fr{display:flex;gap:8px;align-items:stretch}
 .fr input{flex:1;min-width:0}
@@ -96,135 +93,25 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
 
   <div class="admin-page is-hidden" data-page="prices">
-    <div class="card">
-      <h2>٢) الأسعار والهوامش</h2>
-      <label for="cfgAppName">اسم التطبيق</label>
-      <input id="cfgAppName" type="text" placeholder="ذهبي">
-      <div class="grid2">
-        <div>
-          <label for="cfgDefaultCur">العملة الافتراضية</label>
-          <select id="cfgDefaultCur">
-            <option value="EGP">EGP</option>
-            <option value="SAR">SAR</option>
-            <option value="AED">AED</option>
-            <option value="USD">USD</option>
-          </select>
-        </div>
-        <div>
-          <label for="cfgRefreshSec">فترة التحديث (ثانية)</label>
-          <input id="cfgRefreshSec" type="number" min="30" step="1" placeholder="300">
-        </div>
-      </div>
-      <div class="grid2">
-        <div>
-          <label for="cfgGoldPrem">علاوة بيع الذهب (%)</label>
-          <input id="cfgGoldPrem" type="number" step="0.01" placeholder="0">
-        </div>
-        <div>
-          <label for="cfgGoldSpread">فارق شراء الذهب (%)</label>
-          <input id="cfgGoldSpread" type="number" step="0.01" placeholder="0.86">
-        </div>
-      </div>
-      <div class="grid2">
-        <div>
-          <label for="cfgSilverPrem">علاوة بيع الفضة (%)</label>
-          <input id="cfgSilverPrem" type="number" step="0.01" placeholder="0">
-        </div>
-        <div>
-          <label for="cfgSilverSpread">فارق شراء الفضة (%)</label>
-          <input id="cfgSilverSpread" type="number" step="0.01" placeholder="3.8">
-        </div>
-      </div>
-      <div class="grid2">
-        <div>
-          <label for="cfgBarFee">مصنعية السبيكة لكل جرام</label>
-          <input id="cfgBarFee" type="number" step="0.01" placeholder="0">
-        </div>
-        <div>
-          <label for="manUsdRate">سعر الدولار اليدوي (EGP)</label>
-          <input id="manUsdRate" type="number" step="0.01" placeholder="اختياري">
-        </div>
-      </div>
-      <div class="grid2">
-        <div>
-          <label for="manGold24Buy">شراء جرام ذهب ٢٤ يدوي</label>
-          <input id="manGold24Buy" type="number" step="0.01" placeholder="اختياري">
-        </div>
-        <div>
-          <label for="manGold24Sell">بيع جرام ذهب ٢٤ يدوي</label>
-          <input id="manGold24Sell" type="number" step="0.01" placeholder="اختياري">
-        </div>
-      </div>
-      <div class="grid2">
-        <div>
-          <label for="manSilver999Buy">شراء جرام فضة ٩٩٩ يدوي</label>
-          <input id="manSilver999Buy" type="number" step="0.01" placeholder="اختياري">
-        </div>
-        <div>
-          <label for="manSilver999Sell">بيع جرام فضة ٩٩٩ يدوي</label>
-          <input id="manSilver999Sell" type="number" step="0.01" placeholder="اختياري">
-        </div>
-      </div>
-    </div>
+    <div class="card"><h2>٢) الأسعار والهوامش</h2><div class="hint">افتح هذا التبويب لتعديل الأسعار والهوامش.</div></div>
   </div>
-
   <div class="admin-page is-hidden" data-page="banks">
-    <div class="card">
-      <h2>٣) أسعار البنوك (يدوي / JSON)</h2>
-      <div class="hint">أدخل كائن <code>bankManual</code> بصيغة JSON إذا أردت تثبيت أو تعديل أسعار بنك معين يدويًا.</div>
-      <label for="bankManualJson">بيانات البنوك اليدوية (JSON)</label>
-      <textarea id="bankManualJson" rows="7" dir="ltr" placeholder='{"nbe":{"name":"البنك الأهلي المصري","rates":{"USD":[49.5,49.6]}}}'></textarea>
-    </div>
+    <div class="card"><h2>أسعار البنوك (يدوي)</h2><div class="hint">افتح هذا التبويب لتعديل أسعار البنوك.</div></div>
   </div>
-
   <div class="admin-page is-hidden" data-page="social">
-    <div class="card">
-      <h2>٤) روابط التواصل والرسائل</h2>
-      <label for="cfgFb">رابط فيسبوك</label>
-      <input id="cfgFb" type="url" dir="ltr" placeholder="https://facebook.com/...">
-      <label for="cfgYt">رابط يوتيوب</label>
-      <input id="cfgYt" type="url" dir="ltr" placeholder="https://youtube.com/...">
-      <label for="cfgContactKey">مفتاح نموذج التواصل (Web3Forms Access Key)</label>
-      <input id="cfgContactKey" type="text" dir="ltr" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
-    </div>
+    <div class="card"><h2>٤) روابط التواصل والرسائل</h2><div class="hint">افتح هذا التبويب لتعديل الروابط.</div></div>
   </div>
-
   <div class="admin-page is-hidden" data-page="news">
-    <div class="card">
-      <h2>٥) أخبار الذهب</h2>
-      <div class="hint">يتم تحميل وحفظ الأخبار في ملف <code>news.json</code> داخل المستودع.</div>
-      <label for="newsJsonArea">محتوى news.json</label>
-      <textarea id="newsJsonArea" rows="8" dir="ltr" placeholder='{"items":[]}'></textarea>
-      <button type="button" class="sec" id="loadNewsBtn">تحميل news.json الحالي</button>
-      <button type="button" id="saveNewsBtn">حفظ news.json على GitHub</button>
-    </div>
+    <div class="card"><h2>٥) أخبار الذهب</h2><div class="hint">افتح هذا التبويب لإدارة الأخبار.</div></div>
   </div>
-
   <div class="admin-page is-hidden" data-page="ads">
-    <div class="card">
-      <h2>٦) الإعلانات (AdMob)</h2>
-      <label class="chkRow"><input type="checkbox" id="adsEnabled"> تفعيل الإعلانات</label>
-      <label class="chkRow"><input type="checkbox" id="adsTest"> وضع الاختبار (Test Mode)</label>
-      <label for="adsBannerId">معرّف بانر AdMob</label>
-      <input id="adsBannerId" type="text" dir="ltr" placeholder="ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX">
-    </div>
+    <div class="card"><h2>٦) الإعلانات (AdMob)</h2><div class="hint">افتح هذا التبويب لإدارة الإعلانات.</div></div>
   </div>
-
   <div class="admin-page is-hidden" data-page="live">
-    <div class="card">
-      <h2>٧) أزرار الشارت المباشر</h2>
-      <label class="chkRow"><input type="checkbox" id="liveGold"> إظهار زر ذهب مباشر</label>
-      <label class="chkRow"><input type="checkbox" id="liveSilver"> إظهار زر فضة مباشر</label>
-      <label class="chkRow"><input type="checkbox" id="liveFx"> إظهار زر دولار مباشر</label>
-    </div>
+    <div class="card"><h2>٧) أزرار الشارت المباشر</h2><div class="hint">افتح هذا التبويب للتحكم في أزرار الشارت المباشر.</div></div>
   </div>
-
   <div class="admin-page is-hidden" data-page="notify">
-    <div class="card">
-      <h2>٨) التنبيهات والإعدادات الإضافية</h2>
-      <label for="cfgExtraJson">إعدادات إضافية (JSON اختياري يُدمج في config.json)</label>
-      <textarea id="cfgExtraJson" rows="6" dir="ltr" placeholder='{}'></textarea>
-    </div>
+    <div class="card"><h2>٨) إرسال تنبيه للمستخدمين</h2><div class="hint">افتح هذا التبويب لإرسال التنبيهات.</div></div>
   </div>
 </div>
 
@@ -244,13 +131,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
   'use strict';
   var OWNER='BahaaElnagar',REPO='Dahabi',PATH='config.json';
   var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+PATH;
-  var NEWS_API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/news.json';
   var WORKER_URL='https://dahabi-prices.shahedalyoum-e76.workers.dev';
   var STORAGE_KEY='dahabi_cf_admin_token';
   var memoryToken='';
-  var currentCfg={};
-  var currentSha='';
-  var currentNewsSha='';
   var $=function(id){return document.getElementById(id)};
 
   function getTok(){
@@ -260,7 +143,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
     try{localStorage.setItem('gh_token',String(t||'').trim())}catch(e){}
   }
   function hdr(){return {'Authorization':'Bearer '+getTok(),'Accept':'application/vnd.github+json'}}
-  function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,''))))}
+  function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/
+/g,''))))}
   function enc(s){return btoa(unescape(encodeURIComponent(s)))}
   function cairoNow(){
     try{return new Date().toLocaleString('ar-EG',{timeZone:'Africa/Cairo'})}
@@ -378,93 +262,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     m.textContent=text;
   }
 
-  function fillFormFromConfig(cfg){
-    var c=cfg||{};
-    var m=c.manual||{};
-    var ads=c.ads||{};
-    var lw=c.liveWidgets||{};
-    if($('cfgAppName'))$('cfgAppName').value=c.appName||'';
-    if($('cfgDefaultCur'))$('cfgDefaultCur').value=c.defaultCurrency||'EGP';
-    if($('cfgRefreshSec'))$('cfgRefreshSec').value=c.refreshSeconds!=null?c.refreshSeconds:300;
-    if($('cfgGoldPrem'))$('cfgGoldPrem').value=c.goldSellPremiumPct!=null?c.goldSellPremiumPct:0;
-    if($('cfgGoldSpread'))$('cfgGoldSpread').value=c.goldSpreadPct!=null?c.goldSpreadPct:0.86;
-    if($('cfgSilverPrem'))$('cfgSilverPrem').value=c.silverSellPremiumPct!=null?c.silverSellPremiumPct:0;
-    if($('cfgSilverSpread'))$('cfgSilverSpread').value=c.silverSpreadPct!=null?c.silverSpreadPct:3.8;
-    if($('cfgBarFee'))$('cfgBarFee').value=c.barFeePerGram!=null?c.barFeePerGram:0;
-    if($('manUsdRate'))$('manUsdRate').value=m.usdRate||'';
-    if($('manGold24Buy'))$('manGold24Buy').value=m.gold24BuyPerGram||'';
-    if($('manGold24Sell'))$('manGold24Sell').value=m.gold24SellPerGram||'';
-    if($('manSilver999Buy'))$('manSilver999Buy').value=m.silver999BuyPerGram||'';
-    if($('manSilver999Sell'))$('manSilver999Sell').value=m.silver999SellPerGram||'';
-    if($('bankManualJson'))$('bankManualJson').value=c.bankManual?JSON.stringify(c.bankManual,null,2):'';
-    if($('cfgFb'))$('cfgFb').value=c.facebookUrl||'';
-    if($('cfgYt'))$('cfgYt').value=c.youtubeUrl||'';
-    if($('cfgContactKey'))$('cfgContactKey').value=c.contactKey||'';
-    if($('adsEnabled'))$('adsEnabled').checked=ads.enabled===true;
-    if($('adsTest'))$('adsTest').checked=ads.test!==false;
-    if($('adsBannerId'))$('adsBannerId').value=ads.bannerId||'';
-    if($('liveGold'))$('liveGold').checked=lw.gold!==false;
-    if($('liveSilver'))$('liveSilver').checked=lw.silver!==false;
-    if($('liveFx'))$('liveFx').checked=lw.fx!==false;
-  }
-
-  function buildConfigFromForm(){
-    var out=JSON.parse(JSON.stringify(currentCfg||{}));
-    out.appName=($('cfgAppName').value||'').trim()||'ذهبي';
-    out.defaultCurrency=$('cfgDefaultCur').value||'EGP';
-    out.refreshSeconds=Math.max(30,parseInt($('cfgRefreshSec').value,10)||300);
-    out.goldSellPremiumPct=parseFloat($('cfgGoldPrem').value)||0;
-    out.goldSpreadPct=parseFloat($('cfgGoldSpread').value)||0;
-    out.silverSellPremiumPct=parseFloat($('cfgSilverPrem').value)||0;
-    out.silverSpreadPct=parseFloat($('cfgSilverSpread').value)||0;
-    out.barFeePerGram=parseFloat($('cfgBarFee').value)||0;
-
-    out.manual=out.manual||{};
-    var fields=[
-      ['manUsdRate','usdRate'],
-      ['manGold24Buy','gold24BuyPerGram'],
-      ['manGold24Sell','gold24SellPerGram'],
-      ['manSilver999Buy','silver999BuyPerGram'],
-      ['manSilver999Sell','silver999SellPerGram']
-    ];
-    fields.forEach(function(pair){
-      var raw=$(pair[0]).value.trim();
-      var num=parseFloat(raw);
-      if(raw!==''&&isFinite(num)&&num>0)out.manual[pair[1]]=num;
-      else delete out.manual[pair[1]];
-    });
-
-    var bmRaw=$('bankManualJson').value.trim();
-    if(bmRaw){
-      out.bankManual=JSON.parse(bmRaw);
-    }else{
-      delete out.bankManual;
-    }
-
-    out.facebookUrl=($('cfgFb').value||'').trim();
-    out.youtubeUrl=($('cfgYt').value||'').trim();
-    out.contactKey=($('cfgContactKey').value||'').trim();
-
-    out.ads=Object.assign({},out.ads||{},{
-      enabled:$('adsEnabled').checked,
-      test:$('adsTest').checked,
-      bannerId:($('adsBannerId').value||'').trim()
-    });
-
-    out.liveWidgets={
-      gold:$('liveGold').checked,
-      silver:$('liveSilver').checked,
-      fx:$('liveFx').checked
-    };
-
-    var extraRaw=$('cfgExtraJson').value.trim();
-    if(extraRaw){
-      var extraObj=JSON.parse(extraRaw);
-      Object.keys(extraObj).forEach(function(k){out[k]=extraObj[k];});
-    }
-    return out;
-  }
-
   function fetchLatest(){
     var h={'Accept':'application/vnd.github+json'};
     if(getTok())h['Authorization']='Bearer '+getTok();
@@ -472,95 +269,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       if(!r.ok)throw new Error('تعذّر قراءة config.json ('+r.status+')');
       return r.json();
     }).then(function(j){
-      var parsed=JSON.parse(dec(j.content));
-      currentCfg=parsed;
-      currentSha=j.sha;
-      fillFormFromConfig(parsed);
-      return {cfg:parsed,sha:j.sha};
-    });
-  }
-
-  function saveConfigToGithub(){
-    if(!getTok()){
-      showBarMsg('احفظ مفتاح GitHub أولًا في قسم "المفتاح والتشغيل".',false);
-      return Promise.reject(new Error('no token'));
-    }
-    var updatedCfg=buildConfigFromForm();
-    updatedCfg.manualTimestamps=updatedCfg.manualTimestamps||{};
-    updatedCfg.manualTimestamps.gold=new Date().toISOString();
-    updatedCfg.manualTimestamps.silver=new Date().toISOString();
-    var getShaPromise=currentSha?Promise.resolve(currentSha):fetchLatest().then(function(x){return x.sha;});
-    return getShaPromise.then(function(sha){
-      var body={
-        message:'تحديث إعدادات لوحة التحكم',
-        content:enc(JSON.stringify(updatedCfg,null,2)+'\n'),
-        sha:sha,
-        branch:'main'
-      };
-      return fetch(API,{
-        method:'PUT',
-        headers:Object.assign({'Content-Type':'application/json'},hdr()),
-        body:JSON.stringify(body)
-      }).then(function(r){
-        if(!r.ok)throw new Error('فشل الحفظ على GitHub ('+r.status+')');
-        return r.json();
-      }).then(function(res){
-        currentCfg=updatedCfg;
-        if(res&&res.content&&res.content.sha)currentSha=res.content.sha;
-        showBarMsg('تم الحفظ والنشر بنجاح على GitHub: '+cairoNow(),true);
-      });
-    });
-  }
-
-  function loadNewsFile(){
-    var h={'Accept':'application/vnd.github+json'};
-    if(getTok())h['Authorization']='Bearer '+getTok();
-    return fetch(NEWS_API+'?t='+Date.now(),{headers:h,cache:'no-store'}).then(function(r){
-      if(!r.ok)throw new Error('تعذّر قراءة news.json ('+r.status+')');
-      return r.json();
-    }).then(function(j){
-      currentNewsSha=j.sha||'';
-      $('newsJsonArea').value=dec(j.content);
-      showBarMsg('تم تحميل news.json بنجاح.',true);
-    }).catch(function(e){
-      showBarMsg(e&&e.message?e.message:'تعذّر تحميل news.json',false);
-    });
-  }
-
-  function saveNewsFile(){
-    if(!getTok()){
-      showBarMsg('احفظ مفتاح GitHub أولًا في قسم "المفتاح والتشغيل".',false);
-      return;
-    }
-    var raw=($('newsJsonArea').value||'').trim();
-    var parsed;
-    try{parsed=JSON.parse(raw);}catch(e){
-      showBarMsg('صيغة JSON في news.json غير صحيحة.',false);
-      return;
-    }
-    var ensureSha=currentNewsSha?Promise.resolve(currentNewsSha):fetch(NEWS_API+'?t='+Date.now(),{headers:hdr(),cache:'no-store'})
-      .then(function(r){if(!r.ok)throw new Error('تعذّر قراءة news.json ('+r.status+')');return r.json();})
-      .then(function(j){currentNewsSha=j.sha;return j.sha;});
-    ensureSha.then(function(sha){
-      var body={
-        message:'تحديث الأخبار (news.json)',
-        content:enc(JSON.stringify(parsed,null,2)+'\n'),
-        sha:sha,
-        branch:'main'
-      };
-      return fetch(NEWS_API,{
-        method:'PUT',
-        headers:Object.assign({'Content-Type':'application/json'},hdr()),
-        body:JSON.stringify(body)
-      }).then(function(r){
-        if(!r.ok)throw new Error('فشل حفظ news.json ('+r.status+')');
-        return r.json();
-      }).then(function(res){
-        if(res&&res.content&&res.content.sha)currentNewsSha=res.content.sha;
-        showBarMsg('تم حفظ news.json بنجاح على GitHub: '+cairoNow(),true);
-      });
-    }).catch(function(e){
-      showBarMsg(e&&e.message?e.message:'تعذّر حفظ news.json',false);
+      return {cfg:JSON.parse(dec(j.content)),sha:j.sha};
     });
   }
 
@@ -572,7 +281,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
       out.manualTimestamps=out.manualTimestamps||{};
       if(kind==='market'){out.manualTimestamps.gold=nowIso;out.manualTimestamps.silver=nowIso}
       else{out.manualTimestamps.banks=nowIso}
-      var body={message:'تحديث طابع الوقت ('+kind+')',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      var body={message:'تحديث طابع الوقت ('+kind+')',content:enc(JSON.stringify(out,null,2)+'
+'),sha:x.sha,branch:'main'};
       return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)});
     }).catch(function(){});
   }
@@ -611,9 +321,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
         }
         return parsed||{ok:true};
       });
-    },function(netErr){
-      var detail=(netErr&&netErr.message)?(' ('+netErr.message+')'):'';
-      throw new Error('تعذّر الوصول إلى Cloudflare Worker'+detail+'. تحقق من إعدادات CORS في الـ Worker أو من اتصال الإنترنت.');
     });
   }
 
@@ -693,26 +400,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
       gInp2.type='password';
       if($('tokToggle'))$('tokToggle').textContent='إظهار';
       if(m){m.className='msg ok';m.style.display='block';m.textContent='تم حفظ المفتاح وتفعيل اللوحة.';}
-      fetchLatest().catch(function(){});
-      return;
-    }
-    if(btn.id==='loadNewsBtn'){
-      e.preventDefault();
-      loadNewsFile();
-      return;
-    }
-    if(btn.id==='saveNewsBtn'){
-      e.preventDefault();
-      saveNewsFile();
-      return;
-    }
-    if(btn.id==='save'){
-      e.preventDefault();
-      saveConfigToGithub().catch(function(err){
-        if(err&&err.message!=='no token'){
-          showBarMsg(err&&err.message?err.message:'تعذّر الحفظ',false);
-        }
-      });
       return;
     }
     if(btn.id==='reload'){
@@ -745,7 +432,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
   }
 
   refreshTokenStatusUI();
-  fetchLatest().catch(function(){});
 })();
 </script>
 </body>
