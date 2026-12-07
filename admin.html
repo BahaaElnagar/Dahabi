@@ -14,8 +14,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe
 .w{max-width:560px;margin:0 auto;padding:16px 14px 150px}
 h1{color:var(--gold);font-size:24px;margin:6px 0 14px}
 .secNav{position:sticky;top:0;z-index:35;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;background:rgba(29,26,16,.96);backdrop-filter:blur(8px);padding:8px;border-radius:12px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.secNav a{color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:700;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
-.secNav a:hover{border-color:var(--gold);color:var(--gold)}
 .card{scroll-margin-top:68px;background:var(--panel);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid rgba(242,191,42,.12)}
 h2{font-size:16px;margin:0 0 6px}
 label{display:block;font-size:13.5px;color:var(--muted);margin:12px 0 3px}
@@ -23,17 +21,59 @@ input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;ba
 input:focus{outline:2px solid var(--gold)}
 textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;resize:vertical;line-height:1.7}
 textarea:focus{outline:2px solid var(--gold)}
+.nitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.nitem .nd{font-size:12px;color:var(--muted)}
+.nitem .nt{font-weight:700;margin:2px 0 8px;word-break:break-word}
+button.edit{width:auto;margin:0;padding:8px 14px;font-size:14px;background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.nitem .nrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.nitem .nrow .nt{flex:1 1 55%}
+.nbtns{display:flex;gap:8px}
 select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
+.bkrow{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.bkn{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700}
+.bkn button.mini{padding:4px 12px;font-size:13px}
+.bkin{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bkcell{display:flex;flex-direction:column;gap:4px;min-width:0}
+.bklbl{font-size:12px;font-weight:700;color:var(--gold)}
+.bkcell input{min-width:0}
+button.del{width:auto;margin:0;padding:8px 14px;font-size:14px;background:transparent;color:var(--bad);border:1px solid var(--bad)}
+input.chg{border-color:var(--gold)}
 .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+.calcBox{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);font-size:13.5px;color:var(--ink)}
+.calcBox strong{color:var(--gold)}
+.statusBox{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:13px;color:var(--ink);word-break:break-word}
 .fr{display:flex;gap:8px;align-items:stretch}
 .fr input{flex:1;min-width:0}
 button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--gold);color:#1a1405;font:inherit;font-size:17px;font-weight:700;cursor:pointer;margin-top:12px}
 button.sec{background:transparent;color:var(--gold);border:1px solid var(--gold)}
 button.mini{width:auto;margin:0;padding:0 14px;font-size:14px;font-weight:600;background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:10px;white-space:nowrap}
 button:disabled{opacity:.5;cursor:not-allowed}
-.msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;display:none}
+.msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;display:none;word-break:break-word}
 .msg.ok{display:block;background:#12301f;color:var(--ok)}
 .msg.bad{display:block;background:#3b1c1c;color:#fecaca}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+.cur{font-size:12px;color:var(--muted);margin-top:3px}
+.tb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.tb button{width:auto;margin:0;padding:7px 11px;font-size:14px;font-weight:700;background:var(--bg);color:var(--gold);border:1px solid var(--line);border-radius:9px}
+.tb button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.tb button:disabled{opacity:.4;cursor:default}
+.tpanel{border:1px solid var(--gold);border-radius:10px;padding:10px;margin-bottom:8px}
+.tpanel label{margin-top:8px}.tpanel label:first-child{margin-top:0}
+.tpanel .tpb{display:flex;gap:8px}
+.tpanel .tpb button{margin:8px 0 0;padding:10px;font-size:15px}
+.pv{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15px;line-height:1.9;word-break:break-word}
+.pv p{margin:0 0 .8em;white-space:pre-wrap}
+.pv .nh1{font-size:19px;font-weight:800;color:var(--gold);margin:.6em 0 .4em;line-height:1.5}
+.pv .nh2{font-size:16.5px;font-weight:800;color:var(--gold);margin:.6em 0 .3em;line-height:1.5}
+.pv ul{margin:0 0 .8em;padding-inline-start:22px}
+.pv blockquote{margin:0 0 .8em;padding:6px 12px;border-inline-start:3px solid var(--gold);background:rgba(242,191,42,.08);border-radius:6px;white-space:pre-wrap}
+.pv hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.pv a{color:var(--gold);font-weight:700}
+.pv .nvid{position:relative;aspect-ratio:16/9;margin:0 0 .9em;border-radius:10px;overflow:hidden;background:#000}
+.pv .nvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pv .nvmp4{width:100%;border-radius:10px;margin:0 0 .9em}
+.pv a.nvlink{display:inline-block;margin:0 0 .9em;padding:8px 14px;background:var(--gold);color:#1a1405;border-radius:10px;text-decoration:none;font-size:14px}
 .fixedBar{position:fixed;left:0;right:0;bottom:0;background:rgba(18,16,10,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px 12px;z-index:40}
 .fixedBarInner{max-width:560px;margin:0 auto}
 .fixedBarRow{display:flex;gap:8px;align-items:stretch}
@@ -54,6 +94,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
   <nav class="secNav" id="adminPageNav" aria-label="أقسام اللوحة">
     <button type="button" class="nav-tab active" data-page="auth">المفتاح والتشغيل</button>
+    <button type="button" class="nav-tab" data-page="admintoken">Admin Token</button>
     <button type="button" class="nav-tab" data-page="prices">الأسعار والهوامش</button>
     <button type="button" class="nav-tab" data-page="banks">البنوك</button>
     <button type="button" class="nav-tab" data-page="social">الروابط والتواصل</button>
@@ -76,44 +117,226 @@ button:disabled{opacity:.5;cursor:not-allowed}
     </div>
 
     <div class="card" id="actionsBox">
-      <h2>تحديث يدوي عبر Cloudflare Worker</h2>
-      <div class="hint">شغّل التحديث مباشرة عبر Cloudflare Worker (<code>dahabi-prices</code>) باستخدام رمز <code>ADMIN_TOKEN</code>.</div>
+      <h2>تحديث يدوي عبر GitHub Actions</h2>
+      <div class="hint">شغّل أي سير عمل مباشرة من لوحة التحكم دون الحاجة لفتح تبويب Actions.</div>
+      <button type="button" id="runMarket">تحديث الذهب والفضة والدولار الآن (market.yml)</button>
+      <button type="button" class="sec" id="runRates">تحديث البنوك والعملات الآن (rates.yml)</button>
+      <div class="msg" id="wfMsg"></div>
+    </div>
+  </div><!-- /auth -->
+
+  <div class="admin-page is-hidden" data-page="admintoken">
+    <div class="card" id="adminTokenCard">
+      <h2>إدارة وتفعيل Admin Token</h2>
+      <div class="hint">صفحة مستقلة لحفظ رمز <code>ADMIN_TOKEN</code> وتحديد المسار وتفعيله وتشغيله مباشرة.</div>
+
       <label for="cfAdminToken">رمز التحديث السري (ADMIN_TOKEN)</label>
       <div class="fr">
         <input id="cfAdminToken" type="password" dir="ltr" autocomplete="off" placeholder="أدخل ADMIN_TOKEN هنا">
         <button type="button" class="mini" id="cfTokenToggle" title="إظهار / إخفاء الرمز">إظهار</button>
       </div>
-      <button type="button" class="sec" id="cfTokenSave">حفظ رمز التحديث</button>
+
+      <label for="cfEndpointPreset">مسار التشغيل الجاهز</label>
+      <select id="cfEndpointPreset">
+        <option value="/refresh/market">تحديث السوق (/refresh/market)</option>
+        <option value="/refresh/rates">تحديث البنوك والعملات (/refresh/rates)</option>
+        <option value="/refresh">تشغيل عام (/refresh)</option>
+        <option value="/admin/trigger">تفعيل وتشغيل (/admin/trigger)</option>
+      </select>
+
+      <label for="cfEndpointPath">مسار مخصص (اختياري — يبدأ بـ /)</label>
+      <input id="cfEndpointPath" type="text" dir="ltr" placeholder="مثال: /refresh/market أو /api/refresh">
+
+      <button type="button" class="sec" id="cfTokenSave">حفظ Admin Token</button>
+      <button type="button" id="cfTokenRun">تشغيل Admin Token الآن</button>
+
+      <div class="statusBox" id="cfTokenStatus">حالة الرمز: غير محفوظ بعد | حالة التفعيل: غير مفعل</div>
       <div class="hint" id="cfTokenHint">بيتحفظ على جهازك بس داخل المتصفح ومش بيتبعت لـ GitHub.</div>
       <div class="msg" id="cfTokenMsg"></div>
-      <button type="button" id="runMarket">تحديث الذهب والفضة والدولار الآن (Worker)</button>
-      <button type="button" class="sec" id="runRates">تحديث البنوك والعملات الآن (Worker)</button>
-      <div class="msg" id="wfMsg"></div>
     </div>
-  </div>
+  </div><!-- /admintoken -->
 
   <div class="admin-page is-hidden" data-page="prices">
-    <div class="card"><h2>٢) الأسعار والهوامش</h2><div class="hint">افتح هذا التبويب لتعديل الأسعار والهوامش.</div></div>
-  </div>
+    <div class="card" id="pricesCard">
+      <h2>٢) الأسعار والهوامش</h2>
+      <div class="hint">اكتب في الخانة اللي عايز تغيّرها بس، والباقي بيفضل زي ما هو. زر "تلقائي" بيخلّي التطبيق يحسب الخانة دي من الإنترنت.</div>
+
+      <label>سعر الأونصة بالدولار</label>
+      <div class="fr"><input id="xauUsd" type="number" step="any" inputmode="decimal" placeholder="مثال: 3650"><button type="button" class="mini" data-auto="xauUsd">تلقائي</button></div>
+      <div class="cur" id="c_xauUsd"></div>
+
+      <label>سعر أونصة الفضة بالدولار</label>
+      <div class="fr"><input id="xagUsd" type="number" step="any" inputmode="decimal" placeholder="مثال: 43.23"><button type="button" class="mini" data-auto="xagUsd">تلقائي</button></div>
+      <div class="cur" id="c_xagUsd"></div>
+
+      <label>سعر الدولار بالجنيه</label>
+      <div class="fr"><input id="usdRate" type="number" step="any" inputmode="decimal" placeholder="مثال: 54.51"><button type="button" class="mini" data-auto="usdRate">تلقائي</button></div>
+      <div class="cur" id="c_usdRate"></div>
+
+      <label>سعر جرام عيار 24 بيع (يغلب الحساب التلقائي)</label>
+      <div class="fr"><input id="gold24SellPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 6640"><button type="button" class="mini" data-auto="gold24SellPerGram">تلقائي</button></div>
+      <div class="cur" id="c_gold24SellPerGram"></div>
+
+      <label>سعر جرام عيار 24 شراء (يسمّع في باقي الأعيرة للشراء بالجنيه)</label>
+      <div class="fr"><input id="gold24BuyPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 6583"><button type="button" class="mini" data-auto="gold24BuyPerGram">تلقائي</button></div>
+      <div class="cur" id="c_gold24BuyPerGram"></div>
+
+      <label>سعر جرام الفضة عيار 999 بيع</label>
+      <div class="fr"><input id="silver999SellPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 79.75"><button type="button" class="mini" data-auto="silver999SellPerGram">تلقائي</button></div>
+      <div class="cur" id="c_silver999SellPerGram"></div>
+
+      <label>سعر جرام الفضة عيار 999 شراء</label>
+      <div class="fr"><input id="silver999BuyPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 76.72"><button type="button" class="mini" data-auto="silver999BuyPerGram">تلقائي</button></div>
+      <div class="cur" id="c_silver999BuyPerGram"></div>
+
+      <div class="calcBox" id="gold24Calc">الحساب التقديري لعيار 24 بالجنيه: جاري الحساب…</div>
+
+      <h2 style="margin-top:16px">٣) الهامش والفروق (٪)</h2>
+      <div class="grid">
+        <div><label>هامش الذهب</label><input id="goldSellPremiumPct" type="number" step="any" inputmode="decimal"></div>
+        <div><label>فرق شراء/بيع الذهب</label><input id="goldSpreadPct" type="number" step="any" inputmode="decimal"></div>
+        <div><label>هامش الفضة</label><input id="silverSellPremiumPct" type="number" step="any" inputmode="decimal"></div>
+        <div><label>فرق شراء/بيع الفضة</label><input id="silverSpreadPct" type="number" step="any" inputmode="decimal"></div>
+      </div>
+      <label>مصاريف السبيكة للجرام (بالعملة)</label>
+      <input id="barFeePerGram" type="number" step="any" inputmode="decimal">
+    </div>
+  </div><!-- /prices -->
+
   <div class="admin-page is-hidden" data-page="banks">
-    <div class="card"><h2>أسعار البنوك (يدوي)</h2><div class="hint">افتح هذا التبويب لتعديل أسعار البنوك.</div></div>
-  </div>
+    <div class="card" id="banksCard">
+      <h2>أسعار البنوك (يدوي)</h2>
+      <div class="hint">اختار البنك واكتب اللي عايز تغيّره بس، وباقي الخانات بتفضل زي ما هي. الدولار والريال والدرهم والجنيه وباقي العملات متاحة.</div>
+      <label>البنك</label>
+      <select id="bkSel">
+        <option value="nbe">البنك الأهلي المصري</option>
+        <option value="cbe">البنك المركزي المصري</option>
+        <option value="banquemisr">بنك مصر</option>
+        <option value="alexbank">بنك الإسكندرية</option>
+      </select>
+      <div class="hint" id="bkHelp"></div>
+      <div id="bkGrid"></div>
+      <div class="cur" id="c_nbe"></div>
+      <button class="sec" id="clearNbe" type="button">مسح التعديلات اليدوية</button>
+      <div class="hint" id="bkClearHint"></div>
+    </div>
+  </div><!-- /banks -->
+
   <div class="admin-page is-hidden" data-page="social">
-    <div class="card"><h2>٤) روابط التواصل والرسائل</h2><div class="hint">افتح هذا التبويب لتعديل الروابط.</div></div>
-  </div>
+    <div class="card" id="socialCard">
+      <h2>٤) روابط التواصل والرسائل</h2>
+      <label>رابط صفحة فيسبوك</label>
+      <input id="facebookUrl" type="url" inputmode="url" placeholder="https://facebook.com/...">
+      <label>رابط قناة يوتيوب</label>
+      <input id="youtubeUrl" type="url" inputmode="url" placeholder="https://youtube.com/@...">
+      <label>مفتاح نموذج "تواصل معنا" (Web3Forms)</label>
+      <input id="contactKey" type="text" dir="ltr" autocomplete="off" placeholder="الصق المفتاح اللي وصلك على الإيميل">
+      <div class="hint">من web3forms.com اكتب إيميلك واضغط Create Access Key، هيوصلك المفتاح على الإيميل. المفتاح ده ليس سرّي، وبيخلّي رسائل الزوار توصل لإيميلك من غير ما الإيميل يظهر في التطبيق. سيبه فاضي لو عايز توقف النموذج.</div>
+    </div>
+  </div><!-- /social -->
+
   <div class="admin-page is-hidden" data-page="news">
-    <div class="card"><h2>٥) أخبار الذهب</h2><div class="hint">افتح هذا التبويب لإدارة الأخبار.</div></div>
-  </div>
+    <div class="card" id="newsCard">
+      <h2>٥) أخبار الذهب</h2>
+      <div class="hint">اكتب منشور وانشره، وهيظهر أول القائمة في تبويب "الأخبار" في التطبيق. بيتحفظ آخر ٣٠ منشور بس، والأقدم بيتشال لوحده. النشر هنا مستقل عن زر "حفظ ونشر" بتاع الأسعار.</div>
+      <label>العنوان</label>
+      <input id="nTitle" type="text" maxlength="120" placeholder="مثال: الذهب يرتفع مع هبوط الدولار">
+      <label>النص</label>
+      <div class="tb" id="nTb">
+        <button type="button" data-f="undo" id="tbUndo" title="تراجع (Ctrl+Z)" disabled>↶ تراجع</button>
+        <button type="button" data-f="b" title="غامق"><b>B</b></button>
+        <button type="button" data-f="i" title="مائل"><i>I</i></button>
+        <button type="button" data-f="h2">عنوان كبير</button>
+        <button type="button" data-f="h3">عنوان فرعي</button>
+        <button type="button" data-f="ul">• قائمة</button>
+        <button type="button" data-f="q">اقتباس</button>
+        <button type="button" data-f="hr">فاصل</button>
+        <button type="button" data-f="link">رابط</button>
+        <button type="button" data-f="video">فيديو</button>
+        <button type="button" data-f="prev">معاينة</button>
+      </div>
+      <div class="tpanel" id="nPanel" style="display:none">
+        <div id="pTextRow"><label for="pText">النص اللي هيظهر على الرابط</label>
+        <input id="pText" type="text" placeholder="مثال: اضغط هنا لمشاهدة التفاصيل"></div>
+        <label for="pUrl" id="pUrlLbl">الرابط</label>
+        <input id="pUrl" type="url" inputmode="url" dir="ltr" placeholder="https://...">
+        <div class="hint" id="pHint"></div>
+        <div class="tpb"><button type="button" id="pOk">إضافة</button><button type="button" class="sec" id="pNo">إلغاء</button></div>
+      </div>
+      <textarea id="nText" rows="10" maxlength="8000" placeholder="اكتب الخبر أو التحليل هنا. حدّد كلمة واضغط على زر التنسيق."></textarea>
+      <div class="pv" id="nPrev" style="display:none"></div>
+      <label>رابط (اختياري، مثلًا فيديو على يوتيوب)</label>
+      <input id="nLink" type="url" inputmode="url" placeholder="https://youtube.com/...">
+      <button id="nPub" type="button">نشر الخبر</button>
+      <button class="sec" id="nCancel" type="button" style="display:none">إلغاء التعديل</button>
+      <div class="msg" id="nmsg"></div>
+      <h2 style="margin-top:18px">المنشورات الحالية <span id="nCount" class="hint"></span></h2>
+      <div id="nList" class="hint">اكتب المفتاح أولًا ثم اضغط "حفظ المفتاح وتشغيل اللوحة".</div>
+      <button class="sec" id="nReload" type="button">تحديث القائمة</button>
+    </div>
+  </div><!-- /news -->
+
   <div class="admin-page is-hidden" data-page="ads">
-    <div class="card"><h2>٦) الإعلانات (AdMob)</h2><div class="hint">افتح هذا التبويب لإدارة الإعلانات.</div></div>
-  </div>
+    <div class="card" id="adsCard">
+      <h2>٦) الإعلانات (AdMob)</h2>
+      <div class="hint">البانر بيظهر أسفل التطبيق. داخل تطبيق الأندرويد (Capacitor) بيظهر إعلان AdMob فعلي، وفي المتصفح بيظهر بانر محاكاة بنفس المعرّف عشان تشوف الشكل، لأن AdMob مش بيعرض إعلانات داخل صفحات الويب. الإعدادات دي مستقلة عن زر "حفظ ونشر" بتاع الأسعار.</div>
+      <label for="adsEnabled">حالة الإعلانات</label>
+      <select id="adsEnabled"><option value="0">متوقفة</option><option value="1">مفعّلة</option></select>
+      <label for="adsMode">الوضع</label>
+      <select id="adsMode"><option value="1">اختبار: معرّف جوجل التجريبي (آمن، الموصى به الآن)</option><option value="0">حقيقي: معرّف وحدتي الإعلانية</option></select>
+      <label for="adsBannerId">معرّف وحدة البانر (Banner Ad Unit ID)</label>
+      <input id="adsBannerId" type="text" dir="ltr" autocomplete="off" placeholder="ca-app-pub-0000000000000000/0000000000">
+      <div class="hint">من AdMob: Apps &gt; تطبيقك &gt; Ad units &gt; Add ad unit &gt; Banner، وانسخ الـ Ad unit ID. بيتطبّق في الوضع الحقيقي فقط. تجاهله في وضع الاختبار.</div>
+      <div class="hint" style="color:#f2bf2a">تنبيه: ممنوع تضغط على إعلاناتك الحقيقية بنفسك، لأن ده بيعرّض حساب AdMob للإيقاف. أثناء التجربة سيب الوضع "اختبار".</div>
+      <div class="hint">معرّف التطبيق (App ID اللي بيبدأ بـ ca-app-pub-...~...) بيتحط مرة واحدة في ملف الأندرويد AndroidManifest.xml مش هنا.</div>
+      <div class="hint">مكان كل إعلان في التطبيق. لو سيبت الكود فاضي هيظهر مربع تجريبي مكتوب عليه اسم المكان. لو لصقت كود هيتعرض داخل إطار معزول. الأماكن الأعلى والداخلية بتظهر في المتصفح/PWA فقط، وفي تطبيق الأندرويد بيظهر بانر AdMob أسفل الشاشة فقط.</div>
+      <h2 style="margin-top:16px">بانر أعلى الصفحة (تحت الهيدر) (320×50)</h2>
+      <select id="adsOn_top"><option value="0">متوقف</option><option value="1">يظهر</option></select>
+      <label for="adsCode_top">كود الإعلان (اختياري، HTML أو سكريبت للتجربة)</label>
+      <textarea id="adsCode_top" rows="3" dir="ltr" maxlength="6000" placeholder="سيبه فاضي لعرض مربع تجريبي، أو الصق كود إعلان لتجربته"></textarea>
+      <h2 style="margin-top:16px">مستطيل داخل الصفحات (آخر صفحات الذهب والفضة والعملات والسبائك والأخبار) (300×250)</h2>
+      <select id="adsOn_inline"><option value="0">متوقف</option><option value="1">يظهر</option></select>
+      <label for="adsCode_inline">كود الإعلان (اختياري، HTML أو سكريبت للتجربة)</label>
+      <textarea id="adsCode_inline" rows="3" dir="ltr" maxlength="6000" placeholder="سيبه فاضي لعرض مربع تجريبي، أو الصق كود إعلان لتجربته"></textarea>
+      <h2 style="margin-top:16px">بانر أسفل الشاشة (320×50)</h2>
+      <select id="adsOn_bottom"><option value="0">متوقف</option><option value="1">يظهر</option></select>
+      <label for="adsCode_bottom">كود الإعلان (اختياري، HTML أو سكريبت للتجربة)</label>
+      <textarea id="adsCode_bottom" rows="3" dir="ltr" maxlength="6000" placeholder="سيبه فاضي لعرض مربع تجريبي، أو الصق كود إعلان لتجربته"></textarea>
+      <button type="button" id="adsSave">حفظ إعدادات الإعلانات</button>
+      <div class="msg" id="adsMsg"></div>
+    </div>
+  </div><!-- /ads -->
+
   <div class="admin-page is-hidden" data-page="live">
-    <div class="card"><h2>٧) أزرار الشارت المباشر</h2><div class="hint">افتح هذا التبويب للتحكم في أزرار الشارت المباشر.</div></div>
-  </div>
+    <div class="card" id="liveCard">
+      <h2>٧) أزرار الشارت المباشر (ذهب / فضة / دولار)</h2>
+      <div class="hint">تحكم في إظهار أو إخفاء أزرار «ذهب مباشر» و«فضة مباشر» و«دولار مباشر» داخل التطبيق في أي وقت (مثلًا قبل المراجعة).</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px">
+        <button type="button" class="sec" id="lwToggle_gold" data-lw="gold">ذهب مباشر: ظاهر</button>
+        <button type="button" class="sec" id="lwToggle_silver" data-lw="silver">فضة مباشر: ظاهر</button>
+        <button type="button" class="sec" id="lwToggle_fx" data-lw="fx">دولار مباشر: ظاهر</button>
+      </div>
+      <button type="button" id="lwSave">حفظ حالة أزرار المباشر</button>
+      <div class="msg" id="lwMsg"></div>
+    </div>
+  </div><!-- /live -->
+
   <div class="admin-page is-hidden" data-page="notify">
-    <div class="card"><h2>٨) إرسال تنبيه للمستخدمين</h2><div class="hint">افتح هذا التبويب لإرسال التنبيهات.</div></div>
-  </div>
-</div>
+    <div class="card" id="notifyCard">
+      <h2>٨) إرسال تنبيه للمستخدمين</h2>
+      <div class="hint">بيبعت تنبيه Push لكل المشتركين في أي وقت عن طريق OneSignal. محتاج تكون ضفت السرّين ONESIGNAL_APP_ID و ONESIGNAL_API_KEY في GitHub (Settings &gt; Secrets and variables &gt; Actions)، ويكون التطبيق اتبنى بـ OneSignal عشان فيه مشتركين يستلموا.</div>
+      <label for="ntTitle">عنوان التنبيه</label>
+      <input id="ntTitle" type="text" maxlength="80" placeholder="مثال: تحليل الذهب اليوم">
+      <label for="ntMsg">نص التنبيه</label>
+      <textarea id="ntMsg" rows="3" maxlength="300" placeholder="اكتب نص قصير وواضح"></textarea>
+      <label for="ntUrl">رابط يتفتح عند الضغط (اختياري)</label>
+      <input id="ntUrl" type="url" inputmode="url" dir="ltr" placeholder="https://youtube.com/...">
+      <div class="hint">بلاش تبعت أكتر من مرة أو اتنين في اليوم، وما تكتبش صيغة نصيحة استثمارية زي "اشتري الآن".</div>
+      <button type="button" id="ntSend">إرسال التنبيه الآن</button>
+      <div class="msg" id="ntMsgBox"></div>
+    </div>
+  </div><!-- /notify -->
+</div><!-- /w -->
 
 <div class="fixedBar" id="bottomBar">
   <div class="fixedBarInner">
@@ -132,102 +355,293 @@ button:disabled{opacity:.5;cursor:not-allowed}
   var OWNER='BahaaElnagar',REPO='Dahabi',PATH='config.json';
   var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+PATH;
   var WORKER_URL='https://dahabi-prices.shahedalyoum-e76.workers.dev';
-  var STORAGE_KEY='dahabi_cf_admin_token';
-  var $=function(id){return document.getElementById(id)};
+  var CF_TOKEN_KEY='dahabi_cf_admin_token';
+  var CF_ENDPOINT_KEY='dahabi_cf_admin_endpoint';
+  var CF_ACTIVE_KEY='dahabi_cf_admin_active';
+  var OUNCE_GRAMS=31.1035;
+  var memoryCfToken='';
+  var $=function(i){return document.getElementById(i)};
+
+  var TOP={goldSellPremiumPct:['هامش الذهب',0],goldSpreadPct:['فرق شراء/بيع الذهب',0.86],silverSellPremiumPct:['هامش الفضة',0],silverSpreadPct:['فرق شراء/بيع الفضة',3.8],barFeePerGram:['مصاريف السبيكة',0]};
+  var MAN={
+    xauUsd:'سعر الأونصة',
+    xagUsd:'سعر أونصة الفضة',
+    usdRate:'سعر الدولار',
+    gold24SellPerGram:'سعر جرام عيار 24 بيع',
+    gold24BuyPerGram:'سعر جرام عيار 24 شراء',
+    silver999SellPerGram:'سعر جرام الفضة عيار 999 بيع',
+    silver999BuyPerGram:'سعر جرام الفضة عيار 999 شراء'
+  };
+  var FXN={
+    USD:'دولار أمريكي (USD)',
+    SAR:'ريال سعودي (SAR)',
+    AED:'درهم إماراتي (AED)',
+    EUR:'يورو (EUR)',
+    GBP:'جنيه إسترليني (GBP)',
+    KWD:'دينار كويتي (KWD)',
+    QAR:'ريال قطري (QAR)',
+    OMR:'ريال عماني (OMR)',
+    BHD:'دينار بحريني (BHD)',
+    JOD:'دينار أردني (JOD)',
+    AUD:'دولار أسترالي (AUD)',
+    CAD:'دولار كندي (CAD)',
+    CNY:'يوان صيني (CNY)'
+  };
+  var OWN={};
+  var BKN={
+    nbe:'البنك الأهلي المصري',
+    cbe:'البنك المركزي المصري',
+    banquemisr:'بنك مصر',
+    alexbank:'بنك الإسكندرية',
+    cib:'التجاري الدولي (CIB)',
+    qnb:'قطر الوطني (QNB)',
+    adib:'أبوظبي الإسلامي (ADIB)',
+    bdc:'بنك القاهرة',
+    hsbc:'HSBC',
+    aaib:'العربي الأفريقي (AAIB)',
+    ca:'كريدي أجريكول (CA)',
+    adcb:'أبوظبي التجاري (ADCB)',
+    abk:'الأهلي الكويتي (ABK)',
+    albaraka:'بنك البركة',
+    aib:'المصرف العربي الدولي',
+    nxt:'بنك نكست (NXT)',
+    egbank:'المصري الخليجي (EG Bank)',
+    faisal:'بنك فيصل الإسلامي',
+    hdb:'التعمير والإسكان',
+    idb:'التنمية الصناعية',
+    nbk:'الكويت الوطني (NBK)',
+    saib:'الشركة المصرفية (SAIB)',
+    scb:'قناة السويس',
+    ub:'المصرف المتحد',
+    kfh:'بيت التمويل الكويتي',
+    ealb:'العقاري المصري',
+    fabmisr:'أبوظبي الأول (FABMISR)'
+  };
+  var BK={};
+  var bkCur='nbe',LAST=null,AUTO=null;
+
+  function getAllFxMap(){
+    var map=Object.assign({},FXN);
+    var meta=(AUTO&&AUTO.currenciesMeta)||{};
+    Object.keys(meta).forEach(function(code){
+      if(code&&code!=='EGP'&&meta[code]&&!map[code]){
+        map[code]=meta[code]+' ('+code+')';
+      }
+    });
+    var banks=(AUTO&&AUTO.banks)||{};
+    Object.keys(banks).forEach(function(bk){
+      if(bk==='parallel')return;
+      var rates=(banks[bk]&&banks[bk].rates)||{};
+      Object.keys(rates).forEach(function(code){
+        if(code&&code!=='EGP'&&!map[code])map[code]=code;
+      });
+    });
+    delete map.EGP;
+    return map;
+  }
+  function rebuildBkMap(){
+    BK={};
+    Object.keys(getAllFxMap()).forEach(function(c){
+      BK['bk_'+c+'_0']=[c,0];
+      BK['bk_'+c+'_1']=[c,1];
+    });
+  }
+  rebuildBkMap();
+  var URLS={facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب',contactKey:'مفتاح نموذج التواصل'};
+  var touched={};
 
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+  var IDLE_MS=60*60*1000;
+  function touchActive(){try{localStorage.setItem('gh_token_at',String(Date.now()))}catch(e){}}
+  function idleCheck(){
+    try{
+      var t=localStorage.getItem('gh_token'),at=+localStorage.getItem('gh_token_at')||0;
+      if(t&&at&&Date.now()-at>IDLE_MS){
+        localStorage.removeItem('gh_token');localStorage.removeItem('gh_token_at');
+        var m=$('tokMsg');
+        if(m){m.className='msg bad';m.textContent='اتمسح المفتاح من الجهاز بعد ساعة بدون نشاط. اكتبه تاني للدخول.'}
+        var h=$('tokHint');if(h)h.textContent='بيتحفظ على جهازك بس. ما تبعتوش لأي حد.';
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
   function getTok(){try{return (localStorage.getItem('gh_token')||'').trim()}catch(e){return ''}}
-  function setTok(t){try{localStorage.setItem('gh_token',String(t||'').trim())}catch(e){}}
+  function setTok(t){try{localStorage.setItem('gh_token',String(t||'').trim());touchActive()}catch(e){}}
+  function consumeTokInput(){
+    var inp=$('tok');
+    var v=inp?inp.value.trim():'';
+    if(v){setTok(v);inp.value='';inp.type='password';$('tokToggle').textContent='إظهار';setHint()}
+    return getTok();
+  }
+  function setHint(){
+    if(getTok())$('tokHint').textContent='المفتاح محفوظ ومفعّل على هذا الجهاز. لو غيّرته اكتب الجديد واضغط "حفظ المفتاح وتشغيل اللوحة".';
+    else $('tokHint').textContent='بيتحفظ على جهازك بس. ما تبعتوش لأي حد.';
+  }
+  function tokMsg(t,ok){var m=$('tokMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+  function msg(t,ok){var m=$('msg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function hdr(){return {'Authorization':'Bearer '+getTok(),'Accept':'application/vnd.github+json'}}
   function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,''))))}
   function enc(s){return btoa(unescape(encodeURIComponent(s)))}
-  function cairoNow(){
-    try{return new Date().toLocaleString('ar-EG',{timeZone:'Africa/Cairo'})}
-    catch(e){return new Date().toISOString()}
-  }
 
-  function getCfToken(){
-    try{return (localStorage.getItem(STORAGE_KEY)||'').trim()}catch(e){return ''}
+  function readCfToken(){
+    try{var v=localStorage.getItem(CF_TOKEN_KEY);if(v&&v.trim())return v.trim()}catch(e){}
+    try{var s=sessionStorage.getItem(CF_TOKEN_KEY);if(s&&s.trim())return s.trim()}catch(e){}
+    return memoryCfToken||'';
   }
-  function setCfToken(t){
+  function writeCfToken(clean){
+    memoryCfToken=clean;
+    try{if(clean)localStorage.setItem(CF_TOKEN_KEY,clean);else localStorage.removeItem(CF_TOKEN_KEY)}catch(e){}
+    try{if(clean)sessionStorage.setItem(CF_TOKEN_KEY,clean);else sessionStorage.removeItem(CF_TOKEN_KEY)}catch(e){}
+    return true;
+  }
+  function normalizeEndpoint(raw){
+    var p=String(raw||'').trim();
+    if(!p)return '/refresh/market';
+    if(p.charAt(0)!=='/')p='/'+p;
+    return p;
+  }
+  function getChosenEndpoint(){
+    var customInp=$('cfEndpointPath');
+    var presetSel=$('cfEndpointPreset');
+    var customVal=customInp?customInp.value.trim():'';
+    if(customVal)return normalizeEndpoint(customVal);
+    if(presetSel&&presetSel.value)return normalizeEndpoint(presetSel.value);
     try{
-      var clean=String(t||'').trim();
-      if(clean)localStorage.setItem(STORAGE_KEY,clean);
-      else localStorage.removeItem(STORAGE_KEY);
-      return true;
-    }catch(e){
-      return false;
-    }
+      var saved=localStorage.getItem(CF_ENDPOINT_KEY);
+      if(saved)return normalizeEndpoint(saved);
+    }catch(e){}
+    return '/refresh/market';
   }
-  function showCfTokenMsg(text,ok){
+  function saveEndpointChoice(ep){
+    try{localStorage.setItem(CF_ENDPOINT_KEY,ep)}catch(e){}
+  }
+  function setCfActiveStatus(isActive,detail){
+    try{
+      localStorage.setItem(CF_ACTIVE_KEY,JSON.stringify({
+        active:Boolean(isActive),
+        detail:detail||'',
+        at:cairoNow()
+      }));
+    }catch(e){}
+    refreshCfTokenUI();
+  }
+  function getCfActiveStatus(){
+    try{
+      var raw=localStorage.getItem(CF_ACTIVE_KEY);
+      if(raw)return JSON.parse(raw);
+    }catch(e){}
+    return {active:false,detail:'',at:''};
+  }
+  function cfMsg(t,ok){
     var m=$('cfTokenMsg');
     if(!m)return;
     m.className='msg '+(ok?'ok':'bad');
-    m.style.display='block';
-    m.textContent=text;
+    m.textContent=t;
   }
-  function updateCfTokenHint(){
-    var h=$('cfTokenHint');
-    if(!h)return;
-    var existing=getCfToken();
-    if(existing){
-      h.textContent='رمز ADMIN_TOKEN محفوظ على هذا الجهاز (الطول: '+existing.length+' حرف). لتغييره اكتب الجديد واضغط "حفظ رمز التحديث".';
-    }else{
-      h.textContent='بيتحفظ على جهازك بس داخل المتصفح ومش بيتبعت لـ GitHub.';
+  function refreshCfTokenUI(){
+    var tok=readCfToken();
+    var act=getCfActiveStatus();
+    var st=$('cfTokenStatus');
+    var hint=$('cfTokenHint');
+    var ep=getChosenEndpoint();
+    if(st){
+      var tokPart=tok
+        ?('محفوظ (••••'+(tok.length>4?tok.slice(-4):tok)+'، الطول: '+tok.length+')')
+        :'غير محفوظ بعد';
+      var actPart=act.active
+        ?('مفعّل ('+(act.at||'')+')')
+        :'غير مفعل بعد';
+      st.textContent='حالة الرمز: '+tokPart+' | التفعيل: '+actPart+' | المسار: '+ep;
+    }
+    if(hint){
+      hint.textContent=tok
+        ?'الرمز محفوظ محليًا. اضغط "تشغيل Admin Token الآن" لتفعيل واختبار الاتصال بالمسار المحدد.'
+        :'بيتحفظ على جهازك بس داخل المتصفح ومش بيتبعت لـ GitHub.';
     }
   }
-  function saveCfTokenFromInput(){
+  function saveCfToken(){
     var inp=$('cfAdminToken');
-    var raw=inp?inp.value.trim():'';
-    var existing=getCfToken();
-    var target=raw||existing;
-    if(!target){
-      showCfTokenMsg('اكتب رمز ADMIN_TOKEN أولًا في الخانة ثم اضغط "حفظ رمز التحديث".',false);
+    var typed=inp?inp.value.trim():'';
+    var chosen=typed||readCfToken();
+    var ep=getChosenEndpoint();
+    saveEndpointChoice(ep);
+    if(!chosen){
+      cfMsg('اكتب رمز ADMIN_TOKEN أولًا ثم اضغط "حفظ Admin Token".',false);
       if(inp)inp.focus();
       return '';
     }
-    var saved=setCfToken(target);
-    if(!saved){
-      showCfTokenMsg('تعذّر حفظ الرمز في المتصفح (تحقق من إعدادات التخزين المحلي).',false);
-      return '';
-    }
+    writeCfToken(chosen);
     if(inp){
       inp.value='';
       inp.type='password';
       if($('cfTokenToggle'))$('cfTokenToggle').textContent='إظهار';
     }
-    updateCfTokenHint();
-    showCfTokenMsg(raw?'تم حفظ رمز التحديث الجديد على هذا الجهاز بنجاح.':'تم تأكيد رمز التحديث المحفوظ على هذا الجهاز.',true);
-    return getCfToken();
+    refreshCfTokenUI();
+    cfMsg((typed?'تم حفظ Admin Token وتحديد المسار '+ep+'.':'تم اعتماد Admin Token المحفوظ والمسار '+ep+'.')+' اضغط "تشغيل Admin Token الآن" لتفعيله.',true);
+    return readCfToken();
   }
+  function runCfToken(){
+    var inp=$('cfAdminToken');
+    var token=(inp&&inp.value.trim())?saveCfToken():readCfToken();
+    if(!token){
+      cfMsg('اكتب رمز ADMIN_TOKEN أولًا ثم اضغط "تشغيل Admin Token الآن".',false);
+      if(inp)inp.focus();
+      return;
+    }
+    var ep=getChosenEndpoint();
+    saveEndpointChoice(ep);
+    refreshCfTokenUI();
 
-  function showWfMsg(text,ok){
-    var m=$('wfMsg');
-    if(!m)return;
-    m.className='msg '+(ok?'ok':'bad');
-    m.style.display='block';
-    m.textContent=text;
-  }
-  function showBarMsg(text,ok){
-    var m=$('msg');
-    if(!m)return;
-    m.className='msg '+(ok?'ok':'bad');
-    m.style.display='block';
-    m.textContent=text;
-  }
+    var btn=$('cfTokenRun');
+    var orig=btn.textContent;
+    btn.disabled=true;
+    btn.textContent='جاري التفعيل والتشغيل…';
+    cfMsg('جاري إرسال طلب التفعيل إلى '+ep+'…',true);
 
-  function fetchLatest(){
-    var h={'Accept':'application/vnd.github+json'};
-    if(getTok())h['Authorization']='Bearer '+getTok();
-    return fetch(API+'?t='+Date.now(),{headers:h,cache:'no-store'}).then(function(r){
-      if(!r.ok)throw new Error('تعذّر قراءة config.json ('+r.status+')');
-      return r.json();
-    }).then(function(j){
-      return {cfg:JSON.parse(dec(j.content)),sha:j.sha};
+    var headers={
+      'Content-Type':'application/json',
+      'Authorization':'Bearer '+token,
+      'X-Admin-Token':token
+    };
+    fetch(WORKER_URL+ep,{
+      method:'POST',
+      headers:headers,
+      body:JSON.stringify({scope:'market',force:true,activate:true})
+    }).then(function(r){
+      return r.text().then(function(txt){
+        var parsed=null;
+        try{parsed=txt?JSON.parse(txt):{}}catch(e){parsed=null}
+        if(!r.ok){
+          setCfActiveStatus(false,'HTTP '+r.status);
+          var errMsg=(parsed&&(parsed.error||parsed.message))||(txt&&txt.slice(0,180))||('خطأ '+r.status);
+          if(r.status===401||r.status===403)throw new Error('رمز ADMIN_TOKEN غير صحيح أو مرفوض ('+r.status+') على المسار '+ep+'.');
+          if(r.status===404)throw new Error('المسار '+ep+' غير موجود (404). اختر مسارًا آخر أو اكتب المسار الصحيح في خانة المسار المخصص.');
+          throw new Error('فشل التفعيل ('+r.status+') على '+ep+': '+errMsg);
+        }
+        if(parsed&&parsed.ok===false){
+          setCfActiveStatus(false,parsed.error||'failed');
+          throw new Error(parsed.error||parsed.message||'فشل التفعيل من الخادم');
+        }
+        setCfActiveStatus(true,ep);
+        var extra=(parsed&&(parsed.message||parsed.status))?(' — '+String(parsed.message||parsed.status)):'';
+        cfMsg('تم تفعيل وتشغيل Admin Token بنجاح على المسار '+ep+extra+' ('+cairoNow()+').',true);
+      });
+    },function(netErr){
+      setCfActiveStatus(false,'network error');
+      var d=(netErr&&netErr.message)?(' ('+netErr.message+')'):'';
+      throw new Error('تعذّر الوصول إلى المسار '+ep+d+'. تحقق من إعدادات CORS في الـ Worker أو من اتصال الإنترنت.');
+    }).catch(function(e){
+      cfMsg(e&&e.message?e.message:'تعذّر تفعيل Admin Token',false);
+    }).then(function(){
+      btn.disabled=false;
+      btn.textContent=orig;
     });
   }
+
+  function wfMsg(t,ok){var m=$('wfMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function stampKind(kind){
-    if(!getTok())return Promise.resolve();
     var nowIso=new Date().toISOString();
     return fetchLatest().then(function(x){
       var out=JSON.parse(JSON.stringify(x.cfg));
@@ -235,148 +649,849 @@ button:disabled{opacity:.5;cursor:not-allowed}
       if(kind==='market'){out.manualTimestamps.gold=nowIso;out.manualTimestamps.silver=nowIso}
       else{out.manualTimestamps.banks=nowIso}
       var body={message:'تحديث طابع الوقت ('+kind+')',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
-      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)});
-    }).catch(function(){});
-  }
-
-  function callWorkerRefresh(kind,token){
-    var target=kind==='market'?'/refresh/market':'/refresh/banks';
-    var headers={
-      'Content-Type':'application/json',
-      'Authorization':'Bearer '+token,
-      'X-Admin-Token':token
-    };
-    return fetch(WORKER_URL+target,{
-      method:'POST',
-      headers:headers,
-      body:JSON.stringify({scope:kind,force:true})
-    }).then(function(r){
-      if(r.status===404){
-        return fetch(WORKER_URL+'/refresh',{
-          method:'POST',
-          headers:headers,
-          body:JSON.stringify({scope:kind,kind:kind,force:true})
-        });
-      }
-      return r;
-    }).then(function(r){
-      return r.text().then(function(txt){
-        var parsed=null;
-        try{parsed=txt?JSON.parse(txt):{}}catch(e){parsed=null}
-        if(!r.ok){
-          var errMsg=(parsed&&(parsed.error||parsed.message))||(txt&&txt.slice(0,180))||('خطأ '+r.status);
-          if(r.status===401||r.status===403)throw new Error('رمز ADMIN_TOKEN غير صحيح أو مرفوض ('+r.status+').');
-          throw new Error('فشل التحديث عبر Worker ('+r.status+'): '+errMsg);
-        }
-        if(parsed&&parsed.ok===false){
-          throw new Error(parsed.error||parsed.message||'فشل التحديث من الـ Worker');
-        }
-        return parsed||{ok:true};
+      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(pr){
+        if(!pr.ok)throw new Error('تعذّر كتابة وقت التحديث ('+pr.status+')');
+        LAST=out;showCurrent(out);setHint();
       });
     });
   }
-
-  function runWorkerKind(kind,label,btn){
-    var token=saveCfTokenFromInput();
-    if(!token){
-      showWfMsg('اكتب رمز ADMIN_TOKEN أولًا في خانة رمز التحديث السري واضغط "حفظ رمز التحديث".',false);
-      return;
-    }
-    var orig=btn.textContent;
-    btn.disabled=true;
-    btn.textContent='جاري التحديث عبر Worker…';
-    showWfMsg('جاري إرسال طلب التحديث إلى Cloudflare Worker…',true);
-    callWorkerRefresh(kind,token).then(function(){
-      return stampKind(kind).then(function(){
-        showWfMsg('تم '+label+' بنجاح عبر Cloudflare Worker: '+cairoNow()+' (توقيت القاهرة).',true);
+  function lastRunId(wfFile){
+    return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/runs?event=workflow_dispatch&per_page=1&t='+Date.now(),{headers:hdr(),cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('norun');return r.json()})
+      .then(function(j){var a=(j&&j.workflow_runs)||[];return a.length?a[0].id:0});
+  }
+  function waitRun(wfFile,afterId,tries){
+    return new Promise(function(res){
+      var n=0;
+      (function poll(){
+        n++;
+        fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/runs?event=workflow_dispatch&per_page=5&t='+Date.now(),{headers:hdr(),cache:'no-store'})
+          .then(function(r){if(!r.ok)throw new Error('norun');return r.json()})
+          .then(function(j){
+            var run=((j&&j.workflow_runs)||[]).filter(function(x){return x.id>afterId})[0];
+            if(run&&run.status==='completed')return res({done:true,ok:run.conclusion==='success',conclusion:run.conclusion,url:run.html_url});
+            if(n>=tries)return res({done:false});
+            setTimeout(poll,5000);
+          })
+          .catch(function(){res({unknown:true})});
+      })();
+    });
+  }
+  function runWorkflow(wfFile,label,btn){
+    consumeTokInput();
+    if(!getTok()){wfMsg('اكتب مفتاح GitHub الأول في خانة مفتاح الدخول واضغط "حفظ المفتاح وتشغيل اللوحة".',false);return}
+    var orig=btn.textContent,kind=(wfFile==='market.yml')?'market':'rates';
+    btn.disabled=true;btn.textContent='جاري إرسال أمر التشغيل…';
+    lastRunId(wfFile).catch(function(){return -1}).then(function(beforeId){
+      return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/dispatches',{
+        method:'POST',
+        headers:Object.assign({'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},hdr()),
+        body:JSON.stringify({ref:'main'})
+      }).then(function(r){
+        if(r.status!==204){
+          return r.json().catch(function(){return {}}).then(function(j){
+            if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية تشغيل Actions. تأكد من تفعيل صلاحية workflow.');
+            if(r.status===404)throw new Error('ملف '+wfFile+' مش موجود في المستودع أو فرع main.');
+            throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
+          });
+        }
+        if(beforeId<0){
+          return stampKind(kind).then(function(){wfMsg('تم إرسال أمر '+label+' وتحديث وقت العرض (تعذّر التأكد من انتهاء التنفيذ).',true)});
+        }
+        btn.textContent='جاري التنفيذ…';
+        wfMsg('تم إرسال أمر '+label+'، بانتظار انتهاء التنفيذ (غالبًا أقل من دقيقة)…',true);
+        return waitRun(wfFile,beforeId,24).then(function(w){
+          if(w.done&&w.ok)return stampKind(kind).then(function(){wfMsg('تم '+label+' بنجاح، وتم تحديث وقت العرض: '+cairoNow()+' (توقيت القاهرة).',true)});
+          if(w.done)throw new Error('فشل تنفيذ '+label+' ('+(w.conclusion||'')+'). افتح تبويب Actions لمعرفة السبب'+(w.url?': '+w.url:'')+'.');
+          if(w.unknown)return stampKind(kind).then(function(){wfMsg('تم إرسال أمر '+label+' وتحديث وقت العرض (تعذّر التأكد من انتهاء التنفيذ).',true)});
+          wfMsg('أمر '+label+' لسه شغّال. استنى دقيقة وحدّث الصفحة، ولو الوقت ما اتحدّثش افتح تبويب Actions.',false);
+        });
       });
     }).catch(function(e){
-      showWfMsg(e&&e.message?e.message:'تعذّر الاتصال بـ Cloudflare Worker',false);
+      wfMsg(e.message||'تعذّر الاتصال بـ GitHub',false);
+    }).then(function(){
+      btn.disabled=false;btn.textContent=orig;
+    });
+  }
+
+  function ntMsg(t,ok){var m=$('ntMsgBox');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+  var ntLast=0;
+  function sendNotif(){
+    consumeTokInput();
+    var title=$('ntTitle').value.trim(),bodyMsg=$('ntMsg').value.trim(),url=$('ntUrl').value.trim();
+    if(!getTok()){ntMsg('اكتب مفتاح GitHub الأول في تبويب "المفتاح والتشغيل".',false);return}
+    if(!title||!bodyMsg){ntMsg('اكتب العنوان والنص.',false);return}
+    if(url&&!/^https?:\/\//i.test(url)){ntMsg('الرابط لازم يبدأ بـ https://',false);return}
+    if(Date.now()-ntLast<60000){ntMsg('استنى دقيقة قبل ما تبعت تنبيه تاني.',false);return}
+    if(!confirm('هتبعت التنبيه ده لكل المستخدمين:\n\n'+title+'\n'+bodyMsg+'\n\nمتأكد؟'))return;
+    var btn=$('ntSend');btn.disabled=true;ntMsg('جاري إرسال الأمر…',true);
+    var wf='notify.yml';
+    lastRunId(wf).catch(function(){return -1}).then(function(beforeId){
+      return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wf+'/dispatches',{
+        method:'POST',
+        headers:Object.assign({'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},hdr()),
+        body:JSON.stringify({ref:'main',inputs:{title:title,message:bodyMsg,url:url}})
+      }).then(function(r){
+        if(r.status!==204){
+          return r.json().catch(function(){return {}}).then(function(j){
+            if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية تشغيل Actions.');
+            if(r.status===404)throw new Error('ملف notify.yml مش موجود في .github/workflows على فرع main.');
+            throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
+          });
+        }
+        ntLast=Date.now();
+        if(beforeId<0){ntMsg('تم إرسال أمر التنبيه (تعذّر التأكد من نتيجة التنفيذ، راجع تبويب Actions).',true);return}
+        ntMsg('تم إرسال الأمر، بانتظار نتيجة الإرسال…',true);
+        return waitRun(wf,beforeId,24).then(function(w){
+          if(w.done&&w.ok){ntMsg('تم إرسال التنبيه بنجاح ('+cairoNow()+' بتوقيت القاهرة).',true);$('ntTitle').value='';$('ntMsg').value='';$('ntUrl').value='';return}
+          if(w.done)throw new Error('فشل إرسال التنبيه ('+(w.conclusion||'')+'). افتح تبويب Actions لمعرفة السبب'+(w.url?': '+w.url:'')+'.');
+          if(w.unknown){ntMsg('تم إرسال الأمر (تعذّر التأكد من النتيجة، راجع تبويب Actions).',true);return}
+          ntMsg('الأمر لسه شغّال. راجع تبويب Actions بعد دقيقة.',false);
+        });
+      });
+    }).catch(function(e){ntMsg(e.message||'تعذّر الاتصال بـ GitHub',false)}).then(function(){btn.disabled=false});
+  }
+  $('ntSend').addEventListener('click',sendNotif);
+
+  function adsMsg(t,ok){var m=$('adsMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+  function lwMsg(t,ok){var m=$('lwMsg');if(!m)return;m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+  function saveAds(){
+    consumeTokInput();
+    var enabled=$('adsEnabled').value==='1',test=$('adsMode').value!=='0',id=$('adsBannerId').value.trim();
+    if(id&&!/^ca-app-pub-\d{16}\/\d{10}$/.test(id)){adsMsg('معرّف البانر غير صحيح. الشكل الصحيح: ca-app-pub-1234567890123456/1234567890',false);return}
+    if(enabled&&!test&&!id){adsMsg('اكتب معرّف وحدة البانر أو رجّع الوضع إلى "اختبار".',false);return}
+    $('adsSave').disabled=true;adsMsg('جاري الحفظ…',true);
+    fetchLatest().then(function(x){
+      var out=JSON.parse(JSON.stringify(x.cfg));
+      var slots={};
+      ['top','inline','bottom'].forEach(function(k){slots[k]={on:$('adsOn_'+k).value==='1',code:$('adsCode_'+k).value.trim()}});
+      out.ads={enabled:enabled,test:test,bannerId:id,slots:slots};
+      var body={message:'تحديث من لوحة التحكم: إعدادات الإعلانات',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+        return r.json().catch(function(){return {}}).then(function(j){return {r:r,j:j,out:out}});
+      });
+    }).then(function(y){
+      if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. اضغط حفظ تاني.');
+      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
+      LAST=y.out;
+      adsMsg('تم الحفظ: الإعلانات '+(enabled?'مفعّلة':'متوقفة')+' ('+(test?'وضع اختبار':'وضع حقيقي')+'). هتظهر في التطبيق خلال دقائق.',true);
+    }).catch(function(e){adsMsg(e.message||'تعذّر الاتصال',false)}).then(function(){$('adsSave').disabled=false});
+  }
+  $('adsSave').addEventListener('click',saveAds);
+  var LW_LABELS={gold:'ذهب مباشر',silver:'فضة مباشر',fx:'دولار مباشر'};
+  var LW_STATE={gold:true,silver:true,fx:true};
+  function renderLwButtons(){
+    ['gold','silver','fx'].forEach(function(k){
+      var b=$('lwToggle_'+k);if(!b)return;
+      var on=LW_STATE[k]!==false;
+      b.textContent=LW_LABELS[k]+': '+(on?'ظاهر':'مخفي');
+      b.style.borderColor=on?'#2e7d32':'#b71c1c';
+      b.style.opacity=on?'1':'0.75';
+    });
+  }
+  function syncLiveWidgetsUi(lw){
+    LW_STATE={
+      gold:!(lw&&lw.gold===false),
+      silver:!(lw&&lw.silver===false),
+      fx:!(lw&&lw.fx===false)
+    };
+    renderLwButtons();
+  }
+  ['gold','silver','fx'].forEach(function(k){
+    var b=$('lwToggle_'+k);
+    if(b)b.addEventListener('click',function(){
+      LW_STATE[k]=!(LW_STATE[k]!==false);
+      renderLwButtons();
+      lwMsg('تم تبديل «'+LW_LABELS[k]+'» إلى '+(LW_STATE[k]?'ظاهر':'مخفي')+' — اضغط "حفظ حالة أزرار المباشر" لنشره.',true);
+    });
+  });
+  function saveLiveWidgets(){
+    consumeTokInput();
+    if($('lwSave'))$('lwSave').disabled=true;
+    lwMsg('جاري حفظ حالة أزرار المباشر…',true);
+    fetchLatest().then(function(x){
+      var out=JSON.parse(JSON.stringify(x.cfg));
+      out.liveWidgets={
+        gold:LW_STATE.gold!==false,
+        silver:LW_STATE.silver!==false,
+        fx:LW_STATE.fx!==false
+      };
+      var body={message:'تحديث من لوحة التحكم: إظهار/إخفاء أزرار الشارت المباشر',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+        return r.json().catch(function(){return {}}).then(function(j){return {r:r,j:j,out:out}});
+      });
+    }).then(function(y){
+      if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. اضغط حفظ تاني.');
+      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
+      LAST=y.out;
+      lwMsg('تم حفظ حالة أزرار المباشر بنجاح.',true);
+    }).catch(function(e){lwMsg(e.message||'تعذّر الاتصال',false)}).then(function(){if($('lwSave'))$('lwSave').disabled=false});
+  }
+  if($('lwSave'))$('lwSave').addEventListener('click',saveLiveWidgets);
+  renderLwButtons();
+
+  function cairoNow(){
+    try{var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),o={};
+      p.forEach(function(x){o[x.type]=x.value});return o.day+'-'+o.month+'-'+o.year+' '+o.hour+':'+o.minute}catch(e){return new Date().toISOString()}
+  }
+  function mark(id){touched[id]=true;$(id).classList.add('chg');updateGold24Calc()}
+  function unmarkAll(){touched={};Object.keys(allIds()).forEach(function(k){$(k).classList.remove('chg')});updateGold24Calc()}
+  function allIds(){var o={};Object.keys(TOP).forEach(function(k){o[k]=1});Object.keys(MAN).forEach(function(k){o[k]=1});Object.keys(URLS).forEach(function(k){o[k]=1});Object.keys(BK).forEach(function(k){o[k]=1});return o}
+
+  function num(id){
+    var v=$(id).value.trim();
+    if(v==='')return null;
+    var n=parseFloat(v);
+    if(!isFinite(n)||n<0)throw new Error('رقم غير صحيح في خانة: '+v);
+    return n;
+  }
+
+  function effectiveVal(id,fallback){
+    var v=$(id).value.trim();
+    if(v!==''){
+      var n=parseFloat(v);
+      if(isFinite(n)&&n>=0)return n;
+    }
+    if(touched[id])return null;
+    var m=(LAST&&LAST.manual)||{};
+    if(m[id]!==null&&m[id]!==undefined)return Number(m[id]);
+    if(LAST&&LAST[id]!==null&&LAST[id]!==undefined)return Number(LAST[id]);
+    return fallback;
+  }
+
+  function fmt2(n){return isFinite(n)?(Math.round(n*100)/100).toFixed(2):'—'}
+
+  function updateGold24Calc(){
+    var box=$('gold24Calc');
+    if(!box)return;
+    var xau=effectiveVal('xauUsd',null);
+    var usd=effectiveVal('usdRate',null);
+    var prem=effectiveVal('goldSellPremiumPct',TOP.goldSellPremiumPct[1]);
+    var spread=effectiveVal('goldSpreadPct',TOP.goldSpreadPct[1]);
+    var manSell=effectiveVal('gold24SellPerGram',null);
+    var manBuy=effectiveVal('gold24BuyPerGram',null);
+
+    var autoSell=(xau>0&&usd>0)?((xau/OUNCE_GRAMS)*usd*(1+(Number(prem||0)/100))):null;
+    var finalSell=(manSell!==null&&manSell>0)?manSell:autoSell;
+    var autoBuy=(finalSell!==null&&finalSell>0)?(finalSell*(1-(Number(spread||0)/100))):null;
+    var finalBuy=(manBuy!==null&&manBuy>0)?manBuy:autoBuy;
+
+    box.innerHTML=
+      'عيار 24 بيع (جنيه): <strong>'+fmt2(finalSell)+'</strong>'+(manSell!==null&&manSell>0?' (يدوي)':' (تلقائي)')+
+      ' &nbsp;|&nbsp; '+
+      'عيار 24 شراء (جنيه): <strong>'+fmt2(finalBuy)+'</strong>'+(manBuy!==null&&manBuy>0?' (يدوي)':' (تلقائي)')+
+      '<div class="hint">عيار 21 شراء تقديري: <strong>'+fmt2(finalBuy!==null?finalBuy*(21/24):null)+'</strong> &nbsp;|&nbsp; عيار 18 شراء تقديري: <strong>'+fmt2(finalBuy!==null?finalBuy*(18/24):null)+'</strong></div>';
+  }
+
+  function fetchLatest(){
+    if(!getTok())return Promise.reject(new Error('اكتب مفتاح GitHub الأول.'));
+    return fetch(API+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
+      if(r.status===401||r.status===403)throw new Error('المفتاح غير صحيح أو ماله صلاحية. اعمل مفتاح جديد.');
+      if(r.status===404)throw new Error('الملف مش موجود، أو المفتاح مش مربوط بالمستودع Dahabi.');
+      if(!r.ok)throw new Error('خطأ '+r.status);
+      return r.json();
+    }).then(function(j){return {sha:j.sha,cfg:JSON.parse(dec(j.content))}});
+  }
+
+  function showCurrent(cfg){
+    var m=cfg.manual||{};
+    Object.keys(MAN).forEach(function(k){
+      var v=m[k];$('c_'+k).textContent='الحالي: '+((v===null||v===undefined)?'تلقائي':v);
+    });
+    Object.keys(TOP).forEach(function(k){
+      $(k).placeholder=(cfg[k]===null||cfg[k]===undefined)?'':'الحالي: '+cfg[k];
+    });
+    LAST=cfg;bkRefresh();updateGold24Calc();
+    $('contactKey').placeholder=cfg.contactKey?'الحالي: '+String(cfg.contactKey).slice(0,8)+'…':'الصق المفتاح اللي وصلك على الإيميل';
+    $('facebookUrl').placeholder=cfg.facebookUrl?'الحالي: '+cfg.facebookUrl:'https://facebook.com/...';
+    var ad=cfg.ads||{};
+    $('adsEnabled').value=ad.enabled===true?'1':'0';
+    $('adsMode').value=ad.test===false?'0':'1';
+    $('adsBannerId').value=ad.bannerId||'';
+    ['top','inline','bottom'].forEach(function(k){
+      var sl=(ad.slots&&ad.slots[k])||{},on=(sl.on===undefined)?(k==='bottom'):(sl.on===true);
+      $('adsOn_'+k).value=on?'1':'0';$('adsCode_'+k).value=sl.code||'';
+    });
+    $('youtubeUrl').placeholder=cfg.youtubeUrl?'الحالي: '+cfg.youtubeUrl:'https://youtube.com/@...';
+    syncLiveWidgetsUi(cfg.liveWidgets);
+  }
+
+  function r4(v){return String(Math.round(v*10000)/10000)}
+  function syncBkSelectOptions(){
+    var sel=$('bkSel');if(!sel)return;
+    var prev=bkCur||sel.value||'nbe';
+    var seen={};
+    var items=[];
+    Object.keys(BKN).forEach(function(slug){
+      if(slug==='parallel')return;
+      seen[slug]=1;
+      items.push([slug,BKN[slug]]);
+    });
+    var autoBanks=(AUTO&&AUTO.banks)||{};
+    Object.keys(autoBanks).forEach(function(slug){
+      if(slug==='parallel'||seen[slug])return;
+      seen[slug]=1;
+      var nm=(autoBanks[slug]&&autoBanks[slug].name)||slug;
+      BKN[slug]=nm;
+      items.push([slug,nm]);
+    });
+    sel.innerHTML=items.map(function(it){
+      return '<option value="'+esc(it[0])+'">'+esc(it[1])+'</option>';
+    }).join('');
+    if(seen[prev])bkCur=prev;
+    else if(items.length)bkCur=items[0][0];
+    sel.value=bkCur;
+  }
+  function bkPh(slug,cc,ix){
+    var base=ix?'بيع':'شراء',cfg=LAST||{};
+    var m=cfg.bankManual&&cfg.bankManual[slug]&&cfg.bankManual[slug].rates&&cfg.bankManual[slug].rates[cc],mv=m?m[ix]:null;
+    if(mv!==null&&mv!==undefined)return 'يدوي '+r4(mv);
+    var a=AUTO&&AUTO.banks&&AUTO.banks[slug]&&AUTO.banks[slug].rates&&AUTO.banks[slug].rates[cc],av=a?a[ix]:null;
+    if(av!==null&&av!==undefined)return 'تلقائي '+r4(av);
+    var leg=cfg[slug]&&cfg[slug].rates&&cfg[slug].rates[cc],lv=leg?leg[ix]:null;
+    return(lv===null||lv===undefined)?base:'الحالي '+r4(lv);
+  }
+  function bkBuild(){
+    var fxMap=getAllFxMap();
+    var h='';
+    Object.keys(fxMap).forEach(function(c){
+      h+='<div class="bkrow"><div class="bkn"><span>'+esc(fxMap[c])+'</span><button type="button" class="mini" data-bkclr="'+esc(c)+'">مسح</button></div>'+
+         '<div class="bkin">'+
+         '<div class="bkcell"><label class="bklbl" for="bk_'+c+'_0">شراء</label><input id="bk_'+c+'_0" type="number" step="any" inputmode="decimal"></div>'+
+         '<div class="bkcell"><label class="bklbl" for="bk_'+c+'_1">بيع</label><input id="bk_'+c+'_1" type="number" step="any" inputmode="decimal"></div>'+
+         '</div></div>';
+    });
+    $('bkGrid').innerHTML=h;
+    Object.keys(BK).forEach(function(id){
+      var el=$(id);
+      if(el)el.addEventListener('input',function(){mark(id)});
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('button[data-bkclr]'),function(b){
+      b.addEventListener('click',function(){var c=b.getAttribute('data-bkclr');[0,1].forEach(function(i){var id='bk_'+c+'_'+i;$(id).value='';mark(id)})});
+    });
+  }
+  function bkRefresh(){
+    syncBkSelectOptions();
+    rebuildBkMap();
+    bkBuild();
+    Object.keys(BK).forEach(function(k){if($(k))$(k).placeholder=bkPh(bkCur,BK[k][0],BK[k][1])});
+    var cfg=LAST||{},up=(cfg.bankManual&&cfg.bankManual[bkCur]&&cfg.bankManual[bkCur].updated)||(cfg[bkCur]&&cfg[bkCur].updated);
+    $('c_nbe').textContent=up?'آخر تعديل يدوي: '+up:'';
+    var bkLabel=BKN[bkCur]||bkCur;
+    $('bkHelp').textContent='التحديث التلقائي متاح لـ '+bkLabel+' من أسعار البنوك. اللي تكتبه هنا بيغلب التلقائي للخانة دي بس، وبيفضل ثابت لحد ما تمسحه بزر "مسح".';
+    $('clearNbe').textContent='مسح كل التعديلات اليدوية لـ'+bkLabel;
+    $('bkClearHint').textContent='بيرجّع '+bkLabel+' للأرقام التلقائية بالكامل.';
+  }
+  function bkTouched(){return Object.keys(touched).some(function(k){return BK[k]})}
+  function bkLoadAuto(){
+    return fetch('bank-rates.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){AUTO=d;bkRefresh()}).catch(function(){bkRefresh()});
+  }
+
+  function load(silent){
+    consumeTokInput();
+    if(!silent)msg('جاري التحميل…',true);
+    return fetchLatest().then(function(x){
+      showCurrent(x.cfg);setHint();
+      if(!silent)msg('تم تحميل القيم الحالية. اكتب الخانة اللي عايز تغيّرها بس.',true);
+      return true;
+    }).catch(function(e){
+      if(!silent)msg(e.message||'تعذّر الاتصال',false);
+      throw e;
+    });
+  }
+
+  function activatePanel(){
+    var raw=$('tok').value.trim();
+    if(raw){
+      if(raw.length<20){tokMsg('المفتاح قصير جدًا. تأكد من لصق مفتاح GitHub كامل.',false);return}
+      setTok(raw);
+      $('tok').value='';
+      $('tok').type='password';
+      $('tokToggle').textContent='إظهار';
+      setHint();
+    }
+    if(!getTok()){tokMsg('اكتب أو الصق مفتاح GitHub في الخانة أعلاه أولًا.',false);$('tok').focus();return}
+
+    var btn=$('tokActivate');
+    var orig=btn.textContent;
+    btn.disabled=true;
+    btn.textContent='جاري التحقق وتشغيل اللوحة…';
+    tokMsg('جاري التحقق من المفتاح وتحميل بيانات اللوحة…',true);
+
+    Promise.all([
+      load(true),
+      nLoad(true),
+      bkLoadAuto()
+    ]).then(function(){
+      tokMsg('تم تفعيل المفتاح وتشغيل اللوحة بنجاح! جميع الأقسام جاهزة الآن.',true);
+      msg('تم تحميل القيم الحالية بنجاح.',true);
+    }).catch(function(e){
+      tokMsg(e.message||'تعذّر التحقق من المفتاح أو الاتصال بـ GitHub.',false);
     }).then(function(){
       btn.disabled=false;
       btn.textContent=orig;
     });
   }
 
-  function initEvents(){
-    if($('cfTokenToggle')){
-      $('cfTokenToggle').addEventListener('click',function(){
-        var inp=$('cfAdminToken');
-        if(!inp)return;
-        if(inp.type==='password'){inp.type='text';this.textContent='إخفاء';}
-        else{inp.type='password';this.textContent='إظهار';}
+  function applyBank(out,slug,E){
+    var touchedCc={};
+    Object.keys(E).forEach(function(id){touchedCc[BK[id][0]]=1});
+    var fxMap=getAllFxMap();
+    var m=out.bankManual=out.bankManual||{},b=m[slug]=m[slug]||{rates:{}};b.rates=b.rates||{};
+    Object.keys(E).forEach(function(id){var cc=BK[id][0];b.rates[cc]=b.rates[cc]||[null,null];b.rates[cc][BK[id][1]]=E[id]});
+    Object.keys(b.rates).forEach(function(cc){
+      var r=b.rates[cc];
+      if(r[0]===null&&r[1]===null){delete b.rates[cc];return}
+      if(touchedCc[cc]&&(r[0]===null||r[1]===null))throw new Error((BKN[slug]||slug)+': اكتب الشراء والبيع معًا لعملة '+(fxMap[cc]||cc)+'.');
+    });
+    if(Object.keys(b.rates).length)b.updated=cairoNow();else delete m[slug];
+    if(!Object.keys(m).length)delete out.bankManual;
+  }
+
+  function save(){
+    consumeTokInput();
+    if(!Object.keys(touched).length){msg('ما غيّرتش أي خانة.',false);return}
+    var edits;
+    try{
+      edits={};
+      Object.keys(touched).forEach(function(id){
+        if(MAN[id]||TOP[id]||BK[id])edits[id]=num(id);
+        else edits[id]=$(id).value.trim();
       });
-    }
-    if($('cfTokenSave')){
-      $('cfTokenSave').addEventListener('click',function(e){
-        e.preventDefault();
-        saveCfTokenFromInput();
+      ['facebookUrl','youtubeUrl'].forEach(function(k){
+        if(edits[k]&&!/^https?:\/\//i.test(edits[k]))throw new Error('الرابط لازم يبدأ بـ https://');
       });
+      if(edits.contactKey&&!/^[\w-]{16,64}$/.test(edits.contactKey))throw new Error('مفتاح التواصل غير صحيح. انسخه كامل من إيميل Web3Forms.');
+      Object.keys(edits).forEach(function(id){if(BK[id]&&edits[id]!==null&&!(edits[id]>0))throw new Error('اكتب رقم أكبر من صفر في أسعار البنك.')});
+    }catch(e){msg(e.message,false);return}
+
+    $('save').disabled=true;msg('جاري الحفظ…',true);
+    fetchLatest().then(function(x){
+      var out=JSON.parse(JSON.stringify(x.cfg));
+      out.manual=out.manual||{};
+      var names=[],bkE={};
+      Object.keys(edits).forEach(function(id){
+        if(MAN[id]){out.manual[id]=edits[id];names.push(MAN[id]+(edits[id]===null?' (تلقائي)':''))}
+        else if(BK[id]){bkE[id]=edits[id]}
+        else if(TOP[id]){out[id]=(edits[id]===null)?TOP[id][1]:edits[id];names.push(TOP[id][0])}
+        else{out[id]=edits[id];names.push(URLS[id])}
+      });
+      if(Object.keys(bkE).length){applyBank(out,bkCur,bkE);names.push('أسعار '+BKN[bkCur])}
+      out.manualTimestamps=out.manualTimestamps||{};
+      var nowIso=new Date().toISOString();
+      var gKeys=['xauUsd','usdRate','gold24SellPerGram','gold24BuyPerGram','goldSellPremiumPct','goldSpreadPct','barFeePerGram'];
+      var sKeys=['xagUsd','usdRate','silver999SellPerGram','silver999BuyPerGram','silverSellPremiumPct','silverSpreadPct'];
+      if(gKeys.some(function(k){return Object.prototype.hasOwnProperty.call(edits,k)}))out.manualTimestamps.gold=nowIso;
+      if(sKeys.some(function(k){return Object.prototype.hasOwnProperty.call(edits,k)}))out.manualTimestamps.silver=nowIso;
+      if(Object.keys(bkE).length)out.manualTimestamps.banks=nowIso;
+      var body={message:'تحديث من لوحة التحكم: '+names.join('، '),content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+        return r.json().then(function(j){return {r:r,j:j,names:names,out:out}});
+      });
+    }).then(function(y){
+      if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. اضغط "حفظ ونشر" تاني.');
+      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
+      unmarkAll();
+      Object.keys(allIds()).forEach(function(k){$(k).value=''});
+      showCurrent(y.out);setHint();
+      msg('تم حفظ: '+y.names.join('، ')+'. باقي الإعدادات زي ما هي. التطبيق هيقرا التغيير خلال دقائق.',true);
+    }).catch(function(e){msg(e.message||'تعذّر الاتصال',false)}).then(function(){$('save').disabled=false});
+  }
+
+  Object.keys(allIds()).forEach(function(id){if(!BK[id]&&$(id))$(id).addEventListener('input',function(){mark(id)})});
+  bkRefresh();
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-auto]'),function(b){
+    b.addEventListener('click',function(){
+      var id=b.getAttribute('data-auto');
+      $(id).value='';
+      mark(id);
+      $(id).placeholder='تلقائي (هيتحفظ عند الضغط على حفظ)';
+      updateGold24Calc();
+    });
+  });
+  function clearBank(){
+    var slug=bkCur;
+    if(!confirm('تمسح كل التعديلات اليدوية لـ'+BKN[slug]+'؟'))return;
+    consumeTokInput();
+    $('clearNbe').disabled=true;msg('جاري المسح…',true);
+    fetchLatest().then(function(x){
+      var out=JSON.parse(JSON.stringify(x.cfg));
+      if(OWN[slug]){if(!out[slug])throw new Error('مفيش أسعار محفوظة لـ'+BKN[slug]+' أصلاً.');delete out[slug]}
+      else{
+        if(!(out.bankManual&&out.bankManual[slug]))throw new Error('مفيش تعديلات يدوية محفوظة لـ'+BKN[slug]+'.');
+        delete out.bankManual[slug];if(!Object.keys(out.bankManual).length)delete out.bankManual;
+      }
+      out.manualTimestamps=out.manualTimestamps||{};out.manualTimestamps.banks=new Date().toISOString();
+      var body={message:'تحديث من لوحة التحكم: مسح أسعار '+BKN[slug]+' اليدوية',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+        return r.json().then(function(j){return {r:r,j:j,out:out}});
+      });
+    }).then(function(y){
+      if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء المسح. جرّب تاني.');
+      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
+      Object.keys(BK).forEach(function(k){delete touched[k];$(k).value='';$(k).classList.remove('chg')});
+      showCurrent(y.out);setHint();
+      msg('تم مسح التعديلات اليدوية لـ'+BKN[slug]+'. التغيير هيظهر في التطبيق خلال دقائق.',true);
+    }).catch(function(e){msg(e.message||'تعذّر الاتصال',false)}).then(function(){$('clearNbe').disabled=false});
+  }
+  $('bkSel').addEventListener('change',function(){
+    if(bkTouched()&&!confirm('فيه تعديلات على البنك الحالي لسه ماتحفظتش. تتجاهلها وتبدّل البنك؟')){$('bkSel').value=bkCur;return}
+    Object.keys(BK).forEach(function(k){delete touched[k];$(k).value='';$(k).classList.remove('chg')});
+    bkCur=$('bkSel').value;bkRefresh();
+  });
+
+  function nvVideo(u){
+    var m;
+    if((m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i)))return {t:'f',src:'https://www.youtube-nocookie.com/embed/'+m[1]};
+    if(/^https?:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.watch)\//i.test(u))return {t:'f',src:'https://www.facebook.com/plugins/video.php?show_text=false&href='+encodeURIComponent(u)};
+    if(/\.(mp4|webm)(\?.*)?$/i.test(u))return {t:'v',src:u};
+    return null;
+  }
+  function richInline(s,p){
+    var re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+?)\*\*|\*([^*]+?)\*/g,last=0,m,el;
+    while((m=re.exec(s))){
+      if(m.index>last)p.appendChild(document.createTextNode(s.slice(last,m.index)));
+      if(m[2]){el=document.createElement('a');el.href=m[2];el.target='_blank';el.rel='noopener noreferrer';richInline(m[1],el)}
+      else if(m[3]!==undefined){el=document.createElement('strong');richInline(m[3],el)}
+      else{el=document.createElement('em');el.textContent=m[4]}
+      p.appendChild(el);last=re.lastIndex;
     }
-    if($('cfAdminToken')){
-      $('cfAdminToken').addEventListener('keydown',function(e){
-        if(e.key==='Enter'){
-          e.preventDefault();
-          saveCfTokenFromInput();
+    if(last<s.length)p.appendChild(document.createTextNode(s.slice(last)));
+  }
+  function richRender(text,box){
+    var lines=String(text||'').replace(/\r/g,'').split('\n'),i=0,m;
+    var RH=/^(#{2,3})\s+(.+)$/,RL=/^[-•]\s+/,RQ=/^>\s?/,RV=/^\{\{video:(https?:\/\/[^\s}]+)\}\}\s*$/,RR=/^-{3,}\s*$/;
+    function mk(tag,cls){var e=document.createElement(tag);if(cls)e.className=cls;box.appendChild(e);return e}
+    function isBlock(L){return !L.trim()||RH.test(L)||RL.test(L)||RQ.test(L)||RV.test(L)||RR.test(L)}
+    while(i<lines.length){
+      var L=lines[i];
+      if(!L.trim()){i++;continue}
+      if((m=L.match(RH))){richInline(m[2],mk(m[1].length===2?'h3':'h4','nh'+(m[1].length-1)));i++;continue}
+      if(RR.test(L)){mk('hr');i++;continue}
+      if((m=L.match(RV))){
+        var v=nvVideo(m[1]),w;
+        if(v&&v.t==='f'){
+          w=mk('div','nvid');var f=document.createElement('iframe');f.src=v.src;f.loading='lazy';f.allowFullscreen=true;
+          f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
+          f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.title='فيديو';w.appendChild(f);
+        }else if(v){
+          var vd=mk('video','nvmp4');vd.src=v.src;vd.controls=true;vd.preload='metadata';
+        }else{
+          var a=mk('a','nvlink');a.href=m[1];a.target='_blank';a.rel='noopener noreferrer';a.textContent='شاهد الفيديو';
         }
-      });
+        i++;continue;
+      }
+      if(RL.test(L)){
+        var ul=mk('ul');
+        while(i<lines.length&&RL.test(lines[i])){richInline(lines[i].replace(RL,''),ul.appendChild(document.createElement('li')));i++}
+        continue;
+      }
+      if(RQ.test(L)){
+        var q=[];while(i<lines.length&&RQ.test(lines[i])){q.push(lines[i].replace(RQ,''));i++}
+        richInline(q.join('\n'),mk('blockquote'));continue;
+      }
+      var ps=[];while(i<lines.length&&!isBlock(lines[i])){ps.push(lines[i]);i++}
+      richInline(ps.join('\n'),mk('p'));
     }
-    if($('runMarket')){
-      $('runMarket').addEventListener('click',function(){
-        runWorkerKind('market','تحديث الذهب والفضة والدولار',this);
-      });
-    }
-    if($('runRates')){
-      $('runRates').addEventListener('click',function(){
-        runWorkerKind('rates','تحديث البنوك والعملات',this);
-      });
-    }
-    if($('tokToggle')){
-      $('tokToggle').addEventListener('click',function(){
-        var inp=$('tok');
-        if(!inp)return;
-        if(inp.type==='password'){inp.type='text';this.textContent='إخفاء';}
-        else{inp.type='password';this.textContent='إظهار';}
-      });
-    }
-    if($('tokActivate')){
-      $('tokActivate').addEventListener('click',function(){
-        var v=$('tok')?$('tok').value.trim():'';
-        var m=$('tokMsg');
-        if(!v){
-          if(m){m.className='msg bad';m.style.display='block';m.textContent='اكتب المفتاح أولًا.';}
-          return;
-        }
-        setTok(v);
-        $('tok').value='';
-        $('tok').type='password';
-        if($('tokToggle'))$('tokToggle').textContent='إظهار';
-        if(m){m.className='msg ok';m.style.display='block';m.textContent='تم حفظ المفتاح وتفعيل اللوحة.';}
-      });
-    }
-    if($('reload')){
-      $('reload').addEventListener('click',function(){
-        fetchLatest().then(function(){
-          showBarMsg('تم تحميل الإعدادات الحالية.',true);
-        }).catch(function(e){
-          showBarMsg(e&&e.message?e.message:'تعذّر تحميل الإعدادات',false);
-        });
-      });
-    }
-    document.querySelectorAll('#adminPageNav .nav-tab').forEach(function(btn){
-      btn.addEventListener('click',function(){
-        var page=this.getAttribute('data-page');
-        document.querySelectorAll('#adminPageNav .nav-tab').forEach(function(b){b.classList.remove('active')});
-        this.classList.add('active');
-        document.querySelectorAll('.admin-page').forEach(function(p){
-          p.classList.toggle('is-hidden',p.getAttribute('data-page')!==page);
-        });
+  }
+
+  var NAPI='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/news.json';
+  var MAXN=30,nEditId=null;
+  function nmsg(t,ok){var m=$('nmsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+  function nAdd(items,item){return [item].concat(items||[]).slice(0,MAXN)}
+  function nDel(items,id){return (items||[]).filter(function(x){return String(x.id)!==String(id)})}
+  function nDate(iso){
+    try{return new Date(iso).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+    catch(e){return String(iso||'')}
+  }
+  function nFetch(){
+    if(!getTok())return Promise.reject(new Error('اكتب مفتاح GitHub الأول.'));
+    return fetch(NAPI+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
+      if(r.status===404)return {sha:null,items:[]};
+      if(r.status===401||r.status===403)throw new Error('المفتاح غير صحيح أو ماله صلاحية. اعمل مفتاح جديد.');
+      if(!r.ok)throw new Error('خطأ '+r.status);
+      return r.json().then(function(j){
+        var d;try{d=JSON.parse(dec(j.content))}catch(e){d=null}
+        return {sha:j.sha,items:(d&&Array.isArray(d.items))?d.items:[]};
       });
     });
   }
+  function nPut(x,items,message){
+    var body={message:message,content:enc(JSON.stringify({items:items},null,2)+'\n'),branch:'main'};
+    if(x.sha)body.sha=x.sha;
+    return fetch(NAPI,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+      return r.json().then(function(j){
+        if(r.status===409||r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. جرّب تاني.');
+        if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+        if(!r.ok)throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
+        return items;
+      });
+    });
+  }
+  function nRender(items){
+    var box=$('nList');box.innerHTML='';box.className='';
+    $('nCount').textContent='('+items.length+' من '+MAXN+')';
+    if(!items.length){box.className='hint';box.textContent='مفيش منشورات لسه.';return}
+    items.forEach(function(n){
+      var c=document.createElement('div');c.className='nitem';
+      var row=document.createElement('div');row.className='nrow';
+      var t=document.createElement('div');t.className='nt';t.textContent=String(n.title||'(بدون عنوان)');row.appendChild(t);
+      var d=document.createElement('div');d.className='nd';d.textContent=nDate(n.date);row.appendChild(d);
+      c.appendChild(row);
+      var bw=document.createElement('div');bw.className='nbtns';
+      var e=document.createElement('button');e.type='button';e.className='edit';e.textContent='تعديل';
+      e.addEventListener('click',function(){nEdit(n)});bw.appendChild(e);
+      var b=document.createElement('button');b.type='button';b.className='del';b.textContent='حذف';
+      b.addEventListener('click',function(){nDelete(n.id,n.title)});
+      bw.appendChild(b);c.appendChild(bw);box.appendChild(c);
+    });
+  }
+  function nEdit(n){
+    nEditId=n.id;
+    $('nTitle').value=n.title||'';$('nText').value=n.text||'';$('nLink').value=n.link||'';
+    $('nPub').textContent='حفظ التعديل';$('nCancel').style.display='block';panelClose();hReset();refreshPrev();
+    nmsg('بتعدّل منشور. عدّل واضغط "حفظ التعديل" (التاريخ والوقت بيفضلوا زي ما هم).',true);
+    if($('nTitle').scrollIntoView)$('nTitle').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  function nReset(){
+    nEditId=null;$('nTitle').value='';$('nText').value='';$('nLink').value='';
+    $('nPub').textContent='نشر الخبر';$('nCancel').style.display='none';tbReset();hReset();
+  }
+  function nLoad(silent){
+    consumeTokInput();
+    return nFetch().then(function(x){nRender(x.items);return true}).catch(function(e){
+      if(!silent)nmsg(e.message||'تعذّر الاتصال',false);
+      throw e;
+    });
+  }
+  function nPublish(){
+    consumeTokInput();
+    var title=$('nTitle').value.trim(),text=$('nText').value.trim(),link=$('nLink').value.trim();
+    if(!title&&!text){nmsg('اكتب عنوان أو نص الأول.',false);return}
+    if(link&&!/^https?:\/\//i.test(link)){nmsg('الرابط لازم يبدأ بـ https://',false);return}
+    var editing=nEditId!==null,eid=nEditId;
+    $('nPub').disabled=true;nmsg(editing?'جاري حفظ التعديل…':'جاري النشر…',true);
+    nFetch().then(function(x){
+      if(editing){
+        var idx=-1;x.items.forEach(function(it,i){if(String(it.id)===String(eid))idx=i});
+        if(idx<0)throw new Error('المنشور ده اتحذف أو مش موجود. اضغط "إلغاء التعديل".');
+        var items=x.items.slice();
+        items[idx]=Object.assign({},items[idx],{title:title,text:text,link:link,edited:new Date().toISOString()});
+        return nPut(x,items,'تعديل خبر: '+(title||text).slice(0,40));
+      }
+      var item={id:Date.now(),date:new Date().toISOString(),title:title,text:text,link:link};
+      return nPut(x,nAdd(x.items,item),'نشر خبر: '+(title||text).slice(0,40));
+    }).then(function(items){
+      nReset();
+      nRender(items);nmsg(editing?'تم حفظ التعديل. هيظهر في التطبيق خلال دقائق.':'تم النشر. هيظهر في التطبيق خلال دقائق (بعد تحديث الصفحة).',true);
+    }).catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)}).then(function(){$('nPub').disabled=false});
+  }
+  function nDelete(id,title){
+    if(!confirm('تحذف المنشور ده؟\n'+(title||'')))return;
+    nmsg('جاري الحذف…',true);
+    nFetch().then(function(x){
+      return nPut(x,nDel(x.items,id),'حذف خبر');
+    }).then(function(items){if(nEditId!==null&&String(nEditId)===String(id))nReset();nRender(items);nmsg('تم الحذف.',true)})
+      .catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)});
+  }
 
-  initEvents();
-  updateCfTokenHint();
+  var ta=$('nText'),pMode=null,pRange=[0,0],prevOn=false;
+  function refreshPrev(){
+    if(!prevOn)return;
+    var b=$('nPrev');b.innerHTML='';
+    if(!ta.value.trim()){b.textContent='المعاينة هتظهر هنا.';return}
+    richRender(ta.value,b);
+  }
+  var hist=[],lastVal='',typeTimer=0;
+  function undoBtn(){$('tbUndo').disabled=!hist.length}
+  function hPush(v,a,b){
+    if(hist.length&&hist[hist.length-1].v===v)return;
+    hist.push({v:v,a:a,b:b});if(hist.length>100)hist.shift();undoBtn();
+  }
+  function hReset(){hist=[];lastVal=ta.value;clearTimeout(typeTimer);typeTimer=0;undoBtn()}
+  function tbUndo(){
+    if(!hist.length)return;
+    var h=hist.pop();clearTimeout(typeTimer);typeTimer=0;
+    ta.value=h.v;lastVal=h.v;ta.focus();ta.setSelectionRange(h.a,h.b);refreshPrev();undoBtn();
+  }
+  function tbRep(a,b,str,sa,sb){
+    hPush(ta.value,ta.selectionStart,ta.selectionEnd);clearTimeout(typeTimer);typeTimer=0;
+    ta.value=ta.value.slice(0,a)+str+ta.value.slice(b);
+    lastVal=ta.value;
+    ta.focus();ta.setSelectionRange(sa,sb);refreshPrev();undoBtn();
+  }
+  function tbWrap(l,r,ph){
+    var a=ta.selectionStart,b=ta.selectionEnd,t=ta.value.slice(a,b)||ph;
+    tbRep(a,b,l+t+r,a+l.length,a+l.length+t.length);
+  }
+  function tbLines(prefix,ph){
+    var v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
+    var ls=v.lastIndexOf('\n',a-1)+1,le=v.indexOf('\n',b);if(le<0)le=v.length;
+    var strip=/^(#{2,3}\s+|[-•]\s+|>\s?)/;
+    var out=v.slice(ls,le).split('\n').map(function(l){
+      if(l.indexOf(prefix)===0)return l.slice(prefix.length);
+      l=l.replace(strip,'');
+      if(!l.trim()&&ph)l=ph;
+      return l.trim()?prefix+l:l;
+    }).join('\n');
+    tbRep(ls,le,out,ls,ls+out.length);
+  }
+  function tbBlock(str){
+    var v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
+    var before=v.slice(0,a),after=v.slice(b);
+    var pre=!before?'':/\n\n$/.test(before)?'':/\n$/.test(before)?'\n':'\n\n';
+    var post=!after?'\n':/^\n\n/.test(after)?'':/^\n/.test(after)?'':'\n\n';
+    var ins=pre+str+post,p=a+ins.length;
+    tbRep(a,b,ins,p,p);
+  }
+  function panelOpen(mode){
+    pMode=mode;pRange=[ta.selectionStart,ta.selectionEnd];
+    var sel=ta.value.slice(pRange[0],pRange[1]).replace(/\n/g,' ');
+    $('nPanel').style.display='block';
+    $('pTextRow').style.display=mode==='link'?'block':'none';
+    $('pUrlLbl').textContent=mode==='link'?'الرابط':'رابط الفيديو';
+    $('pText').value=mode==='link'?sel:'';$('pUrl').value='';
+    $('pHint').textContent=mode==='link'?'اكتب الكلمة اللي عايزها تظهر للقارئ، والرابط اللي هتفتحه.':'يدعم يوتيوب وفيسبوك وروابط mp4. أي رابط تاني هيظهر كزر "شاهد الفيديو".';
+    setTimeout(function(){(mode==='link'&&!sel?$('pText'):$('pUrl')).focus()},0);
+  }
+  function panelClose(){pMode=null;$('nPanel').style.display='none'}
+  function panelOk(){
+    var url=$('pUrl').value.trim();
+    if(!/^https?:\/\//i.test(url)){nmsg('الرابط لازم يبدأ بـ https://',false);$('pUrl').focus();return}
+    url=url.replace(/\s/g,'%20').replace(/\)/g,'%29').replace(/\}/g,'%7D');
+    if(pMode==='link'){
+      var t=$('pText').value.trim().replace(/[\[\]\n]/g,' ')||url;
+      var ins='['+t+']('+url+')',a=pRange[0],b=pRange[1],p=a+ins.length;
+      tbRep(a,b,ins,p,p);
+    }else{
+      ta.setSelectionRange(pRange[1],pRange[1]);
+      tbBlock('{{video:'+url+'}}');
+    }
+    panelClose();$('nmsg').className='msg';
+  }
+  function tbReset(){panelClose();prevOn=false;$('nPrev').style.display='none';
+    Array.prototype.forEach.call($('nTb').querySelectorAll('button'),function(x){x.classList.remove('on')})}
+  $('nTb').addEventListener('click',function(e){
+    var bt=e.target.closest?e.target.closest('button[data-f]'):null;if(!bt)return;
+    var f=bt.getAttribute('data-f');
+    if(f==='b')tbWrap('**','**','نص غامق');
+    else if(f==='i')tbWrap('*','*','نص مائل');
+    else if(f==='h2')tbLines('## ','عنوان');
+    else if(f==='h3')tbLines('### ','عنوان فرعي');
+    else if(f==='ul')tbLines('- ','');
+    else if(f==='q')tbLines('> ','');
+    else if(f==='hr')tbBlock('---');
+    else if(f==='link')panelOpen('link');
+    else if(f==='video')panelOpen('video');
+    else if(f==='undo')tbUndo();
+    else if(f==='prev'){prevOn=!prevOn;bt.classList.toggle('on',prevOn);$('nPrev').style.display=prevOn?'block':'none';refreshPrev()}
+  });
+  $('pOk').onclick=panelOk;$('pNo').onclick=panelClose;
+  $('pUrl').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();panelOk()}});
+  $('pText').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('pUrl').focus()}});
+  ta.addEventListener('input',function(){
+    if(!typeTimer)hPush(lastVal,lastVal.length,lastVal.length);
+    clearTimeout(typeTimer);typeTimer=setTimeout(function(){typeTimer=0},700);
+    lastVal=ta.value;refreshPrev();
+  });
+  ta.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&!e.shiftKey){
+      var k=e.key.toLowerCase();
+      if(k==='z'){e.preventDefault();tbUndo()}
+      else if(k==='b'){e.preventDefault();tbWrap('**','**','نص غامق')}
+      else if(k==='i'){e.preventDefault();tbWrap('*','*','نص مائل')}
+      else if(k==='k'){e.preventDefault();panelOpen('link')}
+    }
+  });
+
+  $('tokToggle').onclick=function(){
+    var inp=$('tok');
+    if(inp.type==='password'){inp.type='text';this.textContent='إخفاء'}
+    else{inp.type='password';this.textContent='إظهار'}
+  };
+  $('tok').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();activatePanel()}});
+  $('tokActivate').onclick=activatePanel;
+
+  $('cfTokenToggle').onclick=function(){
+    var inp=$('cfAdminToken');
+    if(inp.type==='password'){inp.type='text';this.textContent='إخفاء'}
+    else{inp.type='password';this.textContent='إظهار'}
+  };
+  $('cfTokenSave').onclick=saveCfToken;
+  $('cfTokenRun').onclick=runCfToken;
+  $('cfEndpointPreset').addEventListener('change',function(){
+    if($('cfEndpointPath')&&!$('cfEndpointPath').value.trim()){
+      saveEndpointChoice(normalizeEndpoint(this.value));
+      refreshCfTokenUI();
+    }
+  });
+  $('cfEndpointPath').addEventListener('input',function(){
+    refreshCfTokenUI();
+  });
+  $('cfAdminToken').addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();saveCfToken()}
+  });
+
+  $('runMarket').onclick=function(){runWorkflow('market.yml','تحديث الذهب والفضة والدولار',this)};
+  $('runRates').onclick=function(){runWorkflow('rates.yml','تحديث البنوك والعملات',this)};
+  $('nPub').onclick=nPublish;
+  $('nCancel').onclick=function(){nReset();nmsg('اتلغى التعديل.',true)};
+  $('nReload').onclick=function(){nmsg('جاري التحميل…',true);nLoad(false).then(function(){if($('nmsg').textContent==='جاري التحميل…')$('nmsg').className='msg'}).catch(function(){})};
+  $('clearNbe').onclick=clearBank;
+  $('save').onclick=save;
+  $('reload').onclick=function(){load(false).catch(function(){})};
+
+  idleCheck();
+  ['click','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){if(getTok())touchActive()},{passive:true})});
+  setInterval(idleCheck,60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)idleCheck()});
+  setHint();
+  try{
+    var savedEp=localStorage.getItem(CF_ENDPOINT_KEY);
+    if(savedEp&&$('cfEndpointPreset')){
+      var hasOpt=Array.prototype.some.call($('cfEndpointPreset').options,function(o){return o.value===savedEp});
+      if(hasOpt)$('cfEndpointPreset').value=savedEp;
+      else if($('cfEndpointPath'))$('cfEndpointPath').value=savedEp;
+    }
+  }catch(e){}
+  refreshCfTokenUI();
+  updateGold24Calc();
+  bkLoadAuto();
+
+  var ADMIN_PAGES = ['auth', 'admintoken', 'prices', 'banks', 'social', 'news', 'ads', 'live', 'notify'];
+  function setAdminPage(pageKey, keepScroll) {
+    if (ADMIN_PAGES.indexOf(pageKey) === -1) pageKey = 'auth';
+    Array.prototype.forEach.call(document.querySelectorAll('.admin-page'), function(el) {
+      el.classList.toggle('is-hidden', el.getAttribute('data-page') !== pageKey);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#adminPageNav .nav-tab'), function(btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-page') === pageKey);
+    });
+    try { localStorage.setItem('dahabi_admin_page', pageKey); } catch (e) {}
+    if (!keepScroll) {
+      window.scrollTo(0, 0);
+    }
+  }
+  var pageNav = $('adminPageNav');
+  if (pageNav) {
+    pageNav.addEventListener('click', function(e) {
+      var tab = e.target.closest ? e.target.closest('.nav-tab') : null;
+      if (!tab) return;
+      setAdminPage(tab.getAttribute('data-page'));
+    });
+  }
+  var savedAdminPage = 'auth';
+  try { savedAdminPage = localStorage.getItem('dahabi_admin_page') || 'auth'; } catch (e) {}
+  setAdminPage(savedAdminPage, true);
+
+  if(getTok()){
+    load(false).catch(function(){});
+    nLoad(false).catch(function(){});
+  }
 })();
 </script>
 </body>
