@@ -19,6 +19,12 @@ h2{font-size:16px;margin:0 0 6px}
 label{display:block;font-size:13.5px;color:var(--muted);margin:12px 0 3px}
 input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
 input:focus{outline:2px solid var(--gold)}
+textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;resize:vertical;line-height:1.7}
+textarea:focus{outline:2px solid var(--gold)}
+select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chkRow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--ink)}
+.chkRow input{width:auto;margin:0}
 .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
 .fr{display:flex;gap:8px;align-items:stretch}
 .fr input{flex:1;min-width:0}
@@ -90,25 +96,134 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
 
   <div class="admin-page is-hidden" data-page="prices">
-    <div class="card"><h2>٢) الأسعار والهوامش</h2><div class="hint">قسم الأسعار والهوامش جاهز.</div></div>
+    <div class="card">
+      <h2>٢) الأسعار والهوامش</h2>
+      <label for="cfgAppName">اسم التطبيق</label>
+      <input id="cfgAppName" type="text" placeholder="ذهبي">
+      <div class="grid2">
+        <div>
+          <label for="cfgDefaultCur">العملة الافتراضية</label>
+          <select id="cfgDefaultCur">
+            <option value="EGP">EGP</option>
+            <option value="SAR">SAR</option>
+            <option value="AED">AED</option>
+            <option value="USD">USD</option>
+          </select>
+        </div>
+        <div>
+          <label for="cfgRefreshSec">فترة التحديث (ثانية)</label>
+          <input id="cfgRefreshSec" type="number" min="30" step="1" placeholder="300">
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label for="cfgGoldPrem">علاوة بيع الذهب (%)</label>
+          <input id="cfgGoldPrem" type="number" step="0.01" placeholder="0">
+        </div>
+        <div>
+          <label for="cfgGoldSpread">فارق شراء الذهب (%)</label>
+          <input id="cfgGoldSpread" type="number" step="0.01" placeholder="0.86">
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label for="cfgSilverPrem">علاوة بيع الفضة (%)</label>
+          <input id="cfgSilverPrem" type="number" step="0.01" placeholder="0">
+        </div>
+        <div>
+          <label for="cfgSilverSpread">فارق شراء الفضة (%)</label>
+          <input id="cfgSilverSpread" type="number" step="0.01" placeholder="3.8">
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label for="cfgBarFee">مصنعية السبيكة لكل جرام</label>
+          <input id="cfgBarFee" type="number" step="0.01" placeholder="0">
+        </div>
+        <div>
+          <label for="manUsdRate">سعر الدولار اليدوي (EGP)</label>
+          <input id="manUsdRate" type="number" step="0.01" placeholder="اختياري">
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label for="manGold24Buy">شراء جرام ذهب ٢٤ يدوي</label>
+          <input id="manGold24Buy" type="number" step="0.01" placeholder="اختياري">
+        </div>
+        <div>
+          <label for="manGold24Sell">بيع جرام ذهب ٢٤ يدوي</label>
+          <input id="manGold24Sell" type="number" step="0.01" placeholder="اختياري">
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label for="manSilver999Buy">شراء جرام فضة ٩٩٩ يدوي</label>
+          <input id="manSilver999Buy" type="number" step="0.01" placeholder="اختياري">
+        </div>
+        <div>
+          <label for="manSilver999Sell">بيع جرام فضة ٩٩٩ يدوي</label>
+          <input id="manSilver999Sell" type="number" step="0.01" placeholder="اختياري">
+        </div>
+      </div>
+    </div>
   </div>
+
   <div class="admin-page is-hidden" data-page="banks">
-    <div class="card"><h2>أسعار البنوك (يدوي)</h2><div class="hint">قسم أسعار البنوك جاهز.</div></div>
+    <div class="card">
+      <h2>٣) أسعار البنوك (يدوي / JSON)</h2>
+      <div class="hint">أدخل كائن <code>bankManual</code> بصيغة JSON إذا أردت تثبيت أو تعديل أسعار بنك معين يدويًا.</div>
+      <label for="bankManualJson">بيانات البنوك اليدوية (JSON)</label>
+      <textarea id="bankManualJson" rows="7" dir="ltr" placeholder='{"nbe":{"name":"البنك الأهلي المصري","rates":{"USD":[49.5,49.6]}}}'></textarea>
+    </div>
   </div>
+
   <div class="admin-page is-hidden" data-page="social">
-    <div class="card"><h2>٤) روابط التواصل والرسائل</h2><div class="hint">قسم الروابط والتواصل جاهز.</div></div>
+    <div class="card">
+      <h2>٤) روابط التواصل والرسائل</h2>
+      <label for="cfgFb">رابط فيسبوك</label>
+      <input id="cfgFb" type="url" dir="ltr" placeholder="https://facebook.com/...">
+      <label for="cfgYt">رابط يوتيوب</label>
+      <input id="cfgYt" type="url" dir="ltr" placeholder="https://youtube.com/...">
+      <label for="cfgContactKey">مفتاح نموذج التواصل (Web3Forms Access Key)</label>
+      <input id="cfgContactKey" type="text" dir="ltr" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+    </div>
   </div>
+
   <div class="admin-page is-hidden" data-page="news">
-    <div class="card"><h2>٥) أخبار الذهب</h2><div class="hint">قسم الأخبار جاهز.</div></div>
+    <div class="card">
+      <h2>٥) أخبار الذهب</h2>
+      <div class="hint">يتم تحميل الأخبار من ملف <code>news.json</code> داخل المستودع.</div>
+      <label for="newsJsonArea">محتوى news.json</label>
+      <textarea id="newsJsonArea" rows="8" dir="ltr" placeholder='{"items":[]}'></textarea>
+      <button type="button" class="sec" id="loadNewsBtn">تحميل news.json الحالي</button>
+    </div>
   </div>
+
   <div class="admin-page is-hidden" data-page="ads">
-    <div class="card"><h2>٦) الإعلانات (AdMob)</h2><div class="hint">قسم الإعلانات جاهز.</div></div>
+    <div class="card">
+      <h2>٦) الإعلانات (AdMob)</h2>
+      <label class="chkRow"><input type="checkbox" id="adsEnabled"> تفعيل الإعلانات</label>
+      <label class="chkRow"><input type="checkbox" id="adsTest"> وضع الاختبار (Test Mode)</label>
+      <label for="adsBannerId">معرّف بانر AdMob</label>
+      <input id="adsBannerId" type="text" dir="ltr" placeholder="ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX">
+    </div>
   </div>
+
   <div class="admin-page is-hidden" data-page="live">
-    <div class="card"><h2>٧) أزرار الشارت المباشر</h2><div class="hint">قسم الشارت المباشر جاهز.</div></div>
+    <div class="card">
+      <h2>٧) أزرار الشارت المباشر</h2>
+      <label class="chkRow"><input type="checkbox" id="liveGold"> إظهار زر ذهب مباشر</label>
+      <label class="chkRow"><input type="checkbox" id="liveSilver"> إظهار زر فضة مباشر</label>
+      <label class="chkRow"><input type="checkbox" id="liveFx"> إظهار زر دولار مباشر</label>
+    </div>
   </div>
+
   <div class="admin-page is-hidden" data-page="notify">
-    <div class="card"><h2>٨) إرسال تنبيه للمستخدمين</h2><div class="hint">قسم التنبيهات جاهز.</div></div>
+    <div class="card">
+      <h2>٨) التنبيهات والإعدادات الإضافية</h2>
+      <label for="cfgExtraJson">إعدادات إضافية (JSON اختياري يُدمج في config.json)</label>
+      <textarea id="cfgExtraJson" rows="6" dir="ltr" placeholder='{}'></textarea>
+    </div>
   </div>
 </div>
 
@@ -125,181 +240,464 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <script>
 (function(){
-  try{
-    var WORKER_URL='https://dahabi-prices.shahedalyoum-e76.workers.dev';
-    var STORAGE_KEY='dahabi_cf_admin_token';
-    var memToken='';
+  'use strict';
+  var OWNER='BahaaElnagar',REPO='Dahabi',PATH='config.json';
+  var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+PATH;
+  var NEWS_API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/news.json';
+  var WORKER_URL='https://dahabi-prices.shahedalyoum-e76.workers.dev';
+  var STORAGE_KEY='dahabi_cf_admin_token';
+  var memoryToken='';
+  var currentCfg={};
+  var currentSha='';
+  var $=function(id){return document.getElementById(id)};
 
-    function byId(id){return document.getElementById(id);}
-    function cairoNow(){
-      try{return new Date().toLocaleString('ar-EG',{timeZone:'Africa/Cairo'});}
-      catch(e){return new Date().toISOString();}
-    }
+  function getTok(){
+    try{return (localStorage.getItem('gh_token')||'').trim()}catch(e){return ''}
+  }
+  function setTok(t){
+    try{localStorage.setItem('gh_token',String(t||'').trim())}catch(e){}
+  }
+  function hdr(){return {'Authorization':'Bearer '+getTok(),'Accept':'application/vnd.github+json'}}
+  function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,''))))}
+  function enc(s){return btoa(unescape(encodeURIComponent(s)))}
+  function cairoNow(){
+    try{return new Date().toLocaleString('ar-EG',{timeZone:'Africa/Cairo'})}
+    catch(e){return new Date().toISOString()}
+  }
 
-    function getToken(){
-      try{var a=localStorage.getItem(STORAGE_KEY);if(a&&a.trim())return a.trim();}catch(e){}
-      try{var b=sessionStorage.getItem(STORAGE_KEY);if(b&&b.trim())return b.trim();}catch(e){}
-      return memToken||'';
-    }
+  function readStoredToken(){
+    try{
+      var v=localStorage.getItem(STORAGE_KEY);
+      if(v&&v.trim())return v.trim();
+    }catch(e){}
+    try{
+      var s=sessionStorage.getItem(STORAGE_KEY);
+      if(s&&s.trim())return s.trim();
+    }catch(e){}
+    try{
+      var m=document.cookie.match(/(?:^|;\s*)dahabi_cf_admin_token=([^;]*)/);
+      if(m&&m[1]){
+        var decCookie=decodeURIComponent(m[1]).trim();
+        if(decCookie)return decCookie;
+      }
+    }catch(e){}
+    return memoryToken||'';
+  }
 
-    function saveTokenValue(val){
-      var clean=String(val||'').trim();
-      memToken=clean;
-      try{
-        if(clean)localStorage.setItem(STORAGE_KEY,clean);
-        else localStorage.removeItem(STORAGE_KEY);
-      }catch(e){}
-      try{
-        if(clean)sessionStorage.setItem(STORAGE_KEY,clean);
-        else sessionStorage.removeItem(STORAGE_KEY);
-      }catch(e){}
-      return clean;
-    }
+  function writeStoredToken(clean){
+    memoryToken=clean;
+    var okAny=false;
+    try{
+      if(clean)localStorage.setItem(STORAGE_KEY,clean);
+      else localStorage.removeItem(STORAGE_KEY);
+      okAny=true;
+    }catch(e){}
+    try{
+      if(clean)sessionStorage.setItem(STORAGE_KEY,clean);
+      else sessionStorage.removeItem(STORAGE_KEY);
+      okAny=true;
+    }catch(e){}
+    try{
+      if(clean){
+        document.cookie='dahabi_cf_admin_token='+encodeURIComponent(clean)+'; path=/; max-age=2592000; SameSite=Lax';
+      }else{
+        document.cookie='dahabi_cf_admin_token=; path=/; max-age=0; SameSite=Lax';
+      }
+      okAny=true;
+    }catch(e){}
+    return okAny||Boolean(memoryToken);
+  }
 
-    function setBoxMsg(elId,text,isOk){
-      var el=byId(elId);
-      if(!el)return;
-      el.className='msg '+(isOk?'ok':'bad');
-      el.style.display='block';
-      el.textContent=text;
-    }
+  function showCfTokenMsg(text,ok){
+    var m=$('cfTokenMsg');
+    if(!m)return;
+    m.className='msg '+(ok?'ok':'bad');
+    m.style.display='block';
+    m.textContent=text;
+  }
 
-    function updateStatus(){
-      var tok=getToken();
-      var st=byId('cfTokenStatus');
-      if(!st)return;
+  function refreshTokenStatusUI(){
+    var tok=readStoredToken();
+    var st=$('cfTokenStatus');
+    var hint=$('cfTokenHint');
+    if(st){
       if(tok){
-        var last4=tok.length>4?tok.slice(-4):tok;
-        st.textContent='حالة الرمز: محفوظ وجاهز (••••'+last4+')';
+        var tail=tok.length>4?tok.slice(-4):tok;
+        st.textContent='حالة الرمز: محفوظ وجاهز (ينتهي بـ ••••'+tail+'، الطول: '+tok.length+')';
       }else{
         st.textContent='حالة الرمز: غير محفوظ بعد';
       }
     }
-
-    function handleSaveToken(){
-      var inp=byId('cfAdminToken');
-      var typed=inp?String(inp.value||'').trim():'';
-      var current=getToken();
-      var chosen=typed||current;
-      if(!chosen){
-        setBoxMsg('cfTokenMsg','اكتب رمز ADMIN_TOKEN الأول في الخانة ثم اضغط حفظ رمز التحديث.',false);
-        return '';
-      }
-      saveTokenValue(chosen);
-      if(inp){
-        inp.value='';
-        inp.type='password';
-        var tog=byId('cfTokenToggle');
-        if(tog)tog.textContent='إظهار';
-      }
-      updateStatus();
-      setBoxMsg('cfTokenMsg','تم حفظ رمز التحديث بنجاح.',true);
-      return getToken();
-    }
-
-    function triggerWorker(kind,label,btn){
-      var inp=byId('cfAdminToken');
-      var tok=(inp&&String(inp.value||'').trim())?handleSaveToken():getToken();
-      if(!tok){
-        setBoxMsg('wfMsg','اكتب رمز ADMIN_TOKEN الأول واضغط حفظ رمز التحديث.',false);
-        return;
-      }
-      var oldText=btn?btn.textContent:'';
-      if(btn){btn.disabled=true;btn.textContent='جاري التحديث عبر Worker…';}
-      setBoxMsg('wfMsg','جاري إرسال طلب التحديث إلى Cloudflare Worker…',true);
-
-      fetch(WORKER_URL+'/refresh?kind='+encodeURIComponent(kind),{
-        method:'POST',
-        headers:{
-          'Authorization':'Bearer '+tok
-        }
-      }).then(function(res){
-        return res.text().then(function(txt){
-          var data=null;
-          try{data=txt?JSON.parse(txt):{};}catch(e){data=null;}
-          if(!res.ok){
-            var detail=(data&&(data.error||data.message))||(txt&&txt.slice(0,160))||('كود '+res.status);
-            throw new Error('فشل ('+res.status+'): '+detail);
-          }
-          if(data&&data.ok===false){
-            throw new Error(data.error||data.message||'فشل التحديث');
-          }
-          setBoxMsg('wfMsg','تم '+label+' بنجاح عبر Cloudflare Worker: '+cairoNow(),true);
-        });
-      }).catch(function(err){
-        setBoxMsg('wfMsg',(err&&err.message)?err.message:'تعذّر الاتصال بـ Worker',false);
-      }).finally(function(){
-        if(btn){btn.disabled=false;btn.textContent=oldText;}
-      });
-    }
-
-    document.addEventListener('click',function(ev){
-      var btn=ev.target&&ev.target.closest?ev.target.closest('button'):null;
-      if(!btn)return;
-
-      if(btn.id==='cfTokenSave'){
-        ev.preventDefault();
-        handleSaveToken();
-      }else if(btn.id==='cfTokenToggle'){
-        ev.preventDefault();
-        var i1=byId('cfAdminToken');
-        if(i1){
-          if(i1.type==='password'){i1.type='text';btn.textContent='إخفاء';}
-          else{i1.type='password';btn.textContent='إظهار';}
-        }
-      }else if(btn.id==='runMarket'){
-        ev.preventDefault();
-        triggerWorker('market','تحديث الذهب والفضة والدولار',btn);
-      }else if(btn.id==='runRates'){
-        ev.preventDefault();
-        triggerWorker('banks','تحديث البنوك والعملات',btn);
-      }else if(btn.id==='tokToggle'){
-        ev.preventDefault();
-        var i2=byId('tok');
-        if(i2){
-          if(i2.type==='password'){i2.type='text';btn.textContent='إخفاء';}
-          else{i2.type='password';btn.textContent='إظهار';}
-        }
-      }else if(btn.id==='tokActivate'){
-        ev.preventDefault();
-        var i3=byId('tok');
-        var v=i3?String(i3.value||'').trim():'';
-        if(!v){setBoxMsg('tokMsg','اكتب مفتاح GitHub الأول.',false);return;}
-        try{localStorage.setItem('gh_token',v);}catch(e){}
-        if(i3){i3.value='';i3.type='password';}
-        var t2=byId('tokToggle');if(t2)t2.textContent='إظهار';
-        setBoxMsg('tokMsg','تم حفظ مفتاح GitHub على هذا الجهاز.',true);
-      }else if(btn.id==='save'){
-        ev.preventDefault();
-        setBoxMsg('msg','تم حفظ الإعدادات المحلية. لتشغيل التحديث المباشر استخدم أزرار Cloudflare Worker في الأعلى.',true);
-      }else if(btn.id==='reload'){
-        ev.preventDefault();
-        updateStatus();
-        setBoxMsg('msg','تم تحديث حالة اللوحة والرمز المحفوظ.',true);
-      }else if(btn.classList.contains('nav-tab')){
-        ev.preventDefault();
-        var page=btn.getAttribute('data-page');
-        var tabs=document.querySelectorAll('#adminPageNav .nav-tab');
-        for(var k=0;k<tabs.length;k++)tabs[k].classList.remove('active');
-        btn.classList.add('active');
-        var pages=document.querySelectorAll('.admin-page');
-        for(var p=0;p<pages.length;p++){
-          var isMatch=pages[p].getAttribute('data-page')===page;
-          if(isMatch)pages[p].classList.remove('is-hidden');
-          else pages[p].classList.add('is-hidden');
-        }
-      }
-    },true);
-
-    updateStatus();
-  }catch(fatalErr){
-    var fallback=document.getElementById('cfTokenMsg')||document.getElementById('msg');
-    if(fallback){
-      fallback.className='msg bad';
-      fallback.style.display='block';
-      fallback.textContent='خطأ في تشغيل سكربت الصفحة: '+(fatalErr&&fatalErr.message?fatalErr.message:fatalErr);
+    if(hint){
+      hint.textContent=tok
+        ?'الرمز محفوظ محليًا على هذا الجهاز وجاهز للتشغيل المباشر عبر Worker.'
+        :'بيتحفظ على جهازك بس داخل المتصفح ومش بيتبعت لـ GitHub.';
     }
   }
+
+  function handleSaveTokenClick(){
+    var inp=$('cfAdminToken');
+    var typed=inp?inp.value.trim():'';
+    var existing=readStoredToken();
+    var chosen=typed||existing;
+    if(!chosen){
+      showCfTokenMsg('اكتب رمز ADMIN_TOKEN أولًا في الخانة ثم اضغط "حفظ رمز التحديث".',false);
+      if(inp)inp.focus();
+      return '';
+    }
+    var saved=writeStoredToken(chosen);
+    if(!saved){
+      showCfTokenMsg('تعذّر حفظ الرمز في المتصفح.',false);
+      return '';
+    }
+    if(inp){
+      inp.value='';
+      inp.type='password';
+      if($('cfTokenToggle'))$('cfTokenToggle').textContent='إظهار';
+    }
+    refreshTokenStatusUI();
+    showCfTokenMsg(typed?'تم حفظ رمز التحديث بنجاح.':'تم اعتماد رمز التحديث المحفوظ مسبقًا.',true);
+    return readStoredToken();
+  }
+
+  function showWfMsg(text,ok){
+    var m=$('wfMsg');
+    if(!m)return;
+    m.className='msg '+(ok?'ok':'bad');
+    m.style.display='block';
+    m.textContent=text;
+  }
+
+  function showBarMsg(text,ok){
+    var m=$('msg');
+    if(!m)return;
+    m.className='msg '+(ok?'ok':'bad');
+    m.style.display='block';
+    m.textContent=text;
+  }
+
+  function fillFormFromConfig(cfg){
+    var c=cfg||{};
+    var m=c.manual||{};
+    var ads=c.ads||{};
+    var lw=c.liveWidgets||{};
+    if($('cfgAppName'))$('cfgAppName').value=c.appName||'';
+    if($('cfgDefaultCur'))$('cfgDefaultCur').value=c.defaultCurrency||'EGP';
+    if($('cfgRefreshSec'))$('cfgRefreshSec').value=c.refreshSeconds!=null?c.refreshSeconds:300;
+    if($('cfgGoldPrem'))$('cfgGoldPrem').value=c.goldSellPremiumPct!=null?c.goldSellPremiumPct:0;
+    if($('cfgGoldSpread'))$('cfgGoldSpread').value=c.goldSpreadPct!=null?c.goldSpreadPct:0.86;
+    if($('cfgSilverPrem'))$('cfgSilverPrem').value=c.silverSellPremiumPct!=null?c.silverSellPremiumPct:0;
+    if($('cfgSilverSpread'))$('cfgSilverSpread').value=c.silverSpreadPct!=null?c.silverSpreadPct:3.8;
+    if($('cfgBarFee'))$('cfgBarFee').value=c.barFeePerGram!=null?c.barFeePerGram:0;
+    if($('manUsdRate'))$('manUsdRate').value=m.usdRate||'';
+    if($('manGold24Buy'))$('manGold24Buy').value=m.gold24BuyPerGram||'';
+    if($('manGold24Sell'))$('manGold24Sell').value=m.gold24SellPerGram||'';
+    if($('manSilver999Buy'))$('manSilver999Buy').value=m.silver999BuyPerGram||'';
+    if($('manSilver999Sell'))$('manSilver999Sell').value=m.silver999SellPerGram||'';
+    if($('bankManualJson'))$('bankManualJson').value=c.bankManual?JSON.stringify(c.bankManual,null,2):'';
+    if($('cfgFb'))$('cfgFb').value=c.facebookUrl||'';
+    if($('cfgYt'))$('cfgYt').value=c.youtubeUrl||'';
+    if($('cfgContactKey'))$('cfgContactKey').value=c.contactKey||'';
+    if($('adsEnabled'))$('adsEnabled').checked=ads.enabled===true;
+    if($('adsTest'))$('adsTest').checked=ads.test!==false;
+    if($('adsBannerId'))$('adsBannerId').value=ads.bannerId||'';
+    if($('liveGold'))$('liveGold').checked=lw.gold!==false;
+    if($('liveSilver'))$('liveSilver').checked=lw.silver!==false;
+    if($('liveFx'))$('liveFx').checked=lw.fx!==false;
+  }
+
+  function buildConfigFromForm(){
+    var out=JSON.parse(JSON.stringify(currentCfg||{}));
+    out.appName=($('cfgAppName').value||'').trim()||'ذهبي';
+    out.defaultCurrency=$('cfgDefaultCur').value||'EGP';
+    out.refreshSeconds=Math.max(30,parseInt($('cfgRefreshSec').value,10)||300);
+    out.goldSellPremiumPct=parseFloat($('cfgGoldPrem').value)||0;
+    out.goldSpreadPct=parseFloat($('cfgGoldSpread').value)||0;
+    out.silverSellPremiumPct=parseFloat($('cfgSilverPrem').value)||0;
+    out.silverSpreadPct=parseFloat($('cfgSilverSpread').value)||0;
+    out.barFeePerGram=parseFloat($('cfgBarFee').value)||0;
+
+    out.manual=out.manual||{};
+    var fields=[
+      ['manUsdRate','usdRate'],
+      ['manGold24Buy','gold24BuyPerGram'],
+      ['manGold24Sell','gold24SellPerGram'],
+      ['manSilver999Buy','silver999BuyPerGram'],
+      ['manSilver999Sell','silver999SellPerGram']
+    ];
+    fields.forEach(function(pair){
+      var raw=$(pair[0]).value.trim();
+      var num=parseFloat(raw);
+      if(raw!==''&&isFinite(num)&&num>0)out.manual[pair[1]]=num;
+      else delete out.manual[pair[1]];
+    });
+
+    var bmRaw=$('bankManualJson').value.trim();
+    if(bmRaw){
+      out.bankManual=JSON.parse(bmRaw);
+    }else{
+      delete out.bankManual;
+    }
+
+    out.facebookUrl=($('cfgFb').value||'').trim();
+    out.youtubeUrl=($('cfgYt').value||'').trim();
+    out.contactKey=($('cfgContactKey').value||'').trim();
+
+    out.ads=Object.assign({},out.ads||{},{
+      enabled:$('adsEnabled').checked,
+      test:$('adsTest').checked,
+      bannerId:($('adsBannerId').value||'').trim()
+    });
+
+    out.liveWidgets={
+      gold:$('liveGold').checked,
+      silver:$('liveSilver').checked,
+      fx:$('liveFx').checked
+    };
+
+    var extraRaw=$('cfgExtraJson').value.trim();
+    if(extraRaw){
+      var extraObj=JSON.parse(extraRaw);
+      Object.keys(extraObj).forEach(function(k){out[k]=extraObj[k];});
+    }
+    return out;
+  }
+
+  function fetchLatest(){
+    var h={'Accept':'application/vnd.github+json'};
+    if(getTok())h['Authorization']='Bearer '+getTok();
+    return fetch(API+'?t='+Date.now(),{headers:h,cache:'no-store'}).then(function(r){
+      if(!r.ok)throw new Error('تعذّر قراءة config.json ('+r.status+')');
+      return r.json();
+    }).then(function(j){
+      var parsed=JSON.parse(dec(j.content));
+      currentCfg=parsed;
+      currentSha=j.sha;
+      fillFormFromConfig(parsed);
+      return {cfg:parsed,sha:j.sha};
+    });
+  }
+
+  function saveConfigToGithub(){
+    if(!getTok()){
+      showBarMsg('احفظ مفتاح GitHub أولًا في قسم "المفتاح والتشغيل".',false);
+      return Promise.reject(new Error('no token'));
+    }
+    var updatedCfg=buildConfigFromForm();
+    updatedCfg.manualTimestamps=updatedCfg.manualTimestamps||{};
+    updatedCfg.manualTimestamps.gold=new Date().toISOString();
+    updatedCfg.manualTimestamps.silver=new Date().toISOString();
+    var getShaPromise=currentSha?Promise.resolve(currentSha):fetchLatest().then(function(x){return x.sha;});
+    return getShaPromise.then(function(sha){
+      var body={
+        message:'تحديث إعدادات لوحة التحكم',
+        content:enc(JSON.stringify(updatedCfg,null,2)+'\n'),
+        sha:sha,
+        branch:'main'
+      };
+      return fetch(API,{
+        method:'PUT',
+        headers:Object.assign({'Content-Type':'application/json'},hdr()),
+        body:JSON.stringify(body)
+      }).then(function(r){
+        if(!r.ok)throw new Error('فشل الحفظ على GitHub ('+r.status+')');
+        return r.json();
+      }).then(function(res){
+        currentCfg=updatedCfg;
+        if(res&&res.content&&res.content.sha)currentSha=res.content.sha;
+        showBarMsg('تم الحفظ والنشر بنجاح على GitHub: '+cairoNow(),true);
+      });
+    });
+  }
+
+  function loadNewsFile(){
+    var h={'Accept':'application/vnd.github+json'};
+    if(getTok())h['Authorization']='Bearer '+getTok();
+    return fetch(NEWS_API+'?t='+Date.now(),{headers:h,cache:'no-store'}).then(function(r){
+      if(!r.ok)throw new Error('تعذّر قراءة news.json ('+r.status+')');
+      return r.json();
+    }).then(function(j){
+      $('newsJsonArea').value=dec(j.content);
+      showBarMsg('تم تحميل news.json بنجاح.',true);
+    }).catch(function(e){
+      showBarMsg(e&&e.message?e.message:'تعذّر تحميل news.json',false);
+    });
+  }
+
+  function stampKind(kind){
+    if(!getTok())return Promise.resolve();
+    var nowIso=new Date().toISOString();
+    return fetchLatest().then(function(x){
+      var out=JSON.parse(JSON.stringify(x.cfg));
+      out.manualTimestamps=out.manualTimestamps||{};
+      if(kind==='market'){out.manualTimestamps.gold=nowIso;out.manualTimestamps.silver=nowIso}
+      else{out.manualTimestamps.banks=nowIso}
+      var body={message:'تحديث طابع الوقت ('+kind+')',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
+      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)});
+    }).catch(function(){});
+  }
+
+  function callWorkerRefresh(kind,token){
+    var target=kind==='market'?'/refresh/market':'/refresh/banks';
+    var headers={
+      'Content-Type':'application/json',
+      'Authorization':'Bearer '+token,
+      'X-Admin-Token':token
+    };
+    return fetch(WORKER_URL+target,{
+      method:'POST',
+      headers:headers,
+      body:JSON.stringify({scope:kind,force:true})
+    }).then(function(r){
+      if(r.status===404){
+        return fetch(WORKER_URL+'/refresh',{
+          method:'POST',
+          headers:headers,
+          body:JSON.stringify({scope:kind,kind:kind,force:true})
+        });
+      }
+      return r;
+    }).then(function(r){
+      return r.text().then(function(txt){
+        var parsed=null;
+        try{parsed=txt?JSON.parse(txt):{}}catch(e){parsed=null}
+        if(!r.ok){
+          var errMsg=(parsed&&(parsed.error||parsed.message))||(txt&&txt.slice(0,180))||('خطأ '+r.status);
+          if(r.status===401||r.status===403)throw new Error('رمز ADMIN_TOKEN غير صحيح أو مرفوض ('+r.status+').');
+          throw new Error('فشل التحديث عبر Worker ('+r.status+'): '+errMsg);
+        }
+        if(parsed&&parsed.ok===false){
+          throw new Error(parsed.error||parsed.message||'فشل التحديث من الـ Worker');
+        }
+        return parsed||{ok:true};
+      });
+    });
+  }
+
+  function runWorkerKind(kind,label,btn){
+    var inp=$('cfAdminToken');
+    var token=(inp&&inp.value.trim())?handleSaveTokenClick():readStoredToken();
+    if(!token){
+      showWfMsg('اكتب رمز ADMIN_TOKEN أولًا واضغط "حفظ رمز التحديث".',false);
+      return;
+    }
+    var orig=btn.textContent;
+    btn.disabled=true;
+    btn.textContent='جاري التحديث عبر Worker…';
+    showWfMsg('جاري إرسال طلب التحديث إلى Cloudflare Worker…',true);
+    callWorkerRefresh(kind,token).then(function(){
+      return stampKind(kind).then(function(){
+        showWfMsg('تم '+label+' بنجاح عبر Cloudflare Worker: '+cairoNow()+' (توقيت القاهرة).',true);
+      });
+    }).catch(function(e){
+      showWfMsg(e&&e.message?e.message:'تعذّر الاتصال بـ Cloudflare Worker',false);
+    }).then(function(){
+      btn.disabled=false;
+      btn.textContent=orig;
+    });
+  }
+
+  document.addEventListener('click',function(e){
+    var target=e.target;
+    if(!target)return;
+    var btn=target.closest('button');
+    if(!btn)return;
+
+    if(btn.id==='cfTokenSave'){
+      e.preventDefault();
+      handleSaveTokenClick();
+      return;
+    }
+    if(btn.id==='cfTokenToggle'){
+      e.preventDefault();
+      var inp=$('cfAdminToken');
+      if(inp){
+        if(inp.type==='password'){inp.type='text';btn.textContent='إخفاء';}
+        else{inp.type='password';btn.textContent='إظهار';}
+      }
+      return;
+    }
+    if(btn.id==='runMarket'){
+      e.preventDefault();
+      runWorkerKind('market','تحديث الذهب والفضة والدولار',btn);
+      return;
+    }
+    if(btn.id==='runRates'){
+      e.preventDefault();
+      runWorkerKind('rates','تحديث البنوك والعملات',btn);
+      return;
+    }
+    if(btn.id==='tokToggle'){
+      e.preventDefault();
+      var gInp=$('tok');
+      if(gInp){
+        if(gInp.type==='password'){gInp.type='text';btn.textContent='إخفاء';}
+        else{gInp.type='password';btn.textContent='إظهار';}
+      }
+      return;
+    }
+    if(btn.id==='tokActivate'){
+      e.preventDefault();
+      var gInp2=$('tok');
+      var m=$('tokMsg');
+      var v=gInp2?gInp2.value.trim():'';
+      if(!v){
+        if(m){m.className='msg bad';m.style.display='block';m.textContent='اكتب المفتاح أولًا.';}
+        return;
+      }
+      setTok(v);
+      gInp2.value='';
+      gInp2.type='password';
+      if($('tokToggle'))$('tokToggle').textContent='إظهار';
+      if(m){m.className='msg ok';m.style.display='block';m.textContent='تم حفظ المفتاح وتفعيل اللوحة.';}
+      fetchLatest().catch(function(){});
+      return;
+    }
+    if(btn.id==='loadNewsBtn'){
+      e.preventDefault();
+      loadNewsFile();
+      return;
+    }
+    if(btn.id==='save'){
+      e.preventDefault();
+      saveConfigToGithub().catch(function(err){
+        if(err&&err.message!=='no token'){
+          showBarMsg(err&&err.message?err.message:'تعذّر الحفظ',false);
+        }
+      });
+      return;
+    }
+    if(btn.id==='reload'){
+      e.preventDefault();
+      fetchLatest().then(function(){
+        showBarMsg('تم تحميل الإعدادات الحالية.',true);
+      }).catch(function(err){
+        showBarMsg(err&&err.message?err.message:'تعذّر تحميل الإعدادات',false);
+      });
+      return;
+    }
+    if(btn.classList.contains('nav-tab')){
+      e.preventDefault();
+      var page=btn.getAttribute('data-page');
+      document.querySelectorAll('#adminPageNav .nav-tab').forEach(function(b){b.classList.remove('active')});
+      btn.classList.add('active');
+      document.querySelectorAll('.admin-page').forEach(function(p){
+        p.classList.toggle('is-hidden',p.getAttribute('data-page')!==page);
+      });
+    }
+  });
+
+  if($('cfAdminToken')){
+    $('cfAdminToken').addEventListener('keydown',function(e){
+      if(e.key==='Enter'){
+        e.preventDefault();
+        handleSaveTokenClick();
+      }
+    });
+  }
+
+  refreshTokenStatusUI();
+  fetchLatest().catch(function(){});
 })();
 </script>
 </body>
