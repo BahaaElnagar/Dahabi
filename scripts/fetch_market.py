@@ -1,208 +1,140 @@
 #!/usr/bin/env python3
-"""يجلب كل البنوك والعملات من دليلك (getdaleelak.com) ويكتب bank-rates.json.
-- يعمل تلقائيًا: الأحد-الخميس من 07:00 صباحًا حتى 16:00 (4:00 عصرًا) بتوقيت القاهرة.
-- متوقف تلقائيًا: الجمعة والسبت، وبعد 16:00، وقبل 07:00.
-- عند التشغيل اليدوي (FORCE=1 / workflow_dispatch) يعمل فورًا في أي وقت.
-- بيانات البنوك فقط (bank-rates.json). الدولار والذهب بيتجابوا من Twelve Data عن طريق fetch_market.py."""
-import datetime
-import json
-import os
-import pathlib
-import re
-import sys
-import urllib.request
+"""يجيب الذهب والفضة والدولار من Twelve Data ويكتب market.json.
+- الفضة بتتجاب من gold-api.com (مجاني)، لأن Twelve Data المجاني مش بيدعم XAG/USD.
+- الذهب والفضة: إيقاف التحديث التلقائي يومي السبت والأحد، والجمعة بعد 5 مساءً بتوقيت نيويورك، وفترة الصيانة اليومية 5-6 مساءً.
+- الدولار: الأحد-الخميس من 07:00 صباحًا حتى 16:00 (4:00 عصرًا) بتوقيت القاهرة (متوقف الجمعة والسبت وبعد 16:00).
+- عند التشغيل اليدوي (FORCE=1 / workflow_dispatch) يعمل فورًا."""
+import json, os, sys, datetime, pathlib, urllib.request, urllib.parse
 from zoneinfo import ZoneInfo
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / "bank-rates.json"
-MARKET_OUT = ROOT / "market.json"
-FEED_URL = (os.environ.get("DALEELAK_FEED_URL") or "https://getdaleelak.com/api/v1/feed.json").strip()
+OUT = pathlib.Path(__file__).resolve().parent.parent / "market.json"
+API = "https://api.twelvedata.com/price"
+SYMBOLS = {"xau": "XAU/USD", "xag": "XAG/USD", "usdEgp": "USD/EGP"}
 
-CAIRO_TZ = ZoneInfo("Africa/Cairo")
-START_MIN = 7 * 60    # 07:00 صباحًا
-END_MIN = 16 * 60   # 16:00 (4:00 عصرًا)
+# ساعات العملات/الدولار (توقيت القاهرة): 07:00 إلى 16:00
+USD_START, USD_END = (7, 0), (16, 0)
 
 
-def in_window(now_cairo):
-    # Python weekday(): الاثنين=0 ... الخميس=3، الجمعة=4، السبت=5، الأحد=6
-    if now_cairo.weekday() in (4, 5):  # الجمعة والسبت إجازة
+def metals_open(now_utc):
+    ny = now_utc.astimezone(ZoneInfo("America/New_York"))
+    wd, m = ny.weekday(), ny.hour * 60 + ny.minute  # الاثنين=0 ... الأحد=6
+    if wd == 5:                                     # السبت: مقفول
         return False
-    mins = now_cairo.hour * 60 + now_cairo.minute
-    return START_MIN <= mins <= END_MIN
-
-
-def sane_price(val):
-    return (
-        isinstance(val, (int, float))
-        and not isinstance(val, bool)
-        and val > 0
-        and val < 1000000
-    )
-
-
-def sane_pair(b, s):
-    has_b = sane_price(b)
-    has_s = sane_price(s)
-    if not has_b and not has_s:
+    if wd == 6 and m < 18 * 60:                     # الأحد: مقفول لحد 6 مساءً نيويورك (= الاثنين 2 فجرًا بتوقيت السعودية)
         return False
-    if has_b and has_s and max(b, s) / min(b, s) > 2.5:
+    if wd == 4 and m >= 17 * 60:                    # الجمعة بعد 5 مساءً
+        return False
+    if 17 * 60 <= m < 18 * 60:                      # الصيانة اليومية 5-6 مساءً
         return False
     return True
 
 
-def slugify_bank(raw_name):
-    s = str(raw_name or "").lower()
-    rules = [
-        (["(nbe)", "national bank of egypt", "الأهلي المصري"], "nbe"),
-        (["(bm)", "banque misr", "بنك مصر"], "banquemisr"),
-        (["(alexbank)", "bank of alexandria", "بنك الإسكندرية"], "alexbank"),
-        (["(cib)", "commercial international bank", "التجاري الدولي"], "cib"),
-        (["(adib)", "abu dhabi islamic bank", "أبوظبي الإسلامي", "أبو ظبي الإسلامي"], "adib"),
-        (["qnb", "قطر الوطني"], "qnb"),
-        (["(bdc)", "banque du caire", "بنك القاهرة"], "bdc"),
-        (["hsbc", "اتش اس بي سي"], "hsbc"),
-        (["(aaib)", "arab african", "العربي الأفريقي"], "aaib"),
-        (["(ca)", "credit agricole", "كريدي أجريكول"], "ca"),
-        (["(adcb)", "abu dhabi commercial", "أبوظبي التجاري"], "adcb"),
-        (["(abk)", "al ahli bank of kuwait", "الأهلي الكويتي"], "abk"),
-        (["al baraka", "البركة"], "albaraka"),
-        (["(aib)", "arab international bank", "المصرف العربي"], "aib"),
-        (["(nxt)", "bank nxt", "بنك نكست"], "nxt"),
-        (["eg bank", "المصري الخليجي"], "egbank"),
-        (["faisal", "بنك فيصل"], "faisal"),
-        (["(hdb)", "housing and development", "التعمير والإسكان"], "hdb"),
-        (["(idb)", "industrial development", "التنمية الصناعية"], "idb"),
-        (["(nbk)", "national bank of kuwait", "الكويت الوطني"], "nbk"),
-        (["saib", "الشركة المصرفية"], "saib"),
-        (["(scb)", "suez canal bank", "قناة السويس"], "scb"),
-        (["(ub)", "united bank", "المصرف المتحد"], "ub"),
-        (["kfh", "بيت التمويل الكويتي"], "kfh"),
-        (["(ealb)", "arab land bank", "العقاري المصري"], "ealb"),
-        (["fabmisr", "first abu dhabi", "أبوظبي الأول"], "fabmisr"),
-    ]
-    for needles, slug in rules:
-        if any(n in s for n in needles):
-            return slug
-    cleaned = re.sub(r"[^a-z0-9]+", "_", s).strip("_")
-    return cleaned or "bank_item"
+def usd_open(now_utc):
+    c = now_utc.astimezone(ZoneInfo("Africa/Cairo"))
+    if c.weekday() in (4, 5):                       # الجمعة والسبت إجازة
+        return False
+    m = c.hour * 60 + c.minute
+    return USD_START[0] * 60 + USD_START[1] <= m <= USD_END[0] * 60 + USD_END[1]
 
 
-def fetch_feed():
-    req = urllib.request.Request(
-        FEED_URL,
-        headers={
-            "Accept": "application/json",
-            "User-Agent": "Dahabi-Rates-Updater/1.0",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=40) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+def gold_api_price(sym):
+    """سعر الفضة من gold-api.com (مجاني بدون مفتاح). Twelve Data الخطة المجانية مش بتدعم XAG/USD."""
+    req = urllib.request.Request("https://api.gold-api.com/price/" + sym, headers={"User-Agent": "dahabi-market"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        j = json.loads(r.read().decode("utf-8"))
+    p = float(j.get("price"))
+    if not p > 0:
+        raise ValueError("سعر غير منطقي")
+    return p
 
 
-def parse_ts(val):
-    if not val:
-        return None
-    try:
-        dt = datetime.datetime.fromisoformat(str(val).replace("Z", "+00:00"))
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=datetime.timezone.utc)
-        return dt.astimezone(datetime.timezone.utc).isoformat(timespec="minutes")
-    except Exception:
-        return str(val)
+def get_prices(symbols, key):
+    q = urllib.parse.urlencode({"symbol": ",".join(symbols), "apikey": key})
+    req = urllib.request.Request(API + "?" + q, headers={"User-Agent": "dahabi-market"})
+    with urllib.request.urlopen(req, timeout=40) as r:
+        j = json.loads(r.read().decode("utf-8"))
+    if len(symbols) == 1:
+        j = {symbols[0]: j}
+    out = {}
+    for s in symbols:
+        item = j.get(s) or {}
+        try:
+            p = float(item.get("price"))
+        except (TypeError, ValueError):
+            out[s] = (None, item.get("message") or "رد غير متوقع")
+            continue
+        out[s] = (p, None) if p > 0 else (None, "سعر غير منطقي")
+    return out
 
 
 def main():
-    now_cairo = datetime.datetime.now(CAIRO_TZ)
+    now = datetime.datetime.now(datetime.timezone.utc)
     force = os.environ.get("FORCE") == "1"
-    if not in_window(now_cairo) and not force:
-        print("خارج أوقات التحديث التلقائي للعملات (الأحد-الخميس 07:00 - 16:00 بتوقيت القاهرة)")
+    want = []
+    if force or metals_open(now):
+        want += ["xau", "xag"]
+    if force or usd_open(now):
+        want += ["usdEgp"]
+    if not want:
+        print("السوق/البنوك في فترة إيقاف التحديث التلقائي: مفيش تحديث")
         return
 
+    key = os.environ.get("TWELVE_KEY", "").strip()
+    if not key:
+        sys.exit("TWELVE_KEY مش متظبط في GitHub Secrets")
+
     try:
-        feed = fetch_feed()
-    except Exception as e:
-        print("فشل جلب بيانات دليلك:", e, file=sys.stderr)
+        old = json.loads(OUT.read_text(encoding="utf-8"))
+    except Exception:
+        old = {}
+    data = {k: old.get(k) for k in SYMBOLS if old.get(k)}
+    stamp = now.isoformat(timespec="minutes")
+
+    # الفضة: من gold-api.com. الذهب والدولار: من Twelve Data
+    td_keys = [k for k in want if k != "xag"]
+    res = {}
+    if td_keys:
+        try:
+            res = get_prices([SYMBOLS[k] for k in td_keys], key)
+        except Exception as e:
+            sys.exit("فشل الاتصال: %s" % e)
+    if "xag" in want:
+        try:
+            res[SYMBOLS["xag"]] = (gold_api_price("XAG"), None)
+        except Exception as e:
+            res[SYMBOLS["xag"]] = (None, "gold-api: %s" % e)
+
+    changed, failed = False, 0
+    for k in want:
+        price, err = res[SYMBOLS[k]]
+        prev = data.get(k) or {}
+        if price is None:
+            failed += 1
+            print(k, "فشل:", err, file=sys.stderr)
+            new = dict(prev, ok=False)
+        elif prev.get("price") == price:
+            new = dict(prev, ok=True, checked=stamp)
+            if k == "xag":
+                new["source"] = "gold-api"
+            changed = True
+        else:
+            new = {"price": price, "at": stamp, "checked": stamp, "ok": True}
+            if k == "xag":
+                new["source"] = "gold-api"
+            changed = True
+        data[k] = new
+
+    out = {"fetchedAt": stamp, **data}
+    status_changed = any(
+        (old.get(k) or {}).get("ok") != (data.get(k) or {}).get("ok") for k in want
+    )
+    if changed or status_changed or not OUT.exists():
+        OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print("تم التحديث:", ", ".join(want))
+    else:
+        print("مفيش تغيير في الأسعار")
+    if failed == len(want):
         sys.exit(1)
-
-    banks = {}
-    currencies_meta = {}
-    feed_updated = parse_ts(feed.get("generatedAt"))
-    now_utc_iso = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes")
-
-    for item in feed.get("assets") or []:
-        if not isinstance(item, dict) or item.get("category") != "currencies":
-            continue
-        asset_id = str(item.get("id") or "").upper()
-        if not asset_id.endswith("-EGP"):
-            continue
-        code = asset_id[:-4].strip()
-        if not code or code == "EGP" or not re.fullmatch(r"[A-Z]{2,6}", code):
-            continue
-
-        ar_name = str(item.get("nameAr") or item.get("titleAr") or item.get("name") or "").strip()
-        if ar_name:
-            currencies_meta[code] = ar_name
-
-        obs_ts = parse_ts(item.get("observedAt")) or feed_updated or now_utc_iso
-
-        bench = item.get("benchmark")
-        if isinstance(bench, dict):
-            b_buy = bench.get("buy")
-            b_sell = bench.get("sell")
-            if sane_pair(b_buy, b_sell):
-                cbe_entry = banks.setdefault(
-                    "cbe",
-                    {"name": "البنك المركزي المصري", "updated": obs_ts, "ok": True, "rates": {}},
-                )
-                cbe_entry["rates"][code] = [
-                    float(b_buy) if sane_price(b_buy) else None,
-                    float(b_sell) if sane_price(b_sell) else None,
-                ]
-                cbe_entry["updated"] = obs_ts
-                cbe_entry["ok"] = True
-
-        for sl in item.get("sellers") or []:
-            if not isinstance(sl, dict):
-                continue
-            raw_name = sl.get("sellerAr") or sl.get("seller") or ""
-            slug = slugify_bank(raw_name)
-            if slug == "parallel":
-                continue
-            s_buy = sl.get("buy")
-            s_sell = sl.get("sell")
-            if not sane_pair(s_buy, s_sell):
-                continue
-            b_entry = banks.setdefault(
-                slug,
-                {
-                    "name": sl.get("sellerAr") or sl.get("seller") or slug,
-                    "updated": obs_ts,
-                    "ok": True,
-                    "rates": {},
-                },
-            )
-            b_entry["rates"][code] = [
-                float(s_buy) if sane_price(s_buy) else None,
-                float(s_sell) if sane_price(s_sell) else None,
-            ]
-            b_entry["updated"] = obs_ts
-            b_entry["ok"] = True
-
-    if not banks or not any("USD" in (b.get("rates") or {}) for b in banks.values()):
-        print("لم يتم العثور على أسعار عملات صالحة في رد دليلك", file=sys.stderr)
-        sys.exit(1)
-
-    out_payload = {
-        "source": "daleelak",
-        "creditUrl": "https://getdaleelak.com/",
-        "updatedAt": feed_updated or now_utc_iso,
-        "fetchedAt": now_utc_iso,
-        "currenciesMeta": currencies_meta,
-        "banks": banks,
-    }
-    OUT.write_text(json.dumps(out_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-    print(f"تم تحديث {len(banks)} بنك من دليلك بنجاح.")
 
 
 if __name__ == "__main__":
