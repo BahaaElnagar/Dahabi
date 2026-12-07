@@ -127,7 +127,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <input id="cfAdminToken" type="password" dir="ltr" autocomplete="off" placeholder="أدخل ADMIN_TOKEN هنا">
       <button type="button" class="mini" id="cfTokenToggle" title="إظهار / إخفاء الرمز">إظهار</button>
     </div>
+    <button type="button" class="sec" id="cfTokenSave">حفظ رمز التحديث</button>
     <div class="hint" id="cfTokenHint">بيتحفظ على جهازك بس داخل المتصفح ومش بيتبعت لـ GitHub.</div>
+    <div class="msg" id="cfTokenMsg"></div>
     <button type="button" id="runMarket">تحديث الذهب والفضة والدولار الآن (Worker)</button>
     <button type="button" class="sec" id="runRates">تحديث البنوك والعملات الآن (Worker)</button>
     <div class="msg" id="wfMsg"></div>
@@ -459,6 +461,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
       else localStorage.removeItem('dahabi_cf_admin_token');
     }catch(e){}
   }
+  function cfTokenMsg(t,ok){
+    var m=$('cfTokenMsg');
+    if(!m)return;
+    m.className='msg '+(ok?'ok':'bad');
+    m.textContent=t;
+  }
   function consumeCfTokenInput(){
     var inp=$('cfAdminToken');
     var v=inp?inp.value.trim():'';
@@ -473,7 +481,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   }
   function setCfTokenHint(){
     if(!$('cfTokenHint'))return;
-    if(getCfToken())$('cfTokenHint').textContent='رمز ADMIN_TOKEN محفوظ على هذا الجهاز. لو غيّرته اكتب الجديد واضغط زر التحديث.';
+    if(getCfToken())$('cfTokenHint').textContent='رمز ADMIN_TOKEN محفوظ على هذا الجهاز. لو غيّرته اكتب الجديد واضغط "حفظ رمز التحديث".';
     else $('cfTokenHint').textContent='بيتحفظ على جهازك بس داخل المتصفح ومش بيتبعت لـ GitHub.';
   }
   function setHint(){
@@ -548,7 +556,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     consumeCfTokenInput();
     var token=getCfToken();
     if(!token){
-      wfMsg('اكتب رمز ADMIN_TOKEN الأول في خانة رمز التحديث السري.',false);
+      wfMsg('اكتب رمز ADMIN_TOKEN الأول في خانة رمز التحديث السري واضغط "حفظ رمز التحديث".',false);
       return;
     }
     var kind=(wfFile==='market.yml')?'market':'rates';
@@ -654,6 +662,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
     var i=$('cfAdminToken');
     if(i.type==='password'){i.type='text';this.textContent='إخفاء'}
     else{i.type='password';this.textContent='إظهار'}
+  });
+  if($('cfTokenSave'))$('cfTokenSave').addEventListener('click',function(){
+    var v=$('cfAdminToken')?$('cfAdminToken').value.trim():'';
+    if(!v){cfTokenMsg('اكتب رمز ADMIN_TOKEN أولًا.',false);return}
+    setCfToken(v);
+    $('cfAdminToken').value='';
+    $('cfAdminToken').type='password';
+    if($('cfTokenToggle'))$('cfTokenToggle').textContent='إظهار';
+    setCfTokenHint();
+    cfTokenMsg('تم حفظ رمز التحديث على هذا الجهاز.',true);
   });
   if($('runMarket'))$('runMarket').addEventListener('click',function(){
     runWorkflow('market.yml','تحديث الذهب والفضة والدولار',this);
