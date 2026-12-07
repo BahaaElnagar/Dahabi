@@ -14,8 +14,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe
 .w{max-width:560px;margin:0 auto;padding:16px 14px 150px}
 h1{color:var(--gold);font-size:24px;margin:6px 0 14px}
 .secNav{position:sticky;top:0;z-index:35;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;background:rgba(29,26,16,.96);backdrop-filter:blur(8px);padding:8px;border-radius:12px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.secNav a{color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:700;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
-.secNav a:hover{border-color:var(--gold);color:var(--gold)}
 .card{scroll-margin-top:68px;background:var(--panel);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid rgba(242,191,42,.12)}
 h2{font-size:16px;margin:0 0 6px}
 label{display:block;font-size:13.5px;color:var(--muted);margin:12px 0 3px}
@@ -31,7 +29,7 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--gold
 button.sec{background:transparent;color:var(--gold);border:1px solid var(--gold)}
 button.mini{width:auto;margin:0;padding:0 14px;font-size:14px;font-weight:600;background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:10px;white-space:nowrap}
 button:disabled{opacity:.5;cursor:not-allowed}
-.msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;display:none}
+.msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;display:none;word-break:break-word}
 .msg.ok{display:block;background:#12301f;color:var(--ok)}
 .msg.bad{display:block;background:#3b1c1c;color:#fecaca}
 .fixedBar{position:fixed;left:0;right:0;bottom:0;background:rgba(18,16,10,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px 12px;z-index:40}
@@ -46,6 +44,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .secNav button.nav-tab{color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:700;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);cursor:pointer;margin-top:0;width:auto}
 .secNav button.nav-tab:hover{border-color:var(--gold);color:var(--gold)}
 .secNav button.nav-tab.active{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.statusBox{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:13px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -84,6 +83,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
         <button type="button" class="mini" id="cfTokenToggle" title="إظهار / إخفاء الرمز">إظهار</button>
       </div>
       <button type="button" class="sec" id="cfTokenSave">حفظ رمز التحديث</button>
+      <div class="statusBox" id="cfTokenStatus">حالة الرمز: غير محفوظ بعد</div>
       <div class="hint" id="cfTokenHint">بيتحفظ على جهازك بس داخل المتصفح ومش بيتبعت لـ GitHub.</div>
       <div class="msg" id="cfTokenMsg"></div>
       <button type="button" id="runMarket">تحديث الذهب والفضة والدولار الآن (Worker)</button>
@@ -133,32 +133,67 @@ button:disabled{opacity:.5;cursor:not-allowed}
   var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+PATH;
   var WORKER_URL='https://dahabi-prices.shahedalyoum-e76.workers.dev';
   var STORAGE_KEY='dahabi_cf_admin_token';
+  var memoryToken='';
   var $=function(id){return document.getElementById(id)};
 
-  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function getTok(){try{return (localStorage.getItem('gh_token')||'').trim()}catch(e){return ''}}
-  function setTok(t){try{localStorage.setItem('gh_token',String(t||'').trim())}catch(e){}}
+  function getTok(){
+    try{return (localStorage.getItem('gh_token')||'').trim()}catch(e){return ''}
+  }
+  function setTok(t){
+    try{localStorage.setItem('gh_token',String(t||'').trim())}catch(e){}
+  }
   function hdr(){return {'Authorization':'Bearer '+getTok(),'Accept':'application/vnd.github+json'}}
-  function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,''))))}
+  function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/
+/g,''))))}
   function enc(s){return btoa(unescape(encodeURIComponent(s)))}
   function cairoNow(){
     try{return new Date().toLocaleString('ar-EG',{timeZone:'Africa/Cairo'})}
     catch(e){return new Date().toISOString()}
   }
 
-  function getCfToken(){
-    try{return (localStorage.getItem(STORAGE_KEY)||'').trim()}catch(e){return ''}
-  }
-  function setCfToken(t){
+  function readStoredToken(){
     try{
-      var clean=String(t||'').trim();
+      var v=localStorage.getItem(STORAGE_KEY);
+      if(v&&v.trim())return v.trim();
+    }catch(e){}
+    try{
+      var s=sessionStorage.getItem(STORAGE_KEY);
+      if(s&&s.trim())return s.trim();
+    }catch(e){}
+    try{
+      var m=document.cookie.match(/(?:^|;\s*)dahabi_cf_admin_token=([^;]*)/);
+      if(m&&m[1]){
+        var decCookie=decodeURIComponent(m[1]).trim();
+        if(decCookie)return decCookie;
+      }
+    }catch(e){}
+    return memoryToken||'';
+  }
+
+  function writeStoredToken(clean){
+    memoryToken=clean;
+    var okAny=false;
+    try{
       if(clean)localStorage.setItem(STORAGE_KEY,clean);
       else localStorage.removeItem(STORAGE_KEY);
-      return true;
-    }catch(e){
-      return false;
-    }
+      okAny=true;
+    }catch(e){}
+    try{
+      if(clean)sessionStorage.setItem(STORAGE_KEY,clean);
+      else sessionStorage.removeItem(STORAGE_KEY);
+      okAny=true;
+    }catch(e){}
+    try{
+      if(clean){
+        document.cookie='dahabi_cf_admin_token='+encodeURIComponent(clean)+'; path=/; max-age=2592000; SameSite=Lax';
+      }else{
+        document.cookie='dahabi_cf_admin_token=; path=/; max-age=0; SameSite=Lax';
+      }
+      okAny=true;
+    }catch(e){}
+    return okAny||Boolean(memoryToken);
   }
+
   function showCfTokenMsg(text,ok){
     var m=$('cfTokenMsg');
     if(!m)return;
@@ -166,29 +201,39 @@ button:disabled{opacity:.5;cursor:not-allowed}
     m.style.display='block';
     m.textContent=text;
   }
-  function updateCfTokenHint(){
-    var h=$('cfTokenHint');
-    if(!h)return;
-    var existing=getCfToken();
-    if(existing){
-      h.textContent='رمز ADMIN_TOKEN محفوظ على هذا الجهاز (الطول: '+existing.length+' حرف). لتغييره اكتب الجديد واضغط "حفظ رمز التحديث".';
-    }else{
-      h.textContent='بيتحفظ على جهازك بس داخل المتصفح ومش بيتبعت لـ GitHub.';
+
+  function refreshTokenStatusUI(){
+    var tok=readStoredToken();
+    var st=$('cfTokenStatus');
+    var hint=$('cfTokenHint');
+    if(st){
+      if(tok){
+        var tail=tok.length>4?tok.slice(-4):tok;
+        st.textContent='حالة الرمز: محفوظ وجاهز (ينتهي بـ ••••'+tail+'، الطول: '+tok.length+')';
+      }else{
+        st.textContent='حالة الرمز: غير محفوظ بعد';
+      }
+    }
+    if(hint){
+      hint.textContent=tok
+        ?'الرمز محفوظ محليًا على هذا الجهاز وجاهز للتشغيل المباشر عبر Worker.'
+        :'بيتحفظ على جهازك بس داخل المتصفح ومش بيتبعت لـ GitHub.';
     }
   }
-  function saveCfTokenFromInput(){
+
+  function handleSaveTokenClick(){
     var inp=$('cfAdminToken');
-    var raw=inp?inp.value.trim():'';
-    var existing=getCfToken();
-    var target=raw||existing;
-    if(!target){
+    var typed=inp?inp.value.trim():'';
+    var existing=readStoredToken();
+    var chosen=typed||existing;
+    if(!chosen){
       showCfTokenMsg('اكتب رمز ADMIN_TOKEN أولًا في الخانة ثم اضغط "حفظ رمز التحديث".',false);
       if(inp)inp.focus();
       return '';
     }
-    var saved=setCfToken(target);
+    var saved=writeStoredToken(chosen);
     if(!saved){
-      showCfTokenMsg('تعذّر حفظ الرمز في المتصفح (تحقق من إعدادات التخزين المحلي).',false);
+      showCfTokenMsg('تعذّر حفظ الرمز في المتصفح.',false);
       return '';
     }
     if(inp){
@@ -196,9 +241,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
       inp.type='password';
       if($('cfTokenToggle'))$('cfTokenToggle').textContent='إظهار';
     }
-    updateCfTokenHint();
-    showCfTokenMsg(raw?'تم حفظ رمز التحديث الجديد على هذا الجهاز بنجاح.':'تم تأكيد رمز التحديث المحفوظ على هذا الجهاز.',true);
-    return getCfToken();
+    refreshTokenStatusUI();
+    showCfTokenMsg(typed?'تم حفظ رمز التحديث بنجاح.':'تم اعتماد رمز التحديث المحفوظ مسبقًا.',true);
+    return readStoredToken();
   }
 
   function showWfMsg(text,ok){
@@ -208,6 +253,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     m.style.display='block';
     m.textContent=text;
   }
+
   function showBarMsg(text,ok){
     var m=$('msg');
     if(!m)return;
@@ -216,4 +262,177 @@ button:disabled{opacity:.5;cursor:not-allowed}
     m.textContent=text;
   }
 
-  function fetch
+  function fetchLatest(){
+    var h={'Accept':'application/vnd.github+json'};
+    if(getTok())h['Authorization']='Bearer '+getTok();
+    return fetch(API+'?t='+Date.now(),{headers:h,cache:'no-store'}).then(function(r){
+      if(!r.ok)throw new Error('تعذّر قراءة config.json ('+r.status+')');
+      return r.json();
+    }).then(function(j){
+      return {cfg:JSON.parse(dec(j.content)),sha:j.sha};
+    });
+  }
+
+  function stampKind(kind){
+    if(!getTok())return Promise.resolve();
+    var nowIso=new Date().toISOString();
+    return fetchLatest().then(function(x){
+      var out=JSON.parse(JSON.stringify(x.cfg));
+      out.manualTimestamps=out.manualTimestamps||{};
+      if(kind==='market'){out.manualTimestamps.gold=nowIso;out.manualTimestamps.silver=nowIso}
+      else{out.manualTimestamps.banks=nowIso}
+      var body={message:'تحديث طابع الوقت ('+kind+')',content:enc(JSON.stringify(out,null,2)+'
+'),sha:x.sha,branch:'main'};
+      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)});
+    }).catch(function(){});
+  }
+
+  function callWorkerRefresh(kind,token){
+    var target=kind==='market'?'/refresh/market':'/refresh/banks';
+    var headers={
+      'Content-Type':'application/json',
+      'Authorization':'Bearer '+token,
+      'X-Admin-Token':token
+    };
+    return fetch(WORKER_URL+target,{
+      method:'POST',
+      headers:headers,
+      body:JSON.stringify({scope:kind,force:true})
+    }).then(function(r){
+      if(r.status===404){
+        return fetch(WORKER_URL+'/refresh',{
+          method:'POST',
+          headers:headers,
+          body:JSON.stringify({scope:kind,kind:kind,force:true})
+        });
+      }
+      return r;
+    }).then(function(r){
+      return r.text().then(function(txt){
+        var parsed=null;
+        try{parsed=txt?JSON.parse(txt):{}}catch(e){parsed=null}
+        if(!r.ok){
+          var errMsg=(parsed&&(parsed.error||parsed.message))||(txt&&txt.slice(0,180))||('خطأ '+r.status);
+          if(r.status===401||r.status===403)throw new Error('رمز ADMIN_TOKEN غير صحيح أو مرفوض ('+r.status+').');
+          throw new Error('فشل التحديث عبر Worker ('+r.status+'): '+errMsg);
+        }
+        if(parsed&&parsed.ok===false){
+          throw new Error(parsed.error||parsed.message||'فشل التحديث من الـ Worker');
+        }
+        return parsed||{ok:true};
+      });
+    });
+  }
+
+  function runWorkerKind(kind,label,btn){
+    var inp=$('cfAdminToken');
+    var token=(inp&&inp.value.trim())?handleSaveTokenClick():readStoredToken();
+    if(!token){
+      showWfMsg('اكتب رمز ADMIN_TOKEN أولًا واضغط "حفظ رمز التحديث".',false);
+      return;
+    }
+    var orig=btn.textContent;
+    btn.disabled=true;
+    btn.textContent='جاري التحديث عبر Worker…';
+    showWfMsg('جاري إرسال طلب التحديث إلى Cloudflare Worker…',true);
+    callWorkerRefresh(kind,token).then(function(){
+      return stampKind(kind).then(function(){
+        showWfMsg('تم '+label+' بنجاح عبر Cloudflare Worker: '+cairoNow()+' (توقيت القاهرة).',true);
+      });
+    }).catch(function(e){
+      showWfMsg(e&&e.message?e.message:'تعذّر الاتصال بـ Cloudflare Worker',false);
+    }).then(function(){
+      btn.disabled=false;
+      btn.textContent=orig;
+    });
+  }
+
+  document.addEventListener('click',function(e){
+    var target=e.target;
+    if(!target)return;
+    var btn=target.closest('button');
+    if(!btn)return;
+
+    if(btn.id==='cfTokenSave'){
+      e.preventDefault();
+      handleSaveTokenClick();
+      return;
+    }
+    if(btn.id==='cfTokenToggle'){
+      e.preventDefault();
+      var inp=$('cfAdminToken');
+      if(inp){
+        if(inp.type==='password'){inp.type='text';btn.textContent='إخفاء';}
+        else{inp.type='password';btn.textContent='إظهار';}
+      }
+      return;
+    }
+    if(btn.id==='runMarket'){
+      e.preventDefault();
+      runWorkerKind('market','تحديث الذهب والفضة والدولار',btn);
+      return;
+    }
+    if(btn.id==='runRates'){
+      e.preventDefault();
+      runWorkerKind('rates','تحديث البنوك والعملات',btn);
+      return;
+    }
+    if(btn.id==='tokToggle'){
+      e.preventDefault();
+      var gInp=$('tok');
+      if(gInp){
+        if(gInp.type==='password'){gInp.type='text';btn.textContent='إخفاء';}
+        else{gInp.type='password';btn.textContent='إظهار';}
+      }
+      return;
+    }
+    if(btn.id==='tokActivate'){
+      e.preventDefault();
+      var gInp2=$('tok');
+      var m=$('tokMsg');
+      var v=gInp2?gInp2.value.trim():'';
+      if(!v){
+        if(m){m.className='msg bad';m.style.display='block';m.textContent='اكتب المفتاح أولًا.';}
+        return;
+      }
+      setTok(v);
+      gInp2.value='';
+      gInp2.type='password';
+      if($('tokToggle'))$('tokToggle').textContent='إظهار';
+      if(m){m.className='msg ok';m.style.display='block';m.textContent='تم حفظ المفتاح وتفعيل اللوحة.';}
+      return;
+    }
+    if(btn.id==='reload'){
+      e.preventDefault();
+      fetchLatest().then(function(){
+        showBarMsg('تم تحميل الإعدادات الحالية.',true);
+      }).catch(function(err){
+        showBarMsg(err&&err.message?err.message:'تعذّر تحميل الإعدادات',false);
+      });
+      return;
+    }
+    if(btn.classList.contains('nav-tab')){
+      e.preventDefault();
+      var page=btn.getAttribute('data-page');
+      document.querySelectorAll('#adminPageNav .nav-tab').forEach(function(b){b.classList.remove('active')});
+      btn.classList.add('active');
+      document.querySelectorAll('.admin-page').forEach(function(p){
+        p.classList.toggle('is-hidden',p.getAttribute('data-page')!==page);
+      });
+    }
+  });
+
+  if($('cfAdminToken')){
+    $('cfAdminToken').addEventListener('keydown',function(e){
+      if(e.key==='Enter'){
+        e.preventDefault();
+        handleSaveTokenClick();
+      }
+    });
+  }
+
+  refreshTokenStatusUI();
+})();
+</script>
+</body>
+</html>
