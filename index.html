@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#12100a" id="metaTheme">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script>try{if(JSON.parse(localStorage.getItem("theme"))==="light"){document.documentElement.setAttribute("data-theme","light");document.getElementById("metaTheme").setAttribute("content","#f7f2e3")}}catch(e){}</script>
+<script>try{if(JSON.parse(localStorage.getItem("theme"))==="light"){document.documentElement.setAttribute("data-theme","light");var mt=document.getElementById("metaTheme");if(mt)mt.setAttribute("content","#f7f2e3")}}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -53,7 +53,6 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .card{background:var(--panel);border-radius:12px;padding:12px 14px}
 .card .l{font-size:13px;color:var(--muted)}
 .card .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
-
 .card.wide{grid-column:1/-1}
 .seg{display:flex;gap:8px;margin-bottom:10px}
 .seg button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:13px;border-radius:12px;font:inherit;font-size:17px;cursor:pointer}
@@ -346,7 +345,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     </div>
   </section>
 
-
   <!-- حاسبة الزكاة -->
   <section id="p-zakat" class="hide">
     <div class="zbox">
@@ -375,8 +373,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       <input class="zin" id="zd" type="text" inputmode="decimal" placeholder="0">
       <div class="lbl">النصاب محسوب بـ</div>
       <div class="seg" id="zNis" style="flex-wrap:wrap">
-        <button data-n="g24">٨٥ جم عيار ٢٤</button>
-        <button data-n="s">٥٩٥ جم فضة</button>
+        <button type="button" data-n="g24">٨٥ جم عيار ٢٤</button>
+        <button type="button" data-n="s">٥٩٥ جم فضة</button>
       </div>
       <div class="result" id="zRes"></div>
       <div class="zstate no" id="zState">اكتب ما تملكه لحساب الزكاة</div>
@@ -388,9 +386,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   <!-- السبائك والجنيه -->
   <section id="p-bars" class="hide">
     <div class="panel">
-      <div class="seg" id="mSeg"><button data-m="gold" class="on">ذهب</button><button data-m="silver">فضة</button></div>
+      <div class="seg" id="mSeg"><button type="button" data-m="gold" class="on">ذهب</button><button type="button" data-m="silver">فضة</button></div>
       <div class="lbl">النوع</div>
-      <div class="seg" id="tSeg"><button data-k="bar" class="on">سبيكة</button><button data-k="pound">جنيه</button></div>
+      <div class="seg" id="tSeg"><button type="button" data-k="bar" class="on">سبيكة</button><button type="button" data-k="pound">جنيه</button></div>
       <div id="wBox">
         <div class="lbl">الوزن (جرام)</div>
         <div class="chips" id="wChips"></div>
@@ -429,7 +427,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         <div class="cnote">رسالتك بتوصل لإدارة التطبيق مباشرة. لا تكتب فيها بيانات حساسة.</div>
       </form>
     </div>
-  </section></div>
+  </section>
+</div>
 
 <div class="adbar" id="adBar" hidden aria-label="إعلان"></div>
 <div class="dov" id="dOv"></div>
@@ -463,10 +462,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   var GOLD_BARS=[1,2.5,5,10,20,31.1,50,100,116.65,250,500,1000];
   var SILVER_BARS=[1,5,10,15.55,31.1,50,100,250,500,1000];
   var $=function(i){return document.getElementById(i)};
-  // تنقية أي نص جاي من مصدر خارجي (دليلك / config) قبل ما يدخل innerHTML
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   var CUR_LABEL={EGP:'جنيه',SAR:'ريال',AED:'درهم',USD:'دولار'};
-  var AED_PEG=3.6725;   // الدرهم مربوط بالدولار رسميًا
+  var AED_PEG=3.6725;
 
   var PKG={'facebook.com':'com.facebook.katana','youtube.com':'com.google.android.youtube'};
   function appUrl(u){
@@ -510,10 +508,10 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   function timeout(ms){return new Promise(function(_,r){setTimeout(function(){r(new Error('timeout'))},ms)})}
   var NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
   var DATA_BASE=NATIVE?'https://bahaaelnagar.github.io/Dahabi/':'';
-  // رابط الـ Worker على Cloudflare (الأسعار والبنوك). سيبه فاضي لو لسه ما اتفعّلش: التطبيق هيقرأ من الملفات.
   var API_BASE='';
   function getData(name){
-    var q=name+'?t='+Date.now();
+    var sep=name.indexOf('?')>=0?'&':'?';
+    var q=name+sep+'t='+Date.now();
     if(!API_BASE)return getJSON(q);
     return getJSON(API_BASE+q).catch(function(){return getJSON(q)});
   }
@@ -522,34 +520,28 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     return Promise.race([fetch(url,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}),timeout(9000)]);
   }
 
-  // ---- مصادر الأسعار (الأوقية بالدولار) ----
   function fetchMetal(sym){
     return getJSON('https://api.gold-api.com/price/'+sym).then(function(j){
-      var p=parseFloat(j.price);if(!(p>0))throw new Error('bad');return p;
+      var p=parseFloat(j&&j.price);if(!(p>0))throw new Error('bad');return p;
     });
   }
-  // الذهب والدولار: من Twelve Data فقط (عن طريق market.json). الفضة: gold-api (من السكريبت، والتطبيق احتياطي).
-  // العملات من البنوك: من دليلك (bank-rates.json).
-  // ---- الأسعار الأساسية: market.json (بيتحدّث كل 15 دقيقة من Twelve Data عن طريق GitHub Actions) ----
+
   var FRESH_MS=45*60*1000;
-  function usdWindow(){          // نفس نافذة السكريبت: الأحد-الخميس 9:00-16:00 بتوقيت القاهرة
-    try{
-      var p={};new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',weekday:'short',hour:'numeric',minute:'numeric',hourCycle:'h23'})
-        .formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
-      var m=(+p.hour)*60+(+p.minute);
-      return p.weekday!=='Fri'&&p.weekday!=='Sat'&&m>=540&&m<=960;
-    }catch(e){return true}
-  }
-  function mp(m,k){return(m&&m[k]&&m[k].price>0)?m[k]:null}
+  function mp(m,k){return(m&&m[k]&&parseFloat(m[k].price)>0)?m[k]:null}
   function loadMarket(){return getData('market.json').catch(function(){return null})}
 
   var refreshInFlight=null;
-  function refresh(){
+  var queuedForce=false;
+  function refresh(force){
+    if(force)queuedForce=true;
     if(refreshInFlight)return refreshInFlight;
+    queuedForce=false;
     var errs=[],usedGoldFallback=false,usedSilverFallback=false,newestGold=0,newestSilver=0;
     var ghUpdatedAt=0;
+
     refreshInFlight=Promise.all([
       getJSON('config.json?t='+Date.now()).then(function(c){
+        if(!c||typeof c!=='object')return;
         for(var k in c){if(k.charAt(0)!=='_')CFG[k]=c[k]}
         if(c.appName)$('brand').textContent=c.appName;
         setSocial(c.facebookUrl,c.youtubeUrl);ls('ckey',c.contactKey||'');
@@ -563,53 +555,76 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       var M=res[1];
       var closed=marketClosed();
       if(M&&typeof M==='object'){
-        ghUpdatedAt=Date.parse(M.fetchedAt||M.updatedAt||M.generatedAt||M.checked||'')||0;
+        ghUpdatedAt=parseSourceTimestamp(M.fetchedAt||M.updatedAt||M.generatedAt||M.checked||'','UTC')||0;
       }
       function metal(key,sym,label){
-        var e=mp(M,key),age=e?Date.now()-Date.parse(e.checked||e.at):Infinity;
-        var eTs=e?(Date.parse(e.checked||e.at)||ghUpdatedAt||0):0;
+        var e=mp(M,key);
+        var eTs=e?(parseSourceTimestamp(e.checked||e.at,'UTC')||ghUpdatedAt||0):0;
+        var age=eTs?(Date.now()-eTs):Infinity;
         var setNewest=function(ts){if(key==='xau')newestGold=Math.max(newestGold,ts);else newestSilver=Math.max(newestSilver,ts)};
-        if(e&&(key==='xau'||closed||(age<FRESH_MS&&e.ok!==false))){S[key]=e.price;setNewest(eTs);return Promise.resolve()}
-        if(key==='xau'){if(!S[key])errs.push(label);return Promise.resolve()}
+        if(e&&(key==='xau'||closed||(age<FRESH_MS&&e.ok!==false))){
+          S[key]=parseFloat(e.price);
+          setNewest(eTs);
+          return Promise.resolve();
+        }
+        if(key==='xau'){
+          if(e){S[key]=parseFloat(e.price);setNewest(eTs)}
+          if(!S[key])errs.push(label);
+          return Promise.resolve();
+        }
         if(closed&&S[key])return Promise.resolve();
-        return fetchMetal(sym).then(function(p){S[key]=p;if(key==='xau')usedGoldFallback=true;else usedSilverFallback=true},function(){
-          if(e){S[key]=e.price;setNewest(eTs)}
+        return fetchMetal(sym).then(function(p){
+          S[key]=p;
+          if(key==='xau')usedGoldFallback=true;
+          else usedSilverFallback=true;
+        },function(){
+          if(e){S[key]=parseFloat(e.price);setNewest(eTs)}
           else if(!S[key])errs.push(label);
         });
       }
-      var u=mp(M,'usdEgp'),pUsd;
+      var u=mp(M,'usdEgp');
       if(u&&u.ok!==false){
-        S.rates={EGP:u.price,SAR:3.75,AED:AED_PEG};
-        S.ratesAt=Date.parse(u.at||u.checked)||ghUpdatedAt||Date.now();
-        pUsd=Promise.resolve();
-      }else{
-        if(!S.rates)errs.push('سعر الصرف');
-        pUsd=Promise.resolve();
+        var usdPrice=parseFloat(u.price);
+        if(usdPrice>0){
+          S.rates={EGP:usdPrice,SAR:3.75,AED:AED_PEG};
+          S.ratesAt=parseSourceTimestamp(u.at||u.checked,'UTC')||ghUpdatedAt||Date.now();
+        }
+      }else if(!S.rates){
+        errs.push('سعر الصرف');
       }
-      return Promise.all([metal('xau','XAU','الذهب'),metal('xag','XAG','الفضة'),pUsd]);
+      return Promise.all([metal('xau','XAU','الذهب'),metal('xag','XAG','الفضة')]);
     }).then(function(){
       var prevAt=S.at,prevSilverAt=S.silverAt;
-      var manGoldTs=ls('manualGoldAt')||0;
-      var manSilverTs=ls('manualSilverAt')||0;
+      var manGoldTs=+ls('manualGoldAt')||0;
+      var manSilverTs=+ls('manualSilverAt')||0;
       var nowTs=Date.now();
       var pickStamp=function(manTs,srcTs,usedFb,prevTs){
-        // أحدث وقت بين: التحديث اليدوي، آخر فحص للمصدر، ووقت الجلب المباشر الحالي (لو اتستخدم)
         var best=Math.max(manTs||0,srcTs||0,usedFb?nowTs:0);
         if(best)return best;
         if(ghUpdatedAt)return ghUpdatedAt;
         if(prevTs)return prevTs;
-        return nowTs;
+        return 0;
       };
       S.at=pickStamp(manGoldTs,newestGold,usedGoldFallback,prevAt);
       S.silverAt=pickStamp(manSilverTs,newestSilver,usedSilverFallback,prevSilverAt);
       S.live=errs.length===0;
       ls('cache',{xau:S.xau,xag:S.xag,rates:S.rates,ratesAt:S.ratesAt,at:S.at,silverAt:S.silverAt});
       var e=$('err');
-      if(errs.length){e.style.display='block';e.textContent='تعذّر تحديث: '+errs.join('، ')+'. بنعرض آخر أسعار متاحة أو الأسعار اليدوية من الإعدادات.'}
-      else e.style.display='none';
+      if(errs.length){
+        e.style.display='block';
+        e.textContent='تعذّر تحديث: '+errs.join('، ')+'. بنعرض آخر أسعار متاحة أو الأسعار اليدوية من الإعدادات.';
+      }else{
+        e.style.display='none';
+      }
       render();
-      loadFx();
-    }).finally(function(){refreshInFlight=null});
+      return loadFx();
+    }).finally(function(){
+      refreshInFlight=null;
+      if(queuedForce){
+        queuedForce=false;
+        refresh(false);
+      }
+    });
     return refreshInFlight;
   }
 
@@ -617,10 +632,10 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   function fx(){
     if(S.cur==='USD')return 1;
     if(S.cur==='AED')return AED_PEG;
-    if(S.cur==='EGP'&&CFG.manual&&CFG.manual.usdRate)return CFG.manual.usdRate;
-    return S.rates?S.rates[S.cur]:null;
+    if(S.cur==='EGP'&&CFG.manual&&parseFloat(CFG.manual.usdRate)>0)return parseFloat(CFG.manual.usdRate);
+    return (S.rates&&parseFloat(S.rates[S.cur])>0)?parseFloat(S.rates[S.cur]):null;
   }
-  function marketClosed(){      // سوق المعادن العالمي: من الجمعة 5م لحد الأحد 6م (نيويورك) + صيانة يومية 5-6م
+  function marketClosed(){
     try{
       var p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'numeric',hourCycle:'h23'})
         .formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
@@ -633,9 +648,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   }
   function prem(metal){
     var g=metal==='gold';
-    if(S.cur===CFG.defaultCurrency)return (g?CFG.goldSellPremiumPct:CFG.silverSellPremiumPct)||0;
-    if(S.cur==='SAR')return (g?CFG.goldSellPremiumPctSAR:CFG.silverSellPremiumPctSAR)||0;
-    if(S.cur==='AED')return (g?CFG.goldSellPremiumPctAED:CFG.silverSellPremiumPctAED)||0;
+    if(S.cur===CFG.defaultCurrency)return parseFloat(g?CFG.goldSellPremiumPct:CFG.silverSellPremiumPct)||0;
+    if(S.cur==='SAR')return parseFloat(g?CFG.goldSellPremiumPctSAR:CFG.silverSellPremiumPctSAR)||0;
+    if(S.cur==='AED')return parseFloat(g?CFG.goldSellPremiumPctAED:CFG.silverSellPremiumPctAED)||0;
     return 0;
   }
   function place(){return S.cur==='EGP'?'المصري':(S.cur==='SAR'?'السعودي':(S.cur==='AED'?'الإماراتي':'العالمي'))}
@@ -660,38 +675,40 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   function gold24Sell(){
     var man=manualGold24();
     if(man&&man.sell!==null)return man.sell;
-    var f=fx(),xau=(CFG.manual&&CFG.manual.xauUsd)||S.xau;if(!xau||!f)return null;
+    var f=fx(),xau=(CFG.manual&&parseFloat(CFG.manual.xauUsd)>0?parseFloat(CFG.manual.xauUsd):S.xau);
+    if(!xau||!f)return null;
     return xau*f/OZ*(1+prem('gold')/100);
   }
   function gold24Buy(){
     var man=manualGold24();
     if(man&&man.buy!==null)return man.buy;
     var sell=gold24Sell();
-    return sell===null?null:sell*(1-(CFG.goldSpreadPct||0)/100);
+    return sell===null?null:sell*(1-(parseFloat(CFG.goldSpreadPct)||0)/100);
   }
   function silverSell(){
     var man=manualSilver999();
     if(man&&man.sell!==null)return man.sell;
     var m=CFG.manual||{};
-    var f=fx(),xag=(m.xagUsd)||S.xag;if(!xag||!f)return null;
+    var f=fx(),xag=(parseFloat(m.xagUsd)>0?parseFloat(m.xagUsd):S.xag);
+    if(!xag||!f)return null;
     return xag*f/OZ*(1+prem('silver')/100);
   }
   function silverBuy(){
     var man=manualSilver999();
     if(man&&man.buy!==null)return man.buy;
     var sell=silverSell();
-    return sell===null?null:sell*(1-(CFG.silverSpreadPct||0)/100);
+    return sell===null?null:sell*(1-(parseFloat(CFG.silverSpreadPct)||0)/100);
   }
   function mul(x,n){return x===null?null:x*n}
 
   // ---- العرض ----
   function row(label,buy,sell,hl){
-    return '<div class="trow'+(hl?' hl':'')+'"><span class="k">'+label+'</span><span class="num">'+fmt(buy)+'</span><span class="num">'+fmt(sell)+'</span></div>';
+    return '<div class="trow'+(hl?' hl':'')+'"><span class="k">'+esc(label)+'</span><span class="num">'+fmt(buy)+'</span><span class="num">'+fmt(sell)+'</span></div>';
   }
   function render(){
     var g=gold24Sell(),gb=gold24Buy();
     var s=silverSell(),sb=silverBuy();
-    var u=CUR_LABEL[S.cur];
+    var u=CUR_LABEL[S.cur]||S.cur;
     $('gTitle').textContent='متوسط أسعار الذهب الاسترشادي '+place();
     $('sTitle').textContent='متوسط أسعار الفضة الاسترشادي '+place();
 
@@ -703,7 +720,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     $('gPound').textContent=fmt(mul(g,8*21/24),0)+' '+u;
     $('gOz').textContent=fmt(mul(g,OZ),0)+' '+u;
     var fv=fx();$('gFx').textContent=(S.cur==='USD'||!fv)?'—':fmt(fv,2)+' '+u;
-    var xo=(CFG.manual&&CFG.manual.xauUsd)||S.xau;$('gOzUsd').textContent=xo?fmt(xo,2)+' $':'—';
+    var xo=(CFG.manual&&parseFloat(CFG.manual.xauUsd)>0?parseFloat(CFG.manual.xauUsd):S.xau);
+    $('gOzUsd').textContent=xo?fmt(xo,2)+' $':'—';
 
     var sr='';
     [[999,1000],[925,925],[800,800]].forEach(function(a){
@@ -713,7 +731,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     $('sPound').textContent=fmt(mul(s,8),0)+' '+u;
     $('sOz').textContent=fmt(mul(s,OZ),0)+' '+u;
     $('sKg').textContent=fmt(mul(s,1000),0)+' '+u;
-    var xg=(CFG.manual&&CFG.manual.xagUsd)||S.xag;$('sOzUsd').textContent=xg?fmt(xg,2)+' $':'—';
+    var xg=(CFG.manual&&parseFloat(CFG.manual.xagUsd)>0?parseFloat(CFG.manual.xagUsd):S.xag);
+    $('sOzUsd').textContent=xg?fmt(xg,2)+' $':'—';
 
     renderBars();
     renderStatus();
@@ -724,15 +743,15 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     $('wBox').style.display=isPound?'none':'block';
     var list=isGold?GOLD_BARS:SILVER_BARS;
     if(list.indexOf(S.weight)<0)S.weight=list[0];
-    var h='';list.forEach(function(w){h+='<button data-w="'+w+'" class="'+(w===S.weight?'on':'')+'">'+w+'</button>'});
+    var h='';list.forEach(function(w){h+='<button type="button" data-w="'+w+'" class="'+(w===S.weight?'on':'')+'">'+w+'</button>'});
     $('wChips').innerHTML=h;
     var sell=isGold?gold24Sell():silverSell();
     var buy=isGold?gold24Buy():silverBuy();
     var grams,pur=1;
     if(isPound){grams=8;pur=isGold?21/24:1}else{grams=S.weight}
-    var fee=isPound?0:(CFG.barFeePerGram||0)*grams;
-    var u=CUR_LABEL[S.cur];
-    $('bBuy').textContent=sell===null?'—':fmt(buy*grams*pur,0)+' '+u;
+    var fee=isPound?0:(parseFloat(CFG.barFeePerGram)||0)*grams;
+    var u=CUR_LABEL[S.cur]||S.cur;
+    $('bBuy').textContent=buy===null?'—':fmt(buy*grams*pur,0)+' '+u;
     $('bSell').textContent=sell===null?'—':fmt(sell*grams*pur+fee,0)+' '+u;
     $('bNote').textContent=isPound?(isGold?'جنيه الذهب: ٨ جرام عيار ٢١ بدون مصنعية.':'جنيه الفضة: ٨ جرام عيار ٩٩٩ بدون مصنعية.'):('سبيكة '+S.weight+' جرام '+(isGold?'عيار ٢٤':'عيار ٩٩٩')+(fee?' (شامل مصاريف السبيكة)':'')+'.');
   }
@@ -762,7 +781,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var s=String(val).trim();
     if(!s)return 0;
     if(/^\d+$/.test(s)){var n=Number(s);return isFinite(n)&&n>0?n:0}
-    // صيغ مثل DD-MM-YYYY HH:mm أو DD/MM/YYYY HH:mm القادمة من مصادر محلية (توقيت مصر افتراضياً إن لم يحدد توقيت)
     var dm=/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(s);
     if(dm){
       var day=+dm[1],mon=+dm[2]-1,yr=+dm[3],hr=+(dm[4]||0),min=+(dm[5]||0),sec=+(dm[6]||0);
@@ -797,7 +815,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(sup)sup.textContent=sTs?('آخر تحديث الفضة: '+fmtStamp(sTs)):'';
   }
 
-  // ---- منع التكبير والتصغير باللمس (Pinch Zoom / Double Tap) ----
+  // ---- منع التكبير والتصغير باللمس ----
   document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});
   document.addEventListener('gesturechange',function(e){e.preventDefault()},{passive:false});
   document.addEventListener('gestureend',function(e){e.preventDefault()},{passive:false});
@@ -814,27 +832,14 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     },{passive:false});
   })();
 
-  // ---- منع تحديد/نسخ النصوص (مع إبقاء حقول الإدخال قابلة للكتابة والنسخ) ----
   function isEditableTarget(el){
     if(!el||!el.closest)return false;
     return !!el.closest('input,textarea,[contenteditable="true"]');
   }
-  document.addEventListener('copy',function(e){
-    if(isEditableTarget(e.target))return;
-    e.preventDefault();
-  });
-  document.addEventListener('cut',function(e){
-    if(isEditableTarget(e.target))return;
-    e.preventDefault();
-  });
-  document.addEventListener('contextmenu',function(e){
-    if(isEditableTarget(e.target))return;
-    e.preventDefault();
-  });
-  document.addEventListener('selectstart',function(e){
-    if(isEditableTarget(e.target))return;
-    e.preventDefault();
-  });
+  document.addEventListener('copy',function(e){if(!isEditableTarget(e.target))e.preventDefault()});
+  document.addEventListener('cut',function(e){if(!isEditableTarget(e.target))e.preventDefault()});
+  document.addEventListener('contextmenu',function(e){if(!isEditableTarget(e.target))e.preventDefault()});
+  document.addEventListener('selectstart',function(e){if(!isEditableTarget(e.target))e.preventDefault()});
 
   // ---- الأحداث ----
   function setActive(box,attr,val){
@@ -851,7 +856,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     });
   }
   function syncCurVisibility(t){
-    var hideCur=(t==='news'||t==='contact'||t==='live'||t==='fx');
+    var hideCur=(t==='news'||t==='contact'||t==='live');
     var cb=$('curBox');
     if(!cb)return;
     cb.classList.toggle('hide',hideCur);
@@ -887,9 +892,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var menu=$('curMenu'),val=$('curBtnVal');
     if(!menu||!val)return;
     var order=['EGP','SAR','AED','USD'];
-    val.innerHTML=(FX_FLAGS[S.cur]||'')+'<span>'+(CUR_LABEL[S.cur]||S.cur)+'</span>';
+    val.innerHTML=(FX_FLAGS[S.cur]||DEFAULT_FLAG)+'<span>'+esc(CUR_LABEL[S.cur]||S.cur)+'</span>';
     menu.innerHTML=order.map(function(c){
-      return '<button type="button" role="option" class="cdd-opt'+(c===S.cur?' on':'')+'" data-c="'+c+'">'+(FX_FLAGS[c]||'')+'<span>'+CUR_LABEL[c]+'</span></button>';
+      return '<button type="button" role="option" class="cdd-opt'+(c===S.cur?' on':'')+'" data-c="'+c+'">'+(FX_FLAGS[c]||DEFAULT_FLAG)+'<span>'+esc(CUR_LABEL[c])+'</span></button>';
     }).join('');
   }
   function closeAllDropdowns(){
@@ -917,8 +922,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   $('tSeg').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;S.kind=k;setActive($('tSeg'),'data-k',k);renderBars();saveUi()});
   $('wChips').addEventListener('click',function(e){var w=e.target.getAttribute('data-w');if(!w)return;S.weight=parseFloat(w);renderBars();saveUi()});
 
-
-  // ---- أسعار البنوك (بيتحدّث من bank-rates.json الخاص بدليلك مع كل البنوك والعملات) ----
+  // ---- أسعار البنوك ----
   var FXN={USD:'دولار أمريكي (USD)',SAR:'ريال سعودي (SAR)',AED:'درهم إماراتي (AED)',EUR:'يورو (EUR)',GBP:'جنيه إسترليني (GBP)',KWD:'دينار كويتي (KWD)',QAR:'ريال قطري (QAR)',OMR:'ريال عماني (OMR)',BHD:'دينار بحريني (BHD)',JOD:'دينار أردني (JOD)',AUD:'دولار أسترالي (AUD)',CAD:'دولار كندي (CAD)',CNY:'يوان صيني (CNY)'};
   var FX_FLAGS={
     USD:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#b22234"/><path d="M0 2.3h24M0 5.4h24M0 8.5h24M0 11.6h24M0 14.7h24" stroke="#fff" stroke-width="1.3"/><rect width="10.5" height="8.6" fill="#3c3b6e"/><circle cx="3" cy="2.5" r=".9" fill="#fff"/><circle cx="7.5" cy="2.5" r=".9" fill="#fff"/><circle cx="5.2" cy="4.3" r=".9" fill="#fff"/><circle cx="3" cy="6.1" r=".9" fill="#fff"/><circle cx="7.5" cy="6.1" r=".9" fill="#fff"/></svg></span>',
@@ -942,8 +946,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   function fxTime(u){
     if(!u)return '—';
     var ms=parseSourceTimestamp(u,'Africa/Cairo');
-    if(ms)return fmtStamp(ms,'Africa/Cairo')||u;
-    return u;
+    if(ms)return fmtStamp(ms,'Africa/Cairo')||String(u);
+    return String(u);
   }
   function getFxLabels(){
     var map=Object.assign({},FXN);
@@ -995,9 +999,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   function neutralChangeHtml(){
     return '<span class="fx-chg flat"><span class="fx-tri" aria-hidden="true">-</span></span>';
   }
-  // يحفظ "آخر سعر إغلاق/آخر سعر معروف" لكل يوم في localStorage بحيث:
-  // - اليوم الحالي: يتم تحديث lastClose لليوم باستمرار بآخر سعر وصل، والمقارنة تتم أمام سعر إغلاق اليوم السابق (prevDayClose) إن وجد.
-  // - لو لم يكن هناك سجل ليوم سابق (أول تشغيل)، يُسجّل السعر الحالي كـ lastClose لليوم الحالي ويُعرض "-" حتى يأتي اليوم التالي أو يتغير السعر المسجل.
   function dayChangeHtml(bankKey, curCode, sellVal){
     if(!(typeof sellVal==='number'&&isFinite(sellVal)&&sellVal>0)){
       return neutralChangeHtml();
@@ -1007,10 +1008,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var hist={};
     try{hist=JSON.parse(localStorage.getItem(histKey)||'{}')||{};}catch(e){hist={};}
     var pairKey=bankKey+'_'+curCode;
-    var entry=hist[pairKey]||{}; // { day: 'YYYY-MM-DD', close: number, prevClose: number|null }
+    var entry=hist[pairKey]||{};
 
     if(!entry.day){
-      // أول مرة يُسجّل فيها هذا الزوج: نسجل إغلاق اليوم الحالي ولا نعرض نسبة مقارنة بيوم سابق غير موجود
       entry={day:todayKey,close:sellVal,prevClose:null};
       hist[pairKey]=entry;
       try{localStorage.setItem(histKey,JSON.stringify(hist));}catch(e){}
@@ -1018,13 +1018,11 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     }
 
     if(entry.day!==todayKey){
-      // بدأ يوم جديد: سعر إغلاق اليوم السابق يصبح هو المرجع (prevClose)، وسعر اليوم الجديد يبدأ كـ close لليوم الحالي
       var refPrev=(typeof entry.close==='number'&&isFinite(entry.close)&&entry.close>0)?entry.close:null;
       entry={day:todayKey,close:sellVal,prevClose:refPrev};
       hist[pairKey]=entry;
       try{localStorage.setItem(histKey,JSON.stringify(hist));}catch(e){}
     }else{
-      // نحن في نفس اليوم: نحدّث سعر الإغلاق الجاري لليوم الحالي بأحدث سعر متاح
       if(entry.close!==sellVal){
         entry.close=sellVal;
         hist[pairKey]=entry;
@@ -1050,12 +1048,17 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       :'<span class="fx-tri" aria-hidden="true">▼</span>';
     return '<span class="fx-chg '+(isUp?'up':'dn')+'">'+tri+'<span>'+pctText+'</span></span>';
   }
+  function cleanBankName(raw, key){
+    var s=String(raw||BNAME[key]||key||'').trim();
+    s=s.replace(/\s*\([^)]*\)\s*$/,'').trim();
+    return s||String(BNAME[key]||key||'');
+  }
   function renderFx(){
     syncCurVisibility(S.tab);
     syncFxControls();
     var banks={};
     var src=(FX.data&&FX.data.banks)||{};
-    Object.keys(src).forEach(function(k){var b=src[k];banks[k]=Object.assign({},b,{rates:Object.assign({},b.rates||{})})});
+    Object.keys(src).forEach(function(k){var b=src[k];if(b)banks[k]=Object.assign({},b,{rates:Object.assign({},b.rates||{})})});
     var bm=CFG.bankManual||{};
     Object.keys(bm).forEach(function(k){
       var m=bm[k];if(!m||!m.rates)return;
@@ -1063,7 +1066,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       Object.keys(m.rates).forEach(function(c){
         var o=m.rates[c];if(!Array.isArray(o))return;
         var cur=b.rates[c]||[null,null];
-        b.rates[c]=[(typeof o[0]==='number'&&o[0]>0)?o[0]:cur[0],(typeof o[1]==='number'&&o[1]>0)?o[1]:cur[1]];
+        var bVal=parseFloat(o[0]),sVal=parseFloat(o[1]);
+        b.rates[c]=[(isFinite(bVal)&&bVal>0)?bVal:cur[0],(isFinite(sVal)&&sVal>0)?sVal:cur[1]];
       });
     });
     [['nbe','البنك الأهلي المصري']].forEach(function(o){
@@ -1078,21 +1082,18 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     order.forEach(function(k){
       var b=banks[k];if(!b)return;
       var r=b.rates&&b.rates[FX.cur];
-      var hasBuy=r&&typeof r[0]==='number'&&isFinite(r[0])&&r[0]>0;
-      var hasSell=r&&typeof r[1]==='number'&&isFinite(r[1])&&r[1]>0;
-      function cleanBankName(raw, key){
-    var s=String(raw||BNAME[key]||key||'').trim();
-    s=s.replace(/\s*\([^)]*\)\s*$/,'').trim();
-    return s||String(BNAME[key]||key||'');
-  }
-  var bankLabel='<span class="k">'+'<span class="btxt">'+esc(cleanBankName(b.name,k))+'</span></span>';
+      var buyNum=r?parseFloat(r[0]):NaN;
+      var sellNum=r?parseFloat(r[1]):NaN;
+      var hasBuy=isFinite(buyNum)&&buyNum>0;
+      var hasSell=isFinite(sellNum)&&sellNum>0;
+      var bankLabel='<span class="k"><span class="btxt">'+esc(cleanBankName(b.name,k))+'</span></span>';
       if(!hasBuy&&!hasSell){
         if(ALWAYS[k])h+='<div class="trow">'+bankLabel+neutralChangeHtml()+'<span class="num">—</span><span class="num">—</span></div>';
         return;
       }
       any=true;
-      var midChg=hasSell?dayChangeHtml(k,FX.cur,r[1]):neutralChangeHtml();
-      h+='<div class="trow">'+bankLabel+midChg+'<span class="num">'+(hasBuy?fmt(r[0],2):'—')+'</span><span class="num">'+(hasSell?fmt(r[1],2):'—')+'</span></div>';
+      var midChg=hasSell?dayChangeHtml(k,FX.cur,sellNum):neutralChangeHtml();
+      h+='<div class="trow">'+bankLabel+midChg+'<span class="num">'+(hasBuy?fmt(buyNum,2):'—')+'</span><span class="num">'+(hasSell?fmt(sellNum,2):'—')+'</span></div>';
     });
     $('fxRows').innerHTML=h?h:'<div class="trow"><span class="k">لسه مفيش أسعار متاحة</span></div>';
     var bmTs=0;
@@ -1100,7 +1101,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       var entry=bm[k];
       var hasAnyRate=entry&&entry.rates&&Object.keys(entry.rates).some(function(cc){
         var r=entry.rates[cc];
-        return Array.isArray(r)&&((typeof r[0]==='number'&&r[0]>0)||(typeof r[1]==='number'&&r[1]>0));
+        return Array.isArray(r)&&((parseFloat(r[0])>0)||(parseFloat(r[1])>0));
       });
       if(!hasAnyRate)return;
       var u=entry&&entry.updated;
@@ -1111,19 +1112,21 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var autoFxTs=parseSourceTimestamp((FX.data&&(FX.data.fetchedAt||FX.data.updatedAt))||'','Africa/Cairo');
     var manFxTs=Math.max(parseSourceTimestamp((FX.data&&FX.data.manualUpdatedAt)||0,'Africa/Cairo'),bmTs);
     var fxStamp=Math.max(autoFxTs,manFxTs);
-    $('fxNote').innerHTML=(any&&fxStamp)?'<div>آخر تحديث العملات: <bdi dir="ltr">'+fxTime(fxStamp)+'</bdi></div>':'';
+    $('fxNote').innerHTML=(any&&fxStamp)?'<div>آخر تحديث العملات: <bdi dir="ltr">'+esc(fxTime(fxStamp))+'</bdi></div>':'';
   }
   function loadFx(){
-    getData('bank-rates.json').then(function(d){
+    return getData('bank-rates.json').then(function(d){
       if(d&&typeof d==='object'){
         var prev=FX.data&&typeof FX.data==='object'?FX.data:{};
-        var fileTs=Date.parse(d.fetchedAt||d.updatedAt||'')||0;
-        var manTs=prev.manualUpdatedAt||0;
+        var fileTs=parseSourceTimestamp(d.fetchedAt||d.updatedAt||'','Africa/Cairo')||0;
+        var manTs=parseSourceTimestamp(prev.manualUpdatedAt||0,'Africa/Cairo')||0;
         FX.data=(manTs>=fileTs)?Object.assign({},d,{manualUpdatedAt:manTs}):Object.assign({},d,{manualUpdatedAt:0});
         ls('fx',FX.data);
       }
       renderFx();
-    },function(){renderFx()});
+    },function(){
+      renderFx();
+    });
   }
   if($('fxBtn'))$('fxBtn').addEventListener('click',function(e){
     e.stopPropagation();
@@ -1139,7 +1142,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   FX.data=ls('fx');renderFx();loadFx();
   setInterval(loadFx,30*60*1000);
 
-
   // ---- حاسبة الزكاة ----
   var Z={n:null};
   var ZNIS={g24:['٨٥ جرام عيار ٢٤',85,1],s:['٥٩٥ جرام فضة',595,1]};
@@ -1149,7 +1151,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   }
   function zCalc(v,gb,sb,basis){
     var needG=(v.g24+v.g21+v.g18)>0,needS=v.s>0;
-    var price=basis==='s'?sb:(gb===null?null:gb);
+    var price=basis==='s'?sb:gb;
     var grams=basis==='s'?595:85;
     if((needG&&gb===null)||(needS&&sb===null)||price===null)return{err:true};
     var gold=gb===null?0:(v.g24+v.g21*21/24+v.g18*18/24)*gb;
@@ -1161,11 +1163,10 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     return{any:any,total:total,nisab:nisab,price:price,reached:reached,zakat:reached?total*0.025:0,pure:v.g24+v.g21*21/24+v.g18*18/24};
   }
   function renderZakat(){
-    var u=CUR_LABEL[S.cur];
+    var u=CUR_LABEL[S.cur]||S.cur;
     Array.prototype.forEach.call(document.querySelectorAll('.zu'),function(x){x.textContent=u});
     var basis=Z.n||'g24';
     setActive($('zNis'),'data-n',basis);
-    var g=gold24Sell(),s=silverSell();
     var gb=gold24Buy(),sb=silverBuy();
     var v={g24:zNum('zg24'),g21:zNum('zg21'),g18:zNum('zg18'),s:zNum('zs'),c:zNum('zc'),t:zNum('zt'),d:zNum('zd')};
     var r=zCalc(v,gb,sb,basis),st=$('zState'),rs=$('zRes'),nt=$('zNote');
@@ -1192,15 +1193,13 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   $('zNis').addEventListener('click',function(e){var n=e.target.getAttribute('data-n');if(!n)return;Z.n=n;renderZakat();saveZk()});
   (function(){var z=ls('zk');if(!z)return;if(z.n&&ZNIS[z.n])Z.n=z.n;['zg24','zg21','zg18','zs','zc','zt','zd'].forEach(function(id){if(z[id])$(id).value=z[id]})})();
 
-  // ---- القائمة الجانبية: الأخبار (news.json، آخر 30 منشور) + تواصل معنا ----
-  var NEWS={items:null};
+  // ---- الأخبار + تواصل معنا ----
+  var NEWS={items:null,view:false};
   function newsDT(iso){
     try{var d=new Date(iso);if(isNaN(d))return '';
       return d.toLocaleString('ar-u-nu-latn',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})}
     catch(e){return String(iso||'').slice(0,16)}
   }
-  // ---- عرض تنسيق الأخبار (آمن: بيبني عناصر مش innerHTML) ----
-  // الصيغة: ## عنوان كبير | ### عنوان فرعي | **غامق** | *مائل* | - نقطة | > اقتباس | --- فاصل | [نص](رابط) | {{video:رابط}}
   function nvVideo(u){
     var m;
     if((m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i)))return {t:'f',src:'https://www.youtube-nocookie.com/embed/'+m[1]};
@@ -1339,9 +1338,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   $('dmContact').addEventListener('click',function(){closeDrawer();setTab('contact')});
   $('dOv').addEventListener('click',closeDrawer);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer();closeAllDropdowns()}});
-  // سحب القائمة لليمين لقفلها: بتتحرك مع صباعك وبعدين تكمل بانسيابية
+
   (function(){
-    var d=$('drawer'),ov=$('dOv'),x0=0,y0=0,t0=0,dx=0,mode=0,w=1;   // mode: 0 لسه، 1 سحب أفقي، 2 تمرير رأسي
+    var d=$('drawer'),ov=$('dOv'),x0=0,y0=0,t0=0,dx=0,mode=0,w=1;
     d.addEventListener('touchstart',function(e){
       if(!d.classList.contains('on')||e.touches.length!==1)return;
       var t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();dx=0;mode=0;w=d.offsetWidth||1;
@@ -1371,7 +1370,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     d.addEventListener('touchcancel',end,{passive:true});
   })();
 
-
   function liveWidgetEnabled(k){
     var lw=CFG&&CFG.liveWidgets;
     if(!lw||typeof lw!=='object')return true;
@@ -1387,7 +1385,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       returnFromLive();
     }
   }
-  // صفحة الودجت المباشر المنفصلة: الذهب (OANDA:XAUUSD)، الفضة (OANDA:XAGUSD)، الدولار (FX_IDC:USDEGP)
   var WIDGET_META={
     gold:{title:'ذهب مباشر',symbol:'OANDA:XAUUSD',tvUrl:'https://www.tradingview.com/symbols/XAUUSD/',tvLabel:'شارت XAUUSD من TradingView',note:'الشارت للعرض فقط ومصدره TradingView، وسعره بالدولار للأونصة العالمية، فممكن يختلف عن أسعار الذهب المصري في التطبيق. وليس نصيحة استثمارية.'},
     silver:{title:'فضة مباشر',symbol:'OANDA:XAGUSD',tvUrl:'https://www.tradingview.com/symbols/XAGUSD/',tvLabel:'شارت XAGUSD من TradingView',note:'الشارت للعرض فقط ومصدره TradingView، وسعره بالدولار للأونصة العالمية، فممكن يختلف عن أسعار الفضة المحلية. وليس نصيحة استثمارية.'},
@@ -1435,7 +1432,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(S.tab==='live')renderLivePage(true);
   }
 
-  // نموذج التواصل: Web3Forms (مفتاح عام، بيوصّل الرسالة لإيميلك من غير ما الإيميل يظهر في الكود)
   function sendContact(e){
     e.preventDefault();
     var st=$('cState'),btn=$('cSend');
@@ -1464,7 +1460,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   }
   $('cForm').addEventListener('submit',sendContact);
 
-  // ---- الوضع الفاتح/الداكن (الافتراضي داكن، والاختيار بيتحفظ على الجهاز) ----
   function applyTheme(t,fromUser){
     var light=t==='light',root=document.documentElement;
     if(light)root.setAttribute('data-theme','light');else root.removeAttribute('data-theme');
@@ -1478,21 +1473,20 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   $('dmTheme').addEventListener('click',function(){applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light',true)});
   applyTheme(ls('theme')==='light'?'light':'dark',false);
 
-  // ربط التحديث التلقائي وأزرار لوحة التحكم (تحديث اسعار الذهب / تحديث اسعار البنوك)
   function manualSignature(obj){
     try{return JSON.stringify(obj||{})}catch(e){return ''}
   }
   function syncManualTimestampsFromConfig(cfg){
     var mt=(cfg&&cfg.manualTimestamps)||{};
-    var cfgGoldTs=mt.gold?Date.parse(mt.gold):0;
-    var cfgSilverTs=mt.silver?Date.parse(mt.silver):0;
-    var cfgBanksTs=mt.banks?Date.parse(mt.banks):0;
-    if(cfgGoldTs>0&&cfgGoldTs>(ls('manualGoldAt')||0)){S.at=cfgGoldTs;ls('manualGoldAt',cfgGoldTs)}
-    if(cfgSilverTs>0&&cfgSilverTs>(ls('manualSilverAt')||0)){S.silverAt=cfgSilverTs;ls('manualSilverAt',cfgSilverTs)}
+    var cfgGoldTs=mt.gold?parseSourceTimestamp(mt.gold,'UTC'):0;
+    var cfgSilverTs=mt.silver?parseSourceTimestamp(mt.silver,'UTC'):0;
+    var cfgBanksTs=mt.banks?parseSourceTimestamp(mt.banks,'UTC'):0;
+    if(cfgGoldTs>0&&cfgGoldTs>(+ls('manualGoldAt')||0)){S.at=cfgGoldTs;ls('manualGoldAt',cfgGoldTs)}
+    if(cfgSilverTs>0&&cfgSilverTs>(+ls('manualSilverAt')||0)){S.silverAt=cfgSilverTs;ls('manualSilverAt',cfgSilverTs)}
     if(cfgBanksTs>0){
       var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
       var next=(base&&typeof base==='object')?Object.assign({},base):{};
-      if(cfgBanksTs>(next.manualUpdatedAt||0)){
+      if(cfgBanksTs>(parseSourceTimestamp(next.manualUpdatedAt||0,'UTC')||0)){
         next.manualUpdatedAt=cfgBanksTs;
         FX.data=next;
         ls('fx',next);
@@ -1555,22 +1549,11 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         ls('fx',next);
       }catch(e){}
       renderFx();
-      getData('bank-rates.json').then(function(d){
-        if(!d||typeof d!=='object'){renderFx();return}
-        var cur=FX.data&&typeof FX.data==='object'?FX.data:{};
-        var manTs=Math.max(cur.manualUpdatedAt||0,syncTs);
-        FX.data=Object.assign({},d,{manualUpdatedAt:manTs});
-        ls('fx',FX.data);
-        renderFx();
-      },function(){renderFx()});
+      loadFx();
       return;
     }
-    if(kind==='silver'){
-      refresh(true).then(function(){renderStatus()});
-      return;
-    }
-    if(kind==='gold'){
-      refresh(true).then(function(){renderStatus()});
+    if(kind==='silver'||kind==='gold'){
+      refresh(true);
       return;
     }
     S.at=syncTs;
@@ -1586,21 +1569,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     }catch(e){}
     renderStatus();
     renderFx();
-    Promise.all([
-      refresh(),
-      getData('bank-rates.json').then(function(d){
-        if(!d||typeof d!=='object')return;
-        var cur=FX.data&&typeof FX.data==='object'?FX.data:{};
-        var manTs=Math.max(cur.manualUpdatedAt||0,syncTs);
-        FX.data=Object.assign({},d,{manualUpdatedAt:manTs});
-        ls('fx',FX.data);
-      }).catch(function(){})
-    ]).then(function(){
-      if(S.at<syncTs){S.at=syncTs;ls('manualGoldAt',syncTs)}
-      if(S.silverAt<syncTs){S.silverAt=syncTs;ls('manualSilverAt',syncTs)}
-      renderStatus();
-      renderFx();
-    });
+    refresh(true);
   };
   window.addEventListener('storage',function(e){
     if(!e||!e.key)return;
@@ -1620,7 +1589,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   var c=ls('cache');
   if(c){S.xau=c.xau;S.xag=c.xag;S.rates=c.rates;S.ratesAt=c.ratesAt||0;S.at=c.at||0;S.silverAt=c.silverAt||c.at||0}
   bindSocial();
-  var so=ls('social');if(so)setSocial(so.fb,so.yt)
+  var so=ls('social');if(so)setSocial(so.fb,so.yt);
   var cc=ls('cur');
   if(cc&&CUR_LABEL[cc])S.cur=cc;
   renderCurDropdown();
@@ -1633,9 +1602,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   setTab(initTab);
 
   // ---- الإعلانات (بانر AdMob) ----
-  // الإعدادات من config.json > ads (بتتغيّر من لوحة التحكم): enabled / test / bannerId
-  // داخل تطبيق Capacitor: بانر AdMob حقيقي. في المتصفح/PWA: AdMob مش بيشتغل، فبنعرض بانر محاكاة بنفس المعرّف عشان تجرّب الشكل.
-  var TEST_BANNER='ca-app-pub-3940256099942544/9214589741';   // معرّف جوجل التجريبي الرسمي
+  var TEST_BANNER='ca-app-pub-3940256099942544/9214589741';
   var adsStarted=false;
   function adsCfg(){
     var a=CFG.ads||{},id=String(a.bannerId||'').trim();
@@ -1646,7 +1613,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var on=(sl.on===undefined)?(name==='bottom'):(sl.on===true);
     return {on:on,code:String(sl.code||'').slice(0,6000)};
   }
-  // بيبني إعلان داخل عنصر: كود لصقته (داخل iframe معزول) أو مربع محاكاة لو مفيش كود
   function fillAd(el,sc,label,h){
     el.innerHTML='';
     if(sc.code.trim()){
@@ -1676,7 +1642,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     }
     if(sig===adSig)return;
     adSig=sig;
-    // أماكن الإعلانات داخل الصفحات (بتظهر في المتصفح/PWA فقط)
     var top=slotCfg('top'),inl=slotCfg('inline'),topEl=$('adTop');
     if(a.enabled&&top.on){fillAd(topEl,top,'بانر أعلى الصفحة (320×50)',50);topEl.hidden=false}else{topEl.hidden=true;topEl.innerHTML=''}
     ['p-gold','p-silver','p-fx','p-bars','p-news'].forEach(function(id){
@@ -1706,8 +1671,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   }
   applyLiveWidgets();loadNews();setInterval(loadNews,10*60*1000);
   refresh();
-  setInterval(function(){refresh()},Math.max(30,CFG.refreshSeconds)*1000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
+  setInterval(function(){refresh(false)},Math.max(30,parseInt(CFG.refreshSeconds,10)||300)*1000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh(false)});
 
   if(!NATIVE&&'serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     navigator.serviceWorker.register('sw.js').catch(function(){});
