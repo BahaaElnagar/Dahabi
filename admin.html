@@ -120,6 +120,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <div class="hint">بيجيب الأسعار فورًا من الـ Worker ويحدّث وقت العرض.</div>
       <button type="button" id="runMarket">تحديث الذهب والفضة والدولار الآن</button>
       <button type="button" class="sec" id="runRates">تحديث البنوك والعملات الآن</button>
+      <button type="button" class="sec" id="runBackfill">تعبئة تاريخ الأسعار (مرة واحدة)</button>
       <div class="msg" id="wfMsg"></div>
     </div>
   </div><!-- /auth -->
@@ -497,6 +498,25 @@ button:disabled{opacity:.5;cursor:not-allowed}
         });
       })
       .then(function(){wfMsg('تم '+label+' بنجاح، وتم تحديث وقت العرض: '+cairoNow()+' (توقيت القاهرة).',true)})
+      .catch(function(e){wfMsg(e.message||'تعذّر الاتصال بالـ Worker',false)})
+      .then(function(){btn.disabled=false;btn.textContent=orig});
+  }
+
+  function runBackfill(btn){
+    consumeTokInput();
+    if(!getTok()){wfMsg('اكتب ADMIN_TOKEN الأول واضغط "حفظ المفتاح وتشغيل اللوحة".',false);return}
+    if(!confirm('هتجيب آخر سنة من تاريخ الذهب والفضة والدولار من Twelve Data وتحطها في السجل (الأيام الموجودة ما بتتغيرش). نكمل؟'))return;
+    var orig=btn.textContent;btn.disabled=true;btn.textContent='جاري التعبئة…';wfMsg('جاري تعبئة تاريخ الأسعار…',true);
+    fetch(WORKER_URL+'/admin/backfill',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+getTok()},body:JSON.stringify({count:365})})
+      .then(function(r){
+        return r.json().catch(function(){return {}}).then(function(j){
+          if(r.status===401)throw new Error('ADMIN_TOKEN غير صحيح.');
+          if(!r.ok||j.ok===false)throw new Error((j&&j.error)||('خطأ '+r.status));
+          var names={xau:'الذهب',xag:'الفضة',usd:'الدولار'},parts=[];
+          Object.keys(j.report||{}).forEach(function(k){var x=j.report[k];parts.push(names[k]+': '+(x.ok?('أُضيف '+x.added+' يوم'):('فشل ('+x.error+')')))});
+          wfMsg('تمت التعبئة. إجمالي الأيام في السجل: '+j.days+' — '+parts.join('، '),true);
+        });
+      })
       .catch(function(e){wfMsg(e.message||'تعذّر الاتصال بالـ Worker',false)})
       .then(function(){btn.disabled=false;btn.textContent=orig});
   }
@@ -1200,6 +1220,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
   $('runMarket').onclick=function(){runWorkflow('market.yml','تحديث الذهب والفضة والدولار',this)};
   $('runRates').onclick=function(){runWorkflow('rates.yml','تحديث البنوك والعملات',this)};
+  $('runBackfill').onclick=function(){runBackfill(this)};
   $('nPub').onclick=nPublish;
   $('nCancel').onclick=function(){nReset();nmsg('اتلغى التعديل.',true)};
   $('nReload').onclick=function(){nmsg('جاري التحميل…',true);nLoad(false).then(function(){if($('nmsg').textContent==='جاري التحميل…')$('nmsg').className='msg'}).catch(function(){})};
