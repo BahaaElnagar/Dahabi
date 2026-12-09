@@ -309,6 +309,16 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
 .adbox bdi{direction:ltr;unicode-bidi:isolate;font-size:11px;word-break:break-all}
 .adbox i{position:absolute;top:3px;left:6px;font-style:normal;font-size:10px;background:var(--gold);color:#1a1405;border-radius:4px;padding:0 5px;font-weight:700}
 body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.sh-ov{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:60;display:none;align-items:flex-end;justify-content:center;padding:12px}
+.sh-ov.on{display:flex}
+.sh-box{width:100%;max-width:460px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 14px;box-shadow:0 14px 36px rgba(0,0,0,.45);animation:pgIn .2s ease}
+.sh-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sh-head b{font-size:18px;color:var(--gold)}
+.sh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.sh-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 6px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.sh-btn:active{transform:scale(.97)}
+.sh-btn svg{width:26px;height:26px}
+.sh-note{margin-top:10px;text-align:center;font-size:13px;color:var(--up);min-height:20px;font-weight:600}
 </style>
 </head>
 <body>
@@ -382,7 +392,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
     <!-- هيدر الأيام الماضية -->
     <div id="sh-hist" class="hide">
-      <h2>أسعار الأيام الماضية</h2>
+      <h2>أسعار الذهب في الأيام الماضية</h2>
       <div class="seg" id="hMetal" style="margin-bottom:6px"><button data-m="gold" class="on">الذهب</button><button data-m="silver">الفضة</button></div>
     </div>
 
@@ -394,7 +404,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
     <!-- هيدر السبائك والجنيه الثابت -->
     <div id="sh-bars" class="hide">
-      <h2>سبائك وعملات الشركات</h2>
+      <h2>سبائك وجنيهات الشركات</h2>
     </div>
 
     <!-- هيدر الأخبار الثابت -->
@@ -574,15 +584,16 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   <div class="dnav" id="dNav">
     <div class="dnav-title">الأقسام</div>
     <button class="dlink dbtn dnav-btn on" data-nav="gold" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 17 9 7 15 7 18 17"/><line x1="4" y1="20" x2="20" y2="20"/></svg><span>أسعار الذهب</span></button>
-    <button class="dlink dbtn dnav-btn" data-nav="silver" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg><span>أسعار الفضة</span></button>
+    <button class="dlink dbtn dnav-btn" data-nav="silver" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg><span>أسعار الفضة</span></button><button class="dlink dbtn dnav-btn" data-nav="bars" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17 9 7h6l3 10Z"/><path d="M4 20h16"/></svg><span>سبائك وجنيهات الشركات</span></button>
     <button class="dlink dbtn dnav-btn" data-nav="fx" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>أسعار الدولار والعملات</span></button>
-    <button class="dlink dbtn dnav-btn" data-nav="bars" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17 9 7h6l3 10Z"/><path d="M4 20h16"/></svg><span>سبائك وعملات الشركات</span></button>
-    <button class="dlink dbtn dnav-btn" data-nav="hist" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span>أسعار الأيام الماضية</span></button>
+    
+    <button class="dlink dbtn dnav-btn" data-nav="hist" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span>أسعار الذهب في الأيام الماضية</span></button>
     <button class="dlink dbtn dnav-btn" data-nav="index" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg><span>مؤشر الذهب والفضة</span></button>
     <button class="dlink dbtn dnav-btn" data-nav="zakat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/></svg><span>حاسبة الزكاة</span></button>
   </div>
   <button class="dlink dbtn" id="dmNews" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h12a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>آخر الأخبار</span><i class="mdot2" id="newsDot"></i></button>
   <button class="dlink dbtn" id="dmContact" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>تواصل معنا</span></button>
+  
   <div style="padding-top:6px">
     <div style="font-weight:800;font-size:17px;margin:6px 2px 10px">تابعنا</div>
     <a class="dlink" id="dfb" href="#" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path d="M13.4 19v-6h2l.4-2.4h-2.4V9.3c0-.7.3-1.2 1.3-1.2h1.2V6c-.2 0-.9-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.6H9v2.4h2.1v6z" fill="#fff"/></svg><span>فيسبوك</span></a>
@@ -590,6 +601,22 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   </div>
   <a class="dplink" href="privacy.html">سياسة الخصوصية</a>
 </aside>
+<div class="sh-ov" id="shOv" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="sh-box">
+    <div class="sh-head"><b id="shTitle">مشاركة التطبيق</b><button type="button" class="dclose" id="shClose" aria-label="إغلاق">✕</button></div>
+    <div class="cnote" style="margin-top:0">شارك التطبيق مع أصدقائك لمتابعة أسعار الذهب والفضة والعملات لحظة بلحظة:</div>
+    <div class="sh-grid">
+      <a class="sh-btn" id="shWa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#25D366"/><path d="M16.6 14.3c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.6.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.4-.4.1-.1.2-.2.2-.4.1-.1 0-.3 0-.4-.1-.1-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.2-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.7 4.3 3.8.6.3 1.1.4 1.4.5.6.2 1.2.2 1.6.1.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.4-.3z" fill="#fff"/></svg><span>واتساب</span></a>
+      <a class="sh-btn" id="shTg" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#229ED9"/><path d="M17.2 7.5 6.4 11.7c-.7.3-.7.7-.1.9l2.8.9 6.4-4c.3-.2.6-.1.4.1l-5.2 4.7-.2 2.9c.3 0 .4-.1.6-.3l1.4-1.3 2.8 2.1c.5.3.9.1 1-.5l1.8-8.6c.2-.7-.3-1.1-.9-.8z" fill="#fff"/></svg><span>تيليجرام</span></a>
+      <a class="sh-btn" id="shFb" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1877F2"/><path d="M13.4 19v-6h2l.4-2.4h-2.4V9.3c0-.7.3-1.2 1.3-1.2h1.2V6c-.2 0-.9-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.6H9v2.4h2.1v6z" fill="#fff"/></svg><span>فيسبوك</span></a>
+      <a class="sh-btn" id="shX" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#111"/><path d="M13.3 11.1 17.5 6h-1l-3.6 4.4L10 6H6.6l4.4 6.6L6.6 18h1l3.8-4.7 3.1 4.7h3.4l-4.6-6.9zm-1.4 1.7-.5-.7L7.9 6.8h1.5l2.8 4.1.5.7 3.7 5.5h-1.5l-3-4.3z" fill="#fff"/></svg><span>إكس (تويتر)</span></a>
+      <a class="sh-btn" id="shMail" href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#f2bf2a"/><path d="M6.5 8.5h11a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1zm.3 1 5.2 3.5 5.2-3.5" fill="none" stroke="#1a1405" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>الإيميل</span></a>
+      <button type="button" class="sh-btn" id="shCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>نسخ الرابط</span></button>
+    </div>
+    <button type="button" class="lbtn" id="shNative" style="margin-top:10px">مشاركة عبر تطبيقات الجهاز الأخرى</button>
+    <div class="sh-note" id="shNote" role="status"></div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -1760,8 +1787,84 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     });
   }
   $('dmContact').addEventListener('click',function(){closeDrawer();setTab('contact')});
+  function buildSharePayload(){
+    var appName=($('brand')&&$('brand').textContent.trim())||'ذهبي';
+    var url=(CFG.shareUrl&&/^https?:\/\//i.test(CFG.shareUrl))?CFG.shareUrl:'https://bahaaelnagar.github.io/Dahabi/';
+    var lines=[
+      'جرّب تطبيق '+appName+' لمتابعة أسعار الذهب والفضة والعملات في البنوك لحظة بلحظة.',
+      'حمّل أو افتح التطبيق من هنا:\n'+url
+    ];
+    var fullText=lines.join('\n');
+    var shortText='جرّب تطبيق '+appName+' لمتابعة أسعار الذهب والفضة والعملات لحظة بلحظة';
+    return {title:appName+' — أسعار الذهب والفضة والعملات',text:fullText,shortText:shortText,url:url};
+  }
+  function copyTextFallback(txt){
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        return navigator.clipboard.writeText(txt).then(function(){return true},function(){return false});
+      }
+    }catch(e){}
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=txt;ta.setAttribute('readonly','');
+      ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      var ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+      return Promise.resolve(ok);
+    }catch(e){return Promise.resolve(false)}
+  }
+  function openShareModal(){
+    var p=buildSharePayload();
+    var encText=encodeURIComponent(p.text);
+    var encUrl=encodeURIComponent(p.url);
+    var encShort=encodeURIComponent(p.shortText);
+    var encSubj=encodeURIComponent(p.title);
+    if($('shWa'))$('shWa').href='https://api.whatsapp.com/send?text='+encText;
+    if($('shTg'))$('shTg').href='https://t.me/share/url?url='+encUrl+'&text='+encShort;
+    if($('shFb'))$('shFb').href='https://www.facebook.com/sharer/sharer.php?u='+encUrl;
+    if($('shX'))$('shX').href='https://twitter.com/intent/tweet?text='+encShort+'&url='+encUrl;
+    if($('shMail'))$('shMail').href='mailto:?subject='+encSubj+'&body='+encText;
+    if($('shNote'))$('shNote').textContent='';
+    if($('shOv'))$('shOv').classList.add('on');
+  }
+  function closeShareModal(){
+    if($('shOv'))$('shOv').classList.remove('on');
+  }
+  if($('dmShare'))$('dmShare').addEventListener('click',function(){
+    closeDrawer();
+    openShareModal();
+  });
+  if($('shClose'))$('shClose').addEventListener('click',closeShareModal);
+  if($('shOv'))$('shOv').addEventListener('click',function(e){if(e.target===$('shOv'))closeShareModal()});
+  if($('shCopy'))$('shCopy').addEventListener('click',function(){
+    var p=buildSharePayload();
+    copyTextFallback(p.text).then(function(ok){
+      if($('shNote'))$('shNote').textContent=ok?'تم نسخ رسالة المشاركة والرابط بنجاح!':'تعذّر النسخ التلقائي.';
+    });
+  });
+  if($('shNative'))$('shNative').addEventListener('click',function(){
+    var p=buildSharePayload();
+    var CapShare=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Share;
+    if(CapShare&&CapShare.share){
+      CapShare.share({title:p.title,text:p.text,url:p.url,dialogTitle:'مشاركة التطبيق'}).catch(function(){});
+      return;
+    }
+    if(navigator.share){
+      navigator.share({title:p.title,text:p.text,url:p.url}).catch(function(err){
+        if(err&&err.name==='AbortError')return;
+        copyTextFallback(p.text).then(function(ok){
+          if($('shNote'))$('shNote').textContent=ok?'تم نسخ نص المشاركة والرابط!':'';
+        });
+      });
+    }else{
+      copyTextFallback(p.text).then(function(ok){
+        if($('shNote'))$('shNote').textContent=ok?'تم نسخ نص المشاركة والرابط لتلصقه في أي تطبيق!':'';
+      });
+    }
+  });
   $('dOv').addEventListener('click',closeDrawer);
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer();closeAllDropdowns()}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer();closeShareModal();closeAllDropdowns()}});
   // سحب القائمة لليمين لقفلها: بتتحرك مع صباعك وبعدين تكمل بانسيابية
   (function(){
     var d=$('drawer'),ov=$('dOv'),x0=0,y0=0,t0=0,dx=0,mode=0,w=1;   // mode: 0 لسه، 1 سحب أفقي، 2 تمرير رأسي
