@@ -6,25 +6,22 @@
 <meta name="theme-color" content="#12100a" id="metaTheme">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(JSON.parse(localStorage.getItem("theme"))==="light"){document.documentElement.setAttribute("data-theme","light");document.getElementById("metaTheme").setAttribute("content","#f7f2e3")}}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>ذهبي - أسعار الذهب والفضة</title>
 <style>
-:root{--bg:#12100a;--panel:#1d1a10;--panel2:#262114;--ink:#f6efd8;--muted:#b5aa8e;--gold:#f2bf2a;--gold-d:#7a5406;--line:#3d3421;--up:#4ade80;--down:#f87171;--font-ar:'Cairo',system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
-html[data-theme="light"]{--bg:#f7f2e3;--panel:#fffdf7;--panel2:#efe5c8;--ink:#26200f;--muted:#675d3e;--gold:#9a6c00;--gold-d:#7a5406;--line:#d9cca6;--up:#15803d;--down:#dc2626;color-scheme:light}
+:root{--bg:#12100a;--panel:#1d1a10;--panel2:#262114;--ink:#f6efd8;--muted:#a99f84;--gold:#f2bf2a;--gold-d:#7a5406;--line:#3a3220;--up:#4ade80;--down:#f87171}
+html[data-theme="light"]{--bg:#f7f2e3;--panel:#fffdf6;--panel2:#f0e8cf;--ink:#2a2412;--muted:#6d6445;--gold:#9a6c00;--gold-d:#7a5406;--line:#ddd2ae;--up:#15803d;--down:#dc2626;color-scheme:light}
 html[data-theme="light"] .err{background:#fde8e8;color:#991b1b}
 html[data-theme="light"] .dov{background:rgba(40,30,10,.45)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 input,textarea,[contenteditable="true"]{user-select:text;-webkit-user-select:text}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ar);line-height:1.55;font-variant-numeric:tabular-nums}
-.app{max-width:620px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.5}
+.app{max-width:620px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
-.brand{font-size:26px;font-weight:800;color:var(--gold);letter-spacing:.2px}
+.brand{font-size:26px;font-weight:800;color:var(--gold);letter-spacing:.5px}
 .cur{display:flex;gap:4px;background:var(--panel);border-radius:999px;padding:4px}
 .cur button{border:0;background:transparent;color:var(--muted);padding:6px 9px;border-radius:999px;font:inherit;font-size:13.5px;cursor:pointer}
 .cur button.on{background:var(--gold);color:#1a1405;font-weight:700}
@@ -34,46 +31,42 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .status{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin:2px 2px 10px;gap:8px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-inline-end:5px}
 .dot.live{background:var(--up)}.dot.stale{background:var(--gold)}.dot.off{background:var(--down)}
-h2{font-size:17.5px;font-weight:800;margin:14px 2px 8px;color:var(--ink)}
+h2{font-size:17px;margin:14px 2px 8px;color:var(--ink);line-height:1.45}
 .thead,.trow{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;align-items:center}
 .thead.fx-grid,#fxRows .trow{grid-template-columns:1.55fr .68fr .88fr .88fr;gap:6px}
-.thead{padding:0 14px 6px;font-size:13px;font-weight:700;color:var(--muted)}
-.trow{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .25s,border-color .2s,transform .15s}
-.trow:hover{border-color:var(--gold)}
-.trow.hl{background:linear-gradient(135deg,rgba(242,191,42,.22),rgba(242,191,42,.08));border-color:var(--gold)}
-html[data-theme="light"] .trow.hl{background:linear-gradient(135deg,rgba(154,108,0,.16),rgba(154,108,0,.06));border-color:var(--gold)}
-.trow .k{font-size:15.5px;font-weight:700;color:var(--ink)}
-#fxRows .trow{padding:12px 12px;font-size:18px;cursor:default}
+.thead{padding:0 14px 6px;font-size:13px;color:var(--muted)}
+.trow{background:var(--panel);border-radius:12px;padding:13px 14px;margin-bottom:8px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.trow.hl{background:var(--gold);color:#1a1405}
+.trow .k{font-size:15px;font-weight:600;color:var(--muted)}
+#fxRows .trow{padding:12px 12px;font-size:18px}
 #fxRows .trow .k{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;color:var(--ink);line-height:1.3;min-width:0}
 #fxRows .trow .k .btxt{overflow-wrap:anywhere;word-break:break-word}
-.fx-chg{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:700;line-height:1;direction:ltr;white-space:nowrap;min-height:14px}
+.fx-chg{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;line-height:1;direction:ltr;white-space:nowrap;min-height:14px}
 .fx-chg.up{color:var(--up)}
 .fx-chg.dn{color:var(--down)}
 .fx-chg.flat{color:var(--muted)}
 .fx-chg .fx-tri{font-size:8px;line-height:1;display:inline-block;flex:0 0 auto}
 .fx-chg.flat .fx-tri{font-size:12px;font-weight:800}
-.trow.hl .k{color:var(--ink)}
+.trow.hl .k{color:#3a2c06}
 .num{text-align:center}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.card .l{font-size:13px;font-weight:600;color:var(--muted)}
-.card .v{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+.card{background:var(--panel);border-radius:12px;padding:12px 14px}
+.card .l{font-size:13px;color:var(--muted)}
+.card .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
 
 .card.wide{grid-column:1/-1}
 .seg{display:flex;gap:8px;margin-bottom:10px}
-.seg button{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:12px 10px;border-radius:12px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
-.seg button{min-width:30%}
+.seg button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:13px;border-radius:12px;font:inherit;font-size:17px;cursor:pointer;min-width:0;line-height:1.3}
 #fxSeg button{min-width:0;flex:0 0 auto;padding:9px 12px;font-size:15px}
-.seg button.on{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:800}
-html[data-theme="light"] .seg button.on{color:#fffdf7}
-.lbl{font-size:14px;font-weight:700;color:var(--muted);margin:12px 2px 6px}
+.seg button.on{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
+.lbl{font-size:14px;color:var(--muted);margin:12px 2px 6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:11px 16px;border-radius:12px;font:inherit;font-size:16px;cursor:pointer;min-width:58px}
+.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:11px 16px;border-radius:12px;font:inherit;font-size:16px;cursor:pointer;min-width:58px}
 .chips button.on{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.panel{background:var(--panel);border-radius:16px;padding:14px}
 .result{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .result .card{background:var(--panel2)}
-.result .v{font-size:22px;color:var(--gold)}
+.result .v{font-size:23px;color:var(--gold)}
 .brandbox{display:flex;align-items:center;gap:10px}
 .logo{width:38px;height:38px;flex:none}
 .social{display:flex;justify-content:center;gap:18px;margin-top:26px}
@@ -87,16 +80,17 @@ html[data-theme="light"] .seg button.on{color:#fffdf7}
 .tabs button{flex:1 0 auto;white-space:nowrap;padding:11px 12px;font-size:15px}
 .zgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .zgrid label{font-size:13px;color:var(--muted)}
-.zin{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-size:17px;font-weight:700;margin-top:4px}
+.zin{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;margin-top:4px}
 .zin:focus{outline:2px solid var(--gold)}
-.zstate{margin-top:12px;padding:14px 12px;border-radius:12px;font-weight:800;font-size:19px;text-align:center;border:1px solid var(--line)}
-.zstate small{display:block;font-size:13px;font-weight:600;margin-top:4px}
+.zstate{margin-top:12px;padding:16px 12px;border-radius:12px;font-weight:800;font-size:20px;text-align:center}
+.zstate small{display:block;font-size:13px;font-weight:500;margin-top:4px}
 .zstate.no{background:var(--panel2);color:var(--ink)}
-.zstate.yes{background:var(--panel2);color:var(--ink);border-color:var(--gold)}
+.zstate.yes{background:var(--gold);color:#1a1405}
 .zbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:13.5px;line-height:1.7}
 .zbox ul{margin:6px 0 0;padding-inline-start:18px;color:var(--muted)}
-#hRange button,#iRange button,#iUnit button,#hMetal button,#iMetal button{min-width:0;padding:11px 6px;font-size:14.5px}
+#hRange button,#iRange button,#iUnit button,#hMetal button,#iMetal button{min-width:0;padding:11px 4px;font-size:15px}
 #hRange,#iRange,#iUnit{gap:6px}
+
 /* ===== تحسينات الواجهة: شريط سفلي + بطاقة سعر + حركة ===== */
 :root{--tabbar-h:60px}
 body{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom))}
@@ -104,19 +98,22 @@ body.nobar{padding-bottom:0}
 body.nobar #tabbar{display:none}
 #tabbar{position:fixed;left:0;right:0;bottom:0;z-index:32;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 #tabbar .tb{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--tabbar-h)}
-#tabbar button{position:relative;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0}
+#tabbar button{position:relative;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0}
 #tabbar button svg{width:23px;height:23px;transition:transform .2s}
 #tabbar button.on{color:var(--gold)}
 #tabbar button.on svg{transform:translateY(-1px) scale(1.08)}
 #tabbar button.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 4px 4px;background:var(--gold)}
-.adbar{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 8px)!important;padding-bottom:6px!important}
-body.hasAd{padding-bottom:calc(var(--tabbar-h) + 8px + 66px + env(safe-area-inset-bottom))!important}
-body.nobar .adbar{bottom:0!important}
-.hero{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:14px 16px 10px;margin:4px 0 12px}
-.hero .h1{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--muted)}
-.hero .hbig{font-size:35px;font-weight:800;line-height:1.18;margin-top:4px;color:var(--ink);font-variant-numeric:tabular-nums}
-.hero .hsub{font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px;min-height:16px}
-.hero svg{width:100%;height:46px;display:block;margin-top:6px;direction:ltr}
+
+.hero{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:14px 16px 12px;margin:4px 0 12px}
+.hero .h1{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.hero .hbig{font-size:36px;font-weight:800;line-height:1.15;margin-top:4px;color:var(--ink);font-variant-numeric:tabular-nums}
+.hero .hsub{font-size:12px;color:var(--muted);margin-top:4px;min-height:16px}
+.hero svg{width:100%;height:54px;display:block;margin-top:8px;direction:ltr}
+
+.trow.hl{background:linear-gradient(135deg,rgba(242,191,42,.22),rgba(242,191,42,.07));border:1px solid rgba(242,191,42,.5);color:var(--gold)}
+html[data-theme="light"] .trow.hl{background:linear-gradient(135deg,rgba(154,108,0,.16),rgba(154,108,0,.05));border-color:rgba(154,108,0,.45)}
+.trow.hl .k{color:var(--ink)}
+.trow{transition:background .3s}
 .trow.fl-up{animation:flUp 1.4s ease-out}
 .trow.fl-dn{animation:flDn 1.4s ease-out}
 @keyframes flUp{0%{background:rgba(74,222,128,.38)}100%{background:var(--panel)}}
@@ -126,15 +123,16 @@ body.nobar .adbar{bottom:0!important}
 section:not(.hide){animation:pgIn .25s ease}
 @keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){section:not(.hide),.trow.fl-up,.trow.fl-dn,.skel{animation:none}}
-.bsel{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-size:16.5px;font-weight:700}
+
+.bsel{width:100%;padding:13px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
 .bsel:focus{outline:2px solid var(--gold)}
 .bres{margin-top:12px;display:grid;gap:8px}
-.bcardx{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:6px 16px;box-shadow:0 6px 18px rgba(0,0,0,.14)}
-.bcardx .brow{background:transparent;border-radius:0;padding:13px 0;font-size:16.5px}
+.bcardx{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:6px 16px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.bcardx .brow{background:transparent;border-radius:0;padding:14px 0;font-size:17px}
 .bcardx .brow+.brow{border-top:1px solid var(--line)}
-.bcardx .brow span:first-child{color:var(--ink);font-weight:700}
-.bcardx .brow b{font-size:18.5px;font-weight:800}
-.bcardx .brow.key b{color:var(--gold);font-size:21px}
+.bcardx .brow span:first-child{color:var(--ink);font-weight:600}
+.bcardx .brow b{font-size:19px}
+.bcardx .brow.key b{color:var(--gold);font-size:22px}
 .bbig{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bbig .card{background:var(--panel2);padding:12px 14px}
 .bbig .card .l small{display:block;font-size:11px;opacity:.8}
@@ -142,39 +140,43 @@ section:not(.hide){animation:pgIn .25s ease}
 .brow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border-radius:12px;padding:11px 14px;font-size:15px}
 .brow span:first-child{color:var(--muted)}
 .brow b{font-variant-numeric:tabular-nums;font-size:16px}
-.bstamp{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.bstamp{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
 .bref{border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:7px 16px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .bref:disabled{opacity:.5}
-#bKind{gap:6px}
-#bKind button{min-width:0;padding:11px 6px;font-size:13.5px;line-height:1.35}
-.hcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+#bKind button{min-width:0;padding:10px 6px;font-size:13.5px;line-height:1.25}
+
+.hcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .hcard .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .hcard .dn{font-weight:800;font-size:16px}
-.hcard .dt{color:var(--muted);font-size:12.5px;font-weight:600}
+.hcard .dt{color:var(--muted);font-size:12.5px}
 .hcard .vals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}
-.hcard .vals b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
-.hcard .vals span{font-size:12.5px;font-weight:600;color:var(--muted)}
-.hcard .oz{margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--panel2);font-size:12.5px;font-weight:700;color:var(--ink);text-align:center}
-.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 10px 8px;margin-top:10px}
-.chartbox svg{width:100%;height:auto;display:block;direction:ltr;touch-action:pan-y;user-select:none}
+.hcard .vals b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.hcard .vals span{font-size:12px;color:var(--muted)}
+.hcard .oz{margin-top:8px;font-size:12.5px;color:var(--muted);text-align:center;background:var(--panel2);border-radius:8px;padding:5px 8px}
+
+/* صندوق المؤشر للرسم البياني المخصص */
+.idxbox{background:var(--panel);border-radius:16px;padding:12px 10px 10px;margin-top:10px}
+.idxbox svg{width:100%;height:auto;display:block;direction:ltr;touch-action:pan-y;user-select:none}
+
 .ihead{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin:2px 4px 6px}
 .ihead .big{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
-.ihead .sm{font-size:13px;font-weight:700;color:var(--muted)}
+.ihead .sm{font-size:13px;color:var(--muted)}
 .istat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
 .istat .card{text-align:center;padding:10px 6px}
 .istat .v{font-size:16px}
 .hnote{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.7}
+
 .zrow{display:flex;gap:8px;align-items:center;margin-top:8px}
-.zrow select{flex:0 0 38%;padding:12px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px;font-weight:700}
+.zrow select{flex:0 0 38%;padding:12px 8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
 .zrow .zin{margin-top:0;flex:1;min-width:0}
-.zrow .zdel{flex:none;width:44px;height:44px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:12px;font-size:20px;cursor:pointer}
+.zrow .zdel{flex:none;width:44px;height:44px;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:12px;font-size:20px;cursor:pointer}
 .zadd{margin-top:10px;width:100%;padding:11px;border:1px dashed var(--gold);background:transparent;color:var(--gold);border-radius:12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 #sh-zakat .zstate{margin-top:0;padding:10px 12px;font-size:18px}
 .zdisc{border-top:1px solid var(--line);padding-top:10px}
-.zwarn{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.75}
+.zwarn{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.7}
 .nempty{background:var(--panel);border-radius:14px;padding:22px 14px;text-align:center;color:var(--muted)}
 .hide{display:none !important}
-.menubtn{position:relative;flex:none;width:42px;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.menubtn{position:relative;flex:none;width:42px;height:42px;border:0;border-radius:12px;background:var(--panel);color:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .menubtn svg{width:24px;height:24px}
 .mdot{position:absolute;top:7px;inset-inline-end:7px;width:10px;height:10px;border-radius:50%;background:var(--down);border:2px solid var(--panel);display:none}
 .mdot.on{display:block}
@@ -189,18 +191,21 @@ section:not(.hide){animation:pgIn .25s ease}
 .chead h2{margin:0}
 .cback{border:1px solid var(--line);background:var(--panel);color:var(--gold);padding:7px 12px;border-radius:10px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .dhead b{font-size:22px;color:var(--gold)}
-.dclose{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}
-.chartbox{height:68vh;min-height:420px;background:var(--panel);border-radius:14px;overflow:hidden;padding:0}
+.dclose{width:38px;height:38px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}
+
+/* صندوق الشارت المباشر (TradingView) */
+.livebox{height:68vh;min-height:420px;background:var(--panel);border-radius:14px;overflow:hidden;padding:0;margin-top:10px}
+.livebox .tradingview-widget-container,.livebox .tradingview-widget-container__widget{height:100%;width:100%}
+
 .wsec{margin-top:14px}
-.lbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid var(--gold);background:var(--panel);color:var(--gold);padding:13px 16px;border-radius:14px;font:inherit;font-size:16.5px;font-weight:800;cursor:pointer;transition:background .15s,color .15s,transform .12s}
+.lbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid var(--gold);background:var(--panel);color:var(--gold);padding:13px 16px;border-radius:14px;font:inherit;font-size:17px;font-weight:800;cursor:pointer;transition:background .15s,color .15s,transform .12s}
 .lbtn:hover{background:var(--gold);color:#1a1405}
 .lbtn:active{transform:scale(.99)}
-.chartbox .tradingview-widget-container,.chartbox .tradingview-widget-container__widget{height:100%;width:100%}
 .tvcopy{text-align:center;margin-top:8px;font-size:12.5px}
 .tvcopy a{color:var(--muted);text-decoration:underline}
-.dbtn{width:100%;border:1px solid var(--line);font:inherit;font-size:16px;font-weight:700;cursor:pointer;text-align:start;position:relative}
-.dnav-title{font-weight:800;font-size:15px;color:var(--muted);margin:10px 2px 8px}
-.dnav-btn.on{background:var(--panel2);color:var(--ink);border-color:var(--gold)}
+.dbtn{width:100%;border:0;font:inherit;font-size:17px;cursor:pointer;text-align:start;position:relative}
+.dnav-title{font-weight:800;font-size:15px;color:var(--muted);margin:4px 2px 8px}
+.dnav-btn.on{background:transparent;color:var(--ink)}
 .dnav-btn.on svg{color:var(--gold)}
 .fxbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .fxquick{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
@@ -217,7 +222,7 @@ section:not(.hide){animation:pgIn .25s ease}
 .dsec>summary::after{content:"+";color:var(--gold);font-size:22px;line-height:1}
 .dsec[open]>summary::after{content:"−"}
 .dsec>.dbody{padding-bottom:12px}
-details.news{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:8px}
+details.news{background:var(--panel2);border-radius:12px;padding:0 12px;margin-bottom:8px}
 details.news>summary{list-style:none;cursor:pointer;padding:11px 0;padding-inline-start:34px;position:relative;display:flex;gap:8px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
 details.news>summary::-webkit-details-marker{display:none}
 .news .nchev{position:absolute;inset-inline-start:0;top:9px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--gold);transition:transform .2s}
@@ -247,8 +252,8 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 .cstate{font-size:13.5px;margin-top:8px;line-height:1.7}
 .cstate.ok{color:var(--up)}.cstate.bad{color:var(--down)}
 .cnote{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7}
-.dlink{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:8px;background:var(--panel);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:700}
-.dlink svg{width:24px;height:24px;flex:none;color:var(--gold)}
+.dlink{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:8px;background:var(--panel2);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:700}
+.dlink svg{width:26px;height:26px;flex:none;color:var(--gold)}
 .tsw{flex:none;width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
 .tsw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
 #dmTheme[aria-checked="true"] .tsw{background:var(--gold)}
@@ -256,7 +261,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 #dmTheme:focus-visible{outline:2px solid var(--gold)}
 .dplink{display:block;text-align:center;margin-top:10px;font-size:13px;color:var(--muted)}
 
-.flagIc{display:inline-flex;align-items:center;justify-content:center;width:22px;height:15px;border-radius:3px;overflow:hidden;flex:0 0 auto;box-shadow:0 0 0 1px rgba(0,0,0,.18);vertical-align:middle}
+.flagIc{display:inline-flex;align-items:center;justify-content:center;width:20px;height:14px;border-radius:3px;overflow:hidden;flex:0 0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.16);vertical-align:middle}
 .flagIc svg{width:100%;height:100%;display:block}
 .cur button{display:inline-flex;align-items:center;gap:5px}
 .fxLabelBox{display:inline-flex;align-items:center;gap:7px}
@@ -274,12 +279,12 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 .cdd-opt{display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;color:var(--ink);padding:9px 10px;border-radius:9px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;text-align:start}
 .cdd-opt:hover{background:var(--panel2)}
 .cdd-opt.on{background:var(--gold);color:#1a1405;font-weight:800}
-#curBox .cdd-btn{border-radius:999px;padding:7px 12px;font-size:14px;min-width:118px}
+#curBox .cdd-btn{border-radius:999px;padding:7px 12px;font-size:14px;min-width:116px}
 #curBox .cdd-menu{left:0;right:auto;min-width:155px}
 #fxBar .cdd{width:100%}
 #fxBar .cdd-btn{padding:10px 13px;font-size:15.5px}
 
-.stickyTop{position:sticky;top:0;z-index:35;background:var(--bg);padding-top:max(12px,env(safe-area-inset-top));padding-bottom:6px;margin-top:calc(-1 * max(12px,env(safe-area-inset-top)));margin-bottom:6px;border-bottom:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.stickyTop{position:sticky;top:0;z-index:35;background:var(--bg);padding-top:max(14px,env(safe-area-inset-top));padding-bottom:8px;margin-top:calc(-1 * max(14px,env(safe-area-inset-top)));margin-bottom:8px;border-bottom:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.28)}
 html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
 .stickyTop header{padding-bottom:8px}
 .stickyTop .status{margin-bottom:4px}
@@ -297,7 +302,10 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
 .adbox b{color:var(--gold);font-size:14px}
 .adbox bdi{direction:ltr;unicode-bidi:isolate;font-size:11px;word-break:break-all}
 .adbox i{position:absolute;top:3px;left:6px;font-style:normal;font-size:10px;background:var(--gold);color:#1a1405;border-radius:4px;padding:0 5px;font-weight:700}
-body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+
+.adbar{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 8px)!important;padding-bottom:6px!important}
+body.hasAd{padding-bottom:calc(var(--tabbar-h) + 8px + 66px + env(safe-area-inset-bottom))!important}
+body.nobar .adbar{bottom:0!important}
 </style>
 </head>
 <body>
@@ -363,8 +371,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     <div id="sh-zakat" class="hide">
       <h2>حاسبة الزكاة</h2>
       <div class="seg" id="zTab" style="margin-bottom:6px">
-        <button data-z="gold" class="on">زكاة الذهب</button>
-        <button data-z="silver">زكاة الفضة</button>
+        <button type="button" data-z="gold" class="on">زكاة الذهب</button>
+        <button type="button" data-z="silver">زكاة الفضة</button>
       </div>
       <div class="zstate no" id="zState">أضف وزن ما تملكه لحساب الزكاة</div>
     </div>
@@ -372,13 +380,13 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     <!-- هيدر الأيام الماضية -->
     <div id="sh-hist" class="hide">
       <h2>أسعار الأيام الماضية</h2>
-      <div class="seg" id="hMetal" style="margin-bottom:6px"><button data-m="gold" class="on">الذهب</button><button data-m="silver">الفضة</button></div>
+      <div class="seg" id="hMetal" style="margin-bottom:6px"><button type="button" data-m="gold" class="on">الذهب</button><button type="button" data-m="silver">الفضة</button></div>
     </div>
 
     <!-- هيدر المؤشر -->
     <div id="sh-index" class="hide">
       <h2>مؤشر الأسعار</h2>
-      <div class="seg" id="iMetal" style="margin-bottom:6px"><button data-m="gold" class="on">الذهب</button><button data-m="silver">الفضة</button></div>
+      <div class="seg" id="iMetal" style="margin-bottom:6px"><button type="button" data-m="gold" class="on">الذهب</button><button type="button" data-m="silver">الفضة</button></div>
     </div>
 
     <!-- هيدر السبائك والجنيه الثابت -->
@@ -409,7 +417,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
   <!-- الذهب -->
   <section id="p-gold">
-    <div class="hero" id="gHero"><div class="h1"><span id="gHeroLbl">عيار ٢١ · سعر البيع للجرام</span><span id="gHeroChg"></span></div><div class="hbig" id="gHeroVal">—</div><div class="hsub" id="gHeroSub"></div><div id="gHeroSpark"></div></div>
+    <div class="hero" id="gHero"><div class="h1"><span id="gHeroLbl">عيار ٢٤ · سعر البيع للجرام</span><span id="gHeroChg"></span></div><div class="hbig" id="gHeroVal">—</div><div class="hsub" id="gHeroSub"></div><div id="gHeroSpark"></div></div>
     <div class="thead"><span>العيار</span><span class="num">شراء</span><span class="num">بيع</span></div>
     <div id="goldRows"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     <div class="cards" style="margin-top:6px">
@@ -447,9 +455,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     </div>
   </section>
 
-
   <!-- حاسبة الزكاة -->
-  <section id="p-zakat" class="hide" style="padding-bottom:84px">
+  <section id="p-zakat" class="hide" style="padding-bottom:92px">
     <div id="zGoldBox">
       <div class="panel">
         <div class="lbl" style="margin-top:0">الذهب: اختر العيار واكتب الوزن بالجرام</div>
@@ -457,8 +464,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         <button class="zadd" type="button" data-add="gold">+ إضافة سطر</button>
         <div class="lbl">نصاب الذهب (٨٥ جرامًا)</div>
         <div class="seg" id="zNis">
-          <button data-n="g21">عيار ٢١</button>
-          <button data-n="g24">عيار ٢٤ (خالص)</button>
+          <button type="button" data-n="g21">عيار ٢١</button>
+          <button type="button" data-n="g24">عيار ٢٤ (خالص)</button>
         </div>
         <div class="zwarn" style="margin-top:0"><b>عيار ٢١:</b> نصاب الذهب ٨٥ جرامًا من عيار ٢١، وهو الرأي الذي تعتمده دار الإفتاء المصرية (<a href="https://www.dar-alifta.org/ar/fatwa/details/21692/" target="_blank" rel="noopener" style="color:var(--gold)">نص الفتوى</a>).<br><b>عيار ٢٤ (خالص):</b> نصاب الذهب ٨٥ جرامًا من الذهب الخالص، وهو الرأي الذي تأخذ به جهات إفتاء أخرى.<br>اختر الرأي الذي تتبعه أنت أو بلدك.</div>
       </div>
@@ -481,17 +488,17 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   </section>
 
   <!-- الأيام الماضية -->
-  <section id="p-hist" class="hide" style="padding-bottom:84px">
-    <div class="seg" id="hRange"><button data-r="7">٧ أيام</button><button data-r="14">١٤ يوم</button><button data-r="30">٣٠ يوم</button><button data-r="90">٩٠ يوم</button></div>
+  <section id="p-hist" class="hide" style="padding-bottom:92px">
+    <div class="seg" id="hRange"><button type="button" data-r="7">٧ أيام</button><button type="button" data-r="14">١٤ يوم</button><button type="button" data-r="30">٣٠ يوم</button><button type="button" data-r="90">٩٠ يوم</button></div>
     <div id="hList"></div>
     <div class="hnote" id="hNote"></div>
   </section>
 
   <!-- المؤشر -->
-  <section id="p-index" class="hide" style="padding-bottom:84px">
-    <div class="seg" id="iUnit"><button data-u="oz">الأونصة بالدولار</button><button data-u="g" id="iUnitG">الجرام</button></div>
-    <div class="seg" id="iRange"><button data-r="7">٧ أيام</button><button data-r="30">شهر</button><button data-r="180">٦ أشهر</button><button data-r="365">سنة</button></div>
-    <div class="chartbox">
+  <section id="p-index" class="hide" style="padding-bottom:92px">
+    <div class="seg" id="iUnit"><button type="button" data-u="oz">الأونصة بالدولار</button><button type="button" data-u="g" id="iUnitG">الجرام</button></div>
+    <div class="seg" id="iRange"><button type="button" data-r="7">٧ أيام</button><button type="button" data-r="30">شهر</button><button type="button" data-r="180">٦ أشهر</button><button type="button" data-r="365">سنة</button></div>
+    <div class="idxbox">
       <div class="ihead"><div><div class="sm" id="iLbl">السعر الحالي</div><div class="big" id="iVal">—</div></div><div id="iChg"></div></div>
       <div id="iChart"></div>
     </div>
@@ -500,8 +507,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   </section>
 
   <!-- السبائك والجنيه -->
-  <section id="p-bars" class="hide" style="padding-bottom:84px">
-    <div class="seg" id="bKind"><button data-k="bars" class="on">سبائك الشركات (عيار ٢٤)</button><button data-k="coins">جنيهات الشركات (عيار ٢١)</button></div>
+  <section id="p-bars" class="hide" style="padding-bottom:92px">
+    <div class="seg" id="bKind"><button type="button" data-k="bars" class="on">سبائك الشركات (عيار ٢٤)</button><button type="button" data-k="coins">جنيهات الشركات (عيار ٢١)</button></div>
     <div class="panel">
       <div class="lbl" style="margin-top:0">الشركة</div>
       <select class="bsel" id="bCo" aria-label="الشركة"></select>
@@ -522,7 +529,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
   <!-- صفحة الشارت المباشر المنفصلة (ذهب / فضة / دولار) -->
   <section id="p-live" class="hide">
-    <div class="chartbox" id="liveChartBox"><div class="cnote" style="padding:20px">جاري تحميل الشارت المباشر…</div></div>
+    <div class="livebox" id="liveChartBox"><div class="cnote" style="padding:20px">جاري تحميل الشارت المباشر…</div></div>
     <div class="tvcopy"><a id="liveTvLink" href="https://www.tradingview.com/symbols/XAUUSD/" rel="noopener nofollow" target="_blank">شارت XAUUSD من TradingView</a></div>
     <div class="zwarn" id="liveNote">الشارت للعرض فقط ومصدره TradingView، وقد يختلف لحظيًا عن الأسعار المحلية أو البنكية. وليس نصيحة استثمارية.</div>
   </section>
@@ -540,7 +547,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         <div class="cnote">رسالتك بتوصل لإدارة التطبيق مباشرة. لا تكتب فيها بيانات حساسة.</div>
       </form>
     </div>
-  </section></div>
+  </section>
+</div>
 
 <nav id="tabbar" aria-label="التنقل الرئيسي"><div class="tb">
   <button type="button" data-tab="gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17 9 7h6l3 10Z"/><path d="M4 20h16"/></svg><span>الذهب</span></button>
@@ -558,8 +566,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     <div class="dnav-title">الأقسام</div>
     <button class="dlink dbtn dnav-btn on" data-nav="gold" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 17 9 7 15 7 18 17"/><line x1="4" y1="20" x2="20" y2="20"/></svg><span>أسعار الذهب</span></button>
     <button class="dlink dbtn dnav-btn" data-nav="silver" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg><span>أسعار الفضة</span></button>
-    <button class="dlink dbtn dnav-btn" data-nav="bars" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17 9 7h6l3 10Z"/><path d="M4 20h16"/></svg><span>سبائك وجنيهات الشركات</span></button>
     <button class="dlink dbtn dnav-btn" data-nav="fx" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>أسعار الدولار والعملات</span></button>
+    <button class="dlink dbtn dnav-btn" data-nav="bars" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17 9 7h6l3 10Z"/><path d="M4 20h16"/></svg><span>سبائك وجنيهات الشركات</span></button>
     <button class="dlink dbtn dnav-btn" data-nav="hist" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span>أسعار الأيام الماضية</span></button>
     <button class="dlink dbtn dnav-btn" data-nav="index" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg><span>مؤشر الذهب والفضة</span></button>
     <button class="dlink dbtn dnav-btn" data-nav="zakat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/></svg><span>حاسبة الزكاة</span></button>
@@ -579,7 +587,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   'use strict';
   var OZ = 31.1035;
   var CFG = {defaultCurrency:'EGP',goldSellPremiumPct:0,goldSpreadPct:0.86,silverSellPremiumPct:0,silverSpreadPct:3.8,barFeePerGram:0,manual:{},refreshSeconds:300,liveWidgets:{gold:true,silver:true,fx:true}};
-  var S = {cur:'EGP',tab:'gold',metal:'gold',kind:'bar',weight:1,xau:null,xag:null,rates:null,ratesAt:0,at:0,silverAt:0,live:false,goldHoverKarat:null};
+  var S = {cur:'EGP',tab:'gold',metal:'gold',kind:'bar',weight:1,xau:null,xag:null,rates:null,ratesAt:0,at:0,silverAt:0,live:false};
   var GOLD_BARS=[1,2.5,5,10,20,31.1,50,100,116.65,250,500,1000];
   var SILVER_BARS=[1,5,10,15.55,31.1,50,100,250,500,1000];
   var $=function(i){return document.getElementById(i)};
@@ -795,21 +803,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(o==null||Math.abs(o-v)<1e-9)return '';
     return v>o?' fl-up':' fl-dn';
   }
-  function row(label,buy,sell,hl,fl,karat){
-    var kAttr=karat?' data-karat="'+karat+'" tabindex="0"':'';
-    return '<div class="trow'+(hl?' hl':'')+(fl||'')+'"'+kAttr+'><span class="k">'+label+'</span><span class="num">'+fmt(buy)+'</span><span class="num">'+fmt(sell)+'</span></div>';
-  }
-  function bindGoldRowHover(){
-    var box=$('goldRows');if(!box)return;
-    Array.prototype.forEach.call(box.querySelectorAll('[data-karat]'),function(el){
-      var k=+el.getAttribute('data-karat');
-      function enter(){S.goldHoverKarat=k;renderHero('gold')}
-      function leave(){if(S.goldHoverKarat===k){S.goldHoverKarat=null;renderHero('gold')}}
-      el.addEventListener('pointerenter',enter);
-      el.addEventListener('pointerleave',leave);
-      el.addEventListener('focus',enter);
-      el.addEventListener('blur',leave);
-    });
+  function row(label,buy,sell,hl,fl){
+    return '<div class="trow'+(hl?' hl':'')+(fl||'')+'"><span class="k">'+label+'</span><span class="num">'+fmt(buy)+'</span><span class="num">'+fmt(sell)+'</span></div>';
   }
   function render(){
     var g=gold24Sell(),gb=gold24Buy();
@@ -820,10 +815,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
     var gr='';
     [[24,0],[21,1],[18,0],[14,0]].forEach(function(a){
-      var k=a[0];gr+=row('عيار '+k,mul(gb,k/24),mul(g,k/24),a[1],flashCls('g'+k+S.cur,mul(g,k/24)),k);
+      var k=a[0];gr+=row('عيار '+k,mul(gb,k/24),mul(g,k/24),a[1],flashCls('g'+k+S.cur,mul(g,k/24)));
     });
     $('goldRows').innerHTML=gr;
-    bindGoldRowHover();
     $('gPound').textContent=fmt(mul(g,8*21/24),0)+' '+u;
     $('gOz').textContent=fmt(mul(g,OZ),0)+' '+u;
     var fv=fx();$('gFx').textContent=(S.cur==='USD'||!fv)?'—':fmt(fv,2)+' '+u;
@@ -847,7 +841,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(S.tab==='index')renderIdx();
   }
 
-  // ===== سبائك وعملات الشركات =====
+  // ===== سبائك وجنيهات الشركات =====
   var BL_CO=[['btc','بي تي سي (BTC)'],['salima','سليمة جولد'],['swiss','سويس جولد'],['sam','سام جولد'],['goldera','جولد إيرا'],['gala','الجلا جولد'],['mb','ملاك وبشرى MB'],['ajyal','ذهب الأجيال']];
   var BL_W={
     bars:[[1,'1 جرام'],[2.5,'2.5 جرام'],[5,'5 جرام'],[10,'10 جرام'],[20,'20 جرام'],[31.1,'أوقية (31.1 جرام)'],[50,'50 جرام'],[100,'100 جرام'],[116.65,'10 تولة (116.65 جرام)'],[250,'ربع كيلو (250 جرام)'],[500,'نصف كيلو (500 جرام)'],[1000,'1 كيلو (1000 جرام)']],
@@ -894,7 +888,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var pur=BL.kind==='coins'?21/24:1,gB=b24*pur,gS=g24s*pur,lk=blLookup(BL.co,BL.kind,cw)||{m:null,c:null};
     var m=lk.m===null?0:lk.m,c=lk.c===null?0:lk.c,u=CUR_LABEL.EGP;
     var pay=cw*(gB+m),recv=cw*(gS+c);
-    var kl=BL.kind==='coins'?'الجنيه':'السبيكة',kar=BL.kind==='coins'?21:24;
+    var kl=BL.kind==='coins'?'العملة':'السبيكة',kar=BL.kind==='coins'?21:24;
     function n1(x){return fmt(x,Math.abs(x-Math.round(x))<0.005?0:1)}
     function rw(l,v,cls){return '<div class="brow'+(cls?' '+cls:'')+'"><span>'+l+'</span><b>'+v+'</b></div>'}
     box.innerHTML='<div class="bcardx">'+
@@ -970,6 +964,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(sup)sup.textContent=sTs?('آخر تحديث الفضة: '+fmtStamp(sTs)):'';
   }
 
+  // ---- منع التكبير والتصغير باللمس ----
   document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});
   document.addEventListener('gesturechange',function(e){e.preventDefault()},{passive:false});
   document.addEventListener('gestureend',function(e){e.preventDefault()},{passive:false});
@@ -1067,9 +1062,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var menu=$('curMenu'),val=$('curBtnVal');
     if(!menu||!val)return;
     var order=['EGP','SAR','AED','USD'];
-    val.innerHTML=(FX_FLAGS[S.cur]||DEFAULT_FLAG)+'<span>'+(CUR_LABEL[S.cur]||S.cur)+'</span>';
+    val.innerHTML=(FX_FLAGS[S.cur]||'')+'<span>'+(CUR_LABEL[S.cur]||S.cur)+'</span>';
     menu.innerHTML=order.map(function(c){
-      return '<button type="button" role="option" class="cdd-opt'+(c===S.cur?' on':'')+'" data-c="'+c+'">'+(FX_FLAGS[c]||DEFAULT_FLAG)+'<span>'+CUR_LABEL[c]+'</span></button>';
+      return '<button type="button" role="option" class="cdd-opt'+(c===S.cur?' on':'')+'" data-c="'+c+'">'+(FX_FLAGS[c]||'')+'<span>'+CUR_LABEL[c]+'</span></button>';
     }).join('');
   }
   function closeAllDropdowns(){
@@ -1093,7 +1088,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   document.addEventListener('click',function(e){
     if(!e.target.closest('.cdd'))closeAllDropdowns();
   });
-  $('bKind').addEventListener('click',function(e){var b=e.target.closest('button[data-k]');var k=b&&b.getAttribute('data-k');if(!k)return;BL.kind=k;blSave();renderBars()});
+  $('bKind').addEventListener('click',function(e){var btn=e.target.closest('button[data-k]');var k=btn&&btn.getAttribute('data-k');if(!k)return;BL.kind=k;blSave();renderBars()});
   $('bCo').addEventListener('change',function(){BL.co=this.value;blSave();renderBars()});
   $('bW').addEventListener('change',function(){BL.w[BL.kind]=parseFloat(this.value);blSave();renderBars()});
   $('bRefresh').addEventListener('click',function(){
@@ -1101,9 +1096,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     Promise.all([refresh(),loadBullion(true)]).catch(function(){}).then(function(){b.disabled=false;b.textContent='تحديث'});
   });
 
+  // ---- أسعار البنوك ----
   var FXN={USD:'دولار أمريكي (USD)',SAR:'ريال سعودي (SAR)',AED:'درهم إماراتي (AED)',EUR:'يورو (EUR)',GBP:'جنيه إسترليني (GBP)',KWD:'دينار كويتي (KWD)',QAR:'ريال قطري (QAR)',OMR:'ريال عماني (OMR)',BHD:'دينار بحريني (BHD)',JOD:'دينار أردني (JOD)',AUD:'دولار أسترالي (AUD)',CAD:'دولار كندي (CAD)',CNY:'يوان صيني (CNY)'};
   var FX_FLAGS={
-    EGP:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="5.34" fill="#c8102e"/><rect y="5.34" width="24" height="5.33" fill="#fff"/><rect y="10.67" width="24" height="5.33" fill="#111"/><circle cx="12" cy="8" r="2.1" fill="#d4a017"/><path d="M10.8 8.8h2.4M12 6.5v2.3" stroke="#d4a017" stroke-width=".9"/></svg></span>',
     USD:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#b22234"/><path d="M0 2.3h24M0 5.4h24M0 8.5h24M0 11.6h24M0 14.7h24" stroke="#fff" stroke-width="1.3"/><rect width="10.5" height="8.6" fill="#3c3b6e"/><circle cx="3" cy="2.5" r=".9" fill="#fff"/><circle cx="7.5" cy="2.5" r=".9" fill="#fff"/><circle cx="5.2" cy="4.3" r=".9" fill="#fff"/><circle cx="3" cy="6.1" r=".9" fill="#fff"/><circle cx="7.5" cy="6.1" r=".9" fill="#fff"/></svg></span>',
     SAR:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#165b33"/><path d="M5 6.4h14M6.5 4.9h11M7.5 11.4h9" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><rect x="6" y="12.5" width="12" height="1.1" fill="#fff"/></svg></span>',
     AED:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="5.34" fill="#00732f"/><rect y="5.34" width="24" height="5.33" fill="#fff"/><rect y="10.67" width="24" height="5.33" fill="#000"/><rect width="6.2" height="16" fill="#ff0000"/></svg></span>',
@@ -1360,7 +1355,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var ref=kind==='gold'?ZN[basis].label:'نصاب ٥٩٥ جم فضة خالصة';
     if(!r.any){rs.innerHTML='';nt.textContent='';st.className='zstate no';st.textContent='أضف وزن ما تملكه من ال'+what+' لحساب الزكاة';return}
     if(price===null){rs.innerHTML='';nt.textContent='';st.className='zstate no';st.textContent='سعر ال'+what+' غير متاح الآن';return}
-    var pureLbl=kind==='gold'?' جم ذهب خالص (عيار ٢٤)':' جم فضة خالصة (عيار ٩٩٩)';
+    var pureLbl=kind==='gold'?' جم ذهب خالص · عيار ٢٤':' جم فضة خالصة · عيار ٩٩٩';
     rs.innerHTML='<div class="card"><div class="l">ما تملكه (خالص)</div><div class="v">'+fmt(r.pure,2)+' جم</div></div>'+
                  '<div class="card"><div class="l">النصاب (خالص)</div><div class="v">'+fmt(r.need,2)+' جم</div></div>'+
                  '<div class="card wide"><div class="l">قيمة ما تملكه بسعر الشراء الاسترشادي ('+fmt(price,2)+' '+u+' للجرام الخالص)</div><div class="v">'+fmt(r.value,0)+' '+u+'</div></div>';
@@ -1390,7 +1385,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(z==='del'){var arr=zRows(t.getAttribute('data-kind'));arr.splice(+t.getAttribute('data-i'),1);if(!arr.length)arr.push({k:t.getAttribute('data-kind')==='gold'?'21':'925',w:''});zDrawRows();renderZakat();saveZk();return}
     if(n&&ZN[n]){Z.n=n;renderZakat();saveZk()}
   });
-  $('zTab').addEventListener('click',function(e){var t=e.target.getAttribute('data-z');if(t!=='gold'&&t!=='silver')return;Z.tab=t;renderZakat();saveZk()});
+  $('zTab').addEventListener('click',function(e){var btn=e.target.closest('button[data-z]');var t=btn&&btn.getAttribute('data-z');if(t!=='gold'&&t!=='silver')return;Z.tab=t;renderZakat();saveZk()});
   (function(){
     var z=ls('zk');
     if(z&&typeof z==='object'){
@@ -1420,20 +1415,11 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   function hKey(dt){return dt.toISOString().slice(0,10)}
   function hFmtDate(k){var dt=hDate(k);return dt.getUTCDate()+' '+HMON[dt.getUTCMonth()]+' '+dt.getUTCFullYear()}
   function hFx(e){if(S.cur==='EGP')return e.usd;if(S.cur==='SAR')return 3.75;if(S.cur==='AED')return AED_PEG;return 1}
-  function hPrice(metal,e,isToday,karat){
-    var factor=1;
-    if(metal==='gold'){
-      var k=karat||24;
-      factor=k/24;
-      if(isToday){var liveG=gold24Sell();if(liveG!=null)return liveG*factor}
-    }else{
-      var sk=karat||999;
-      factor=sk/1000;
-      if(isToday){var liveS=silverSell();if(liveS!=null)return liveS*factor}
-    }
+  function hPrice(metal,e,isToday){
+    if(isToday){var live=metal==='gold'?gold24Sell():silverSell();if(live!=null)return live}
     var oz=metal==='gold'?e.xau:e.xag,f=hFx(e);
     if(!(oz>0&&f>0))return null;
-    return oz/OZ*f*(1+prem(metal)/100)*factor;
+    return oz/OZ*f*(1+prem(metal)/100);
   }
   function histSeries(){
     var days=(HIST.data&&HIST.data.days)||{},keys=Object.keys(days).sort(),today=getCairoDayKey();
@@ -1472,7 +1458,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       var dt=hDate(e.d),oz=m==='gold'?e.xau:e.xag;
       h+='<div class="hcard"><div class="top"><div><span class="dn">'+HDAYS[dt.getUTCDay()]+(e.today?' (اليوم)':'')+'</span> <span class="dt">'+hFmtDate(e.d)+'</span></div>'+chgHtml(p,prev)+'</div><div class="vals">'+
         ks.map(function(k){var v=m==='gold'?p*k/24:p*k/1000;return '<div><b>'+fmt(v,m==='gold'?0:2)+'</b><span>عيار '+k+'</span></div>'}).join('')+
-        '</div>'+(oz>0?'<div class="oz">الأونصة العالمية: $'+fmt(oz,2)+'</div>':'')+'</div>';
+        '</div>'+(oz>0?'<div class="oz">الأونصة العالمية: <bdi dir="ltr">$'+fmt(oz,2)+'</bdi></div>':'')+'</div>';
     }
     box.innerHTML=h||'<div class="card" style="text-align:center">مفيش أسعار متاحة.</div>';
     $('hNote').textContent='الأسعار بـ'+u+' (سعر البيع الاسترشادي)، محسوبة بنفس معادلة التطبيق وهامشه الحالي، فهي تقريبية وقد تختلف عن أسعار السوق الفعلية وقتها. التغيّر مقارنة باليوم السابق.';
@@ -1525,7 +1511,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var xl='',idx=[0,Math.round((n-1)/3),Math.round((n-1)*2/3),n-1].filter(function(a,b,arr){return arr.indexOf(a)===b});
     idx.forEach(function(j){var dt=hDate(pts[j].d);xl+='<text x="'+chX(j,n).toFixed(1)+'" y="'+(CH.H-8)+'" text-anchor="'+(j===0?'start':(j===n-1?'end':'middle'))+'" font-size="11" fill="var(--muted)">'+dt.getUTCDate()+'/'+(dt.getUTCMonth()+1)+'</text>'});
     return '<svg id="iSvg" viewBox="0 0 '+CH.W+' '+CH.H+'" role="img" aria-label="رسم بياني للسعر">'+g+
-      '<path d="'+area+'" fill="var(--gold)" opacity=".14"/><path d="'+line+'" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linejoin="round"/>'+xl+
+      '<path d="'+area+'" fill="var(--gold)" opacity=".13"/><path d="'+line+'" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round"/>'+xl+
       '<g id="iMark" style="display:none"><line id="iMl" y1="'+CH.pt+'" y2="'+(CH.H-CH.pb)+'" stroke="var(--muted)" stroke-dasharray="3 3"/><circle id="iMc" r="4.5" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/></g></svg>';
   }
   function bindChart(pts,dec,unit){
@@ -1545,33 +1531,29 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   }
 
   function sparkSvg(pts){
-    var W=200,H=44,mn=Math.min.apply(null,pts),mx=Math.max.apply(null,pts);if(mx===mn){mx+=1;mn-=1}
+    var W=200,H=52,mn=Math.min.apply(null,pts),mx=Math.max.apply(null,pts);if(mx===mn){mx+=1;mn-=1}
     var n=pts.length,line='',x,y;
-    pts.forEach(function(v,i){x=(W*i/(n-1)).toFixed(1);y=(4+(H-8)*(1-(v-mn)/(mx-mn))).toFixed(1);line+=(i?'L':'M')+x+' '+y+' '});
-    return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><path d="'+line+'L'+W+' '+H+' L0 '+H+' Z" fill="var(--gold)" opacity=".14"/><path d="'+line+'" fill="none" stroke="var(--gold)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="var(--gold)"/></svg>';
+    pts.forEach(function(v,i){x=(W*i/(n-1)).toFixed(1);y=(6+(H-12)*(1-(v-mn)/(mx-mn))).toFixed(1);line+=(i?'L':'M')+x+' '+y+' '});
+    return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><path d="'+line+'L'+W+' '+H+' L0 '+H+' Z" fill="var(--gold)" opacity=".14"/><path d="'+line+'" fill="none" stroke="var(--gold)" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="'+x+'" cy="'+y+'" r="3.4" fill="var(--gold)"/></svg>';
   }
   function renderHero(metal){
     var pre=metal==='gold'?'g':'s',el=$(pre+'HeroVal');if(!el)return;
-    var activeK=metal==='gold'?(S.goldHoverKarat||21):999;
-    if(metal==='gold'&&$('gHeroLbl'))$('gHeroLbl').textContent='عيار '+activeK+' · سعر البيع للجرام';
-    var p=metal==='gold'?mul(gold24Sell(),activeK/24):silverSell(),u=CUR_LABEL[S.cur];
+    var p=metal==='gold'?gold24Sell():silverSell(),u=CUR_LABEL[S.cur];
     el.textContent=p==null?'—':fmt(p,metal==='gold'?0:2)+' '+u;
     var ser=histSeries(),pts=[],i;
-    for(i=Math.max(0,ser.length-8);i<ser.length;i++){
-      var v=hPrice(metal,ser[i],false,metal==='gold'?activeK:999);
-      if(v>0)pts.push(v);
-    }
+    for(i=Math.max(0,ser.length-8);i<ser.length;i++){var v=hPrice(metal,ser[i],false);if(v>0)pts.push(v)}
     var ok=pts.length>=2;
     $(pre+'HeroChg').innerHTML=ok?chgHtml(pts[pts.length-1],pts[pts.length-2]):'';
     $(pre+'HeroSub').textContent=ok?'التغيّر مقارنة بالأمس':'';
     $(pre+'HeroSpark').innerHTML=ok?sparkSvg(pts):'';
   }
-  $('hMetal').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(!m)return;HIST.metal=m;renderHist()});
-  $('hRange').addEventListener('click',function(e){var r=e.target.getAttribute('data-r');if(!r)return;HIST.range=+r;renderHist()});
-  $('iMetal').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(!m)return;IDX.metal=m;renderIdx()});
-  $('iUnit').addEventListener('click',function(e){var x=e.target.closest('button');var u=x&&x.getAttribute('data-u');if(!u)return;IDX.unit=u;renderIdx()});
-  $('iRange').addEventListener('click',function(e){var r=e.target.getAttribute('data-r');if(!r)return;IDX.range=+r;renderIdx()});
+  $('hMetal').addEventListener('click',function(e){var btn=e.target.closest('button[data-m]');var m=btn&&btn.getAttribute('data-m');if(!m)return;HIST.metal=m;renderHist()});
+  $('hRange').addEventListener('click',function(e){var btn=e.target.closest('button[data-r]');var r=btn&&btn.getAttribute('data-r');if(!r)return;HIST.range=+r;renderHist()});
+  $('iMetal').addEventListener('click',function(e){var btn=e.target.closest('button[data-m]');var m=btn&&btn.getAttribute('data-m');if(!m)return;IDX.metal=m;renderIdx()});
+  $('iUnit').addEventListener('click',function(e){var x=e.target.closest('button[data-u]');var u=x&&x.getAttribute('data-u');if(!u)return;IDX.unit=u;renderIdx()});
+  $('iRange').addEventListener('click',function(e){var btn=e.target.closest('button[data-r]');var r=btn&&btn.getAttribute('data-r');if(!r)return;IDX.range=+r;renderIdx()});
 
+  // ---- الأخبار + تواصل معنا ----
   var NEWS={items:null};
   function newsDT(iso){
     try{var d=new Date(iso);if(isNaN(d))return '';
@@ -1727,6 +1709,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   $('dmContact').addEventListener('click',function(){closeDrawer();setTab('contact')});
   $('dOv').addEventListener('click',closeDrawer);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer();closeAllDropdowns()}});
+
   (function(){
     var d=$('drawer'),ov=$('dOv'),x0=0,y0=0,t0=0,dx=0,mode=0,w=1;
     d.addEventListener('touchstart',function(e){
@@ -1947,12 +1930,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       },function(){renderFx()});
       return;
     }
-    if(kind==='silver'){
-      refresh(true).then(function(){renderStatus()});
-      return;
-    }
-    if(kind==='gold'){
-      refresh(true).then(function(){renderStatus()});
+    if(kind==='silver'||kind==='gold'){
+      refresh().then(function(){renderStatus()});
       return;
     }
     S.at=syncTs;
@@ -1987,9 +1966,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   window.addEventListener('storage',function(e){
     if(!e||!e.key)return;
     if(e.key==='fx'||e.key==='bankRatesUpdatedAt'){loadFx()}
-    if(e.key==='goldUpdatedAt'||e.key==='manualGoldAt'){var ts=+ls('manualGoldAt')||Date.now();S.at=ts;renderStatus();refresh(true)}
-    else if(e.key==='silverUpdatedAt'||e.key==='manualSilverAt'){var sts=+ls('manualSilverAt')||Date.now();S.silverAt=sts;renderStatus();refresh(true)}
-    else if(e.key==='market'||e.key==='marketUpdatedAt'||e.key==='configUpdatedAt'){refresh(true)}
+    if(e.key==='goldUpdatedAt'||e.key==='manualGoldAt'){var ts=+ls('manualGoldAt')||Date.now();S.at=ts;renderStatus();refresh()}
+    else if(e.key==='silverUpdatedAt'||e.key==='manualSilverAt'){var sts=+ls('manualSilverAt')||Date.now();S.silverAt=sts;renderStatus();refresh()}
+    else if(e.key==='market'||e.key==='marketUpdatedAt'||e.key==='configUpdatedAt'){refresh()}
   });
   window.addEventListener('message',function(e){
     var d=e&&e.data;
