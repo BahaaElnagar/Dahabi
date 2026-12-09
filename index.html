@@ -1343,7 +1343,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       var parsedBm=parseSourceTimestamp(u,'Africa/Cairo');
       if(parsedBm)bmTs=Math.max(bmTs,parsedBm);
     });
-    var autoFxTs=parseSourceTimestamp((FX.data&&(FX.data.fetchedAt||FX.data.updatedAt))||'','Africa/Cairo');
+    var autoFxTs=parseSourceTimestamp((FX.data&&(FX.data.updatedAt||FX.data.fetchedAt))||'','Africa/Cairo');
     var manFxTs=Math.max(parseSourceTimestamp((FX.data&&FX.data.manualUpdatedAt)||0,'Africa/Cairo'),bmTs);
     var fxStamp=Math.max(autoFxTs,manFxTs);
     $('fxNote').innerHTML=(any&&fxStamp)?('<div class="ts-line"><span>آخر تحديث العملات:</span>'+renderDateTimeHtml(fxStamp,'Africa/Cairo')+'</div>'):'';
