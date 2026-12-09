@@ -525,8 +525,16 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
         <div class="lbl" style="margin-top:0">الذهب: اختر العيار واكتب الوزن بالجرام</div>
         <div id="zRowsG"></div>
         <button class="zadd" type="button" data-add="gold">+ إضافة سطر ذهب</button>
-        <div class="lbl">الأموال النقدية المضافة لزكاة الذهب (<span id="zCashCurLbl">جنيه</span>)</div>
-        <input class="zin" id="zCashInput" type="text" inputmode="decimal" placeholder="أدخل قيمة الأموال النقدية إن وجدت">
+        <div class="lbl">الأموال النقدية المضافة لزكاة الذهب</div>
+        <div class="calc-grid">
+          <input class="zin" id="zCashInput" type="text" inputmode="decimal" placeholder="أدخل قيمة الأموال النقدية إن وجدت" style="margin-top:0">
+          <select class="bsel" id="zCashCur" aria-label="عملة الأموال النقدية">
+            <option value="EGP">جنيه مصري</option>
+            <option value="SAR">ريال سعودي</option>
+            <option value="AED">درهم إماراتي</option>
+            <option value="USD">دولار أمريكي</option>
+          </select>
+        </div>
         <div class="zwarn" style="margin-top:6px">تُضاف قيمة الأموال النقدية إلى قيمة الذهب لحساب النصاب والزكاة معًا عند بلوغ النصاب.</div>
         <div class="lbl">نصاب الذهب (٨٥ جرامًا)</div>
         <div class="seg" id="zNis">
@@ -581,15 +589,23 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
         </select>
         <input class="zin" id="savSilverW" type="text" inputmode="decimal" placeholder="وزن الفضة بالجرام" style="margin-top:0">
       </div>
-      <div class="lbl">رصيد نقدي (<span id="savCashCurLbl">جنيه</span>)</div>
-      <input class="zin" id="savCash" type="text" inputmode="decimal" placeholder="أدخل الرصيد النقدي">
+      <div class="lbl">رصيد نقدي</div>
+      <div class="calc-grid">
+        <input class="zin" id="savCash" type="text" inputmode="decimal" placeholder="أدخل الرصيد النقدي" style="margin-top:0">
+        <select class="bsel" id="savCashCur" aria-label="عملة الرصيد النقدي">
+          <option value="EGP">جنيه مصري</option>
+          <option value="SAR">ريال سعودي</option>
+          <option value="AED">درهم إماراتي</option>
+          <option value="USD">دولار أمريكي</option>
+        </select>
+      </div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
         <button class="zadd" type="button" id="savClear" style="margin-top:0;flex:1">تفريغ المدخرات</button>
       </div>
     </div>
     <div class="panel" style="margin-top:10px">
       <div class="result" id="savRes" style="margin-top:0"></div>
-      <div class="hnote" id="savNote">يتم حفظ مدخراتك محليًا على جهازك وحساب قيمتها الاسترشادية حسب عملة العرض الحالية.</div>
+      <div class="hnote" id="savNote">يتم حفظ مدخراتك محليًا على جهازك فقط ولا تُرسل لأي خادم. القيمة استرشادية بسعر الشراء (ما تستلمه عند البيع) بعملة العرض الحالية. تقدير الزكاة للاستئناس وليس فتوى، ويُرجى مراجعة جهة الفتوى المعتمدة عندك.</div>
     </div>
   </section>
 
@@ -604,8 +620,15 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
         </select>
         <select class="bsel" id="cmKarat" aria-label="العيار"></select>
       </div>
-      <div class="lbl">الوزن بالجرام</div>
-      <input class="zin" id="cmGrams" type="text" inputmode="decimal" placeholder="مثال: 10 أو 21">
+      <div class="lbl">الوزن</div>
+      <div class="calc-grid">
+        <input class="zin" id="cmGrams" type="text" inputmode="decimal" placeholder="مثال: 10 أو 21" style="margin-top:0">
+        <select class="bsel" id="cmUnit" aria-label="وحدة الوزن">
+          <option value="g" selected>جرام</option>
+          <option value="pound">جنيه ذهب (٨ جم)</option>
+          <option value="oz">أونصة (٣١٫١٠٣٥ جم)</option>
+        </select>
+      </div>
       <div class="result" id="cmRes"></div>
     </div>
     <div id="calcFxBox" class="panel hide">
@@ -619,7 +642,16 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
           <option value="AED">درهم إماراتي (AED)</option>
         </select>
       </div>
+      <div class="lbl">التحويل إلى</div>
+      <select class="bsel" id="cfTo" aria-label="إلى عملة">
+        <option value="">عملة العرض الحالية</option>
+        <option value="EGP">جنيه مصري (EGP)</option>
+        <option value="USD">دولار أمريكي (USD)</option>
+        <option value="SAR">ريال سعودي (SAR)</option>
+        <option value="AED">درهم إماراتي (AED)</option>
+      </select>
       <div class="result" id="cfRes"></div>
+      <div class="hnote">الأسعار استرشادية وقد تختلف عن أسعار البنوك وشركات الصرافة.</div>
     </div>
   </section>
 
@@ -1383,7 +1415,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
   FX.data=ls('fx');renderFx();loadFx();
   setInterval(loadFx,15*60*1000);
 
-  var Z={n:null,tab:'gold',g:[{k:'21',w:''}],s:[{k:'925',w:''}],cash:''};
+  var Z={n:null,tab:'gold',g:[{k:'21',w:''}],s:[{k:'925',w:''}],cash:'',cc:'EGP'};
   var ZG_K=['24','21','18','14'];
   var ZS_K=['999','925','900','800'];
   var ZN={g21:{pure:85*21/24,label:'نصاب ٨٥ جم عيار ٢١ – دار الإفتاء المصرية'},g24:{pure:85,label:'نصاب ٨٥ جم عيار ٢٤ (ذهب خالص)'}};
@@ -1403,12 +1435,13 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     $('zRowsG').innerHTML=Z.g.map(function(r,i){return zRowHtml('gold',i,r)}).join('');
     $('zRowsS').innerHTML=Z.s.map(function(r,i){return zRowHtml('silver',i,r)}).join('');
     if($('zCashInput'))$('zCashInput').value=Z.cash||'';
+    if($('zCashCur'))$('zCashCur').value=Z.cc||'EGP';
   }
   function zCalc(kind,price){
     var rows=kind==='gold'?Z.g:Z.s,den=kind==='gold'?24:1000,pure=0,any=false;
     rows.forEach(function(r){var w=zParse(r.w);if(w>0){any=true;pure+=w*parseFloat(r.k)/den}});
-    var cash=(kind==='gold')?zParse(Z.cash):0;
-    if(cash>0)any=true;
+    var cin=(kind==='gold')?zParse(Z.cash):0,cash=0,cashMiss=false;
+    if(cin>0){any=true;var cc=convCur(cin,Z.cc||'EGP',S.cur);if(cc===null)cashMiss=true;else cash=cc}
     var need=kind==='gold'?ZN[zBasis()].pure:595;
     var goldVal=(price===null)?null:pure*price;
     var totalVal=(goldVal===null)?null:(goldVal+cash);
@@ -1420,11 +1453,10 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     if(reached&&price!==null){
       zakatAmt=(kind==='gold')?(totalVal*0.025):(pure*0.025*price);
     }
-    return{any:any,pure:pure,cash:cash,need:need,needVal:needVal,reached:reached,zg:reached?pure*0.025:0,zv:zakatAmt,goldVal:goldVal,value:totalVal};
+    return{any:any,cashMiss:cashMiss,pure:pure,cash:cash,need:need,needVal:needVal,reached:reached,zg:reached?pure*0.025:0,zv:zakatAmt,goldVal:goldVal,value:totalVal};
   }
   function renderZakat(){
     var u=CUR_LABEL[S.cur],kind=Z.tab,basis=zBasis();
-    if($('zCashCurLbl'))$('zCashCurLbl').textContent=u;
     $('zGoldBox').classList.toggle('hide',kind!=='gold');
     $('zSilverBox').classList.toggle('hide',kind!=='silver');
     setActive($('zTab'),'data-z',kind);
@@ -1434,6 +1466,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     var what=kind==='gold'?'الذهب أو النقد':'الفضة';
     var ref=kind==='gold'?ZN[basis].label:'نصاب ٥٩٥ جم فضة خالصة';
     if(!r.any){rs.innerHTML='';nt.textContent='';st.className='zstate no';st.textContent='أضف وزن ما تملكه من '+what+' لحساب الزكاة';return}
+    if(r.cashMiss){rs.innerHTML='';nt.textContent='';st.className='zstate no';st.textContent='سعر صرف عملة الأموال النقدية غير متاح الآن';return}
     if(price===null){rs.innerHTML='';nt.textContent='';st.className='zstate no';st.textContent='سعر ال'+(kind==='gold'?'ذهب':'فضة')+' غير متاح الآن';return}
     if(kind==='gold'){
       rs.innerHTML='<div class="card"><div class="l">ما تملكه من ذهب (خالص)</div><div class="v">'+fmt(r.pure,2)+' جم</div></div>'+
@@ -1460,7 +1493,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
       st.className='zstate yes';st.innerHTML='الزكاة التقديرية: '+fmt(r.zv,0)+' '+u+'<small>٢٫٥٪ ('+fmt(r.zg,2)+pureLbl+')، بشرط مرور سنة هجرية</small>';
     }
   }
-  function saveZk(){ls('zk',{n:Z.n,tab:Z.tab,g:Z.g,s:Z.s,cash:Z.cash||''})}
+  function saveZk(){ls('zk',{n:Z.n,tab:Z.tab,g:Z.g,s:Z.s,cash:Z.cash||'',cc:Z.cc||'EGP'})}
   function zRows(kind){return kind==='gold'?Z.g:Z.s}
   $('p-zakat').addEventListener('input',function(e){
     var t=e.target;
@@ -1470,7 +1503,9 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     renderZakat();saveZk();
   });
   $('p-zakat').addEventListener('change',function(e){
-    var t=e.target;if(t.getAttribute('data-z')!=='k')return;
+    var t=e.target;
+    if(t.id==='zCashCur'){Z.cc=t.value;renderZakat();saveZk();return}
+    if(t.getAttribute('data-z')!=='k')return;
     var rw=zRows(t.getAttribute('data-kind'))[+t.getAttribute('data-i')];if(rw)rw.k=t.value;
     renderZakat();saveZk();
   });
@@ -1488,6 +1523,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
       if(z.n&&ZN[z.n])Z.n=z.n;
       if(z.tab==='gold'||z.tab==='silver')Z.tab=z.tab;
       if(typeof z.cash==='string')Z.cash=z.cash;
+      if(['EGP','SAR','AED','USD'].indexOf(z.cc)>=0)Z.cc=z.cc;
       function ok(a,ks){return Array.isArray(a)&&a.length&&a.every(function(r){return r&&ks.indexOf(String(r.k))>=0})}
       if(ok(z.g,ZG_K))Z.g=z.g.map(function(r){return{k:String(r.k),w:String(r.w||'')}});
       if(ok(z.s,ZS_K))Z.s=z.s.map(function(r){return{k:String(r.k),w:String(r.w||'')}});
@@ -1495,14 +1531,16 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     zDrawRows();
   })();
 
-  var SAV=ls('sav')||{gk:'21',gw:'',sk:'999',sw:'',cash:''};
+  var SAV=ls('sav')||{gk:'21',gw:'',sk:'999',sw:'',cash:'',cc:'EGP'};
+  if(!SAV.cc)SAV.cc='EGP';   // بيانات قديمة محفوظة قبل إضافة عملة الرصيد
   function saveSav(){
     SAV={
       gk:$('savGoldK')?$('savGoldK').value:'21',
       gw:$('savGoldW')?$('savGoldW').value:'',
       sk:$('savSilverK')?$('savSilverK').value:'999',
       sw:$('savSilverW')?$('savSilverW').value:'',
-      cash:$('savCash')?$('savCash').value:''
+      cash:$('savCash')?$('savCash').value:'',
+      cc:$('savCashCur')?$('savCashCur').value:'EGP'
     };
     ls('sav',SAV);
   }
@@ -1512,16 +1550,36 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     if($('savSilverK'))$('savSilverK').value=SAV.sk||'999';
     if($('savSilverW'))$('savSilverW').value=SAV.sw||'';
     if($('savCash'))$('savCash').value=SAV.cash||'';
+    if($('savCashCur'))$('savCashCur').value=SAV.cc||'EGP';
+  }
+  // عدد وحدات كل عملة مقابل دولار واحد (الريال والدرهم مربوطين بالدولار، فمايحتاجوش سعر الجنيه)
+  function perUsd(c){
+    if(c==='USD')return 1;
+    if(c==='SAR')return 3.75;
+    if(c==='AED')return AED_PEG;
+    if(c==='EGP'){var r=(S.rates&&S.rates.EGP)||(CFG.manual&&CFG.manual.usdRate)||null;return r>0?r:null}
+    return null;
+  }
+  function convCur(a,from,to){
+    if(from===to)return a;
+    var f=perUsd(from),t=perUsd(to);
+    return(f&&t)?a/f*t:null;
   }
   function renderSavings(){
     var u=CUR_LABEL[S.cur];
-    if($('savCashCurLbl'))$('savCashCurLbl').textContent=u;
     var gw=zParse($('savGoldW')?$('savGoldW').value:SAV.gw);
     var gk=parseFloat($('savGoldK')?$('savGoldK').value:SAV.gk)||21;
     var sw=zParse($('savSilverW')?$('savSilverW').value:SAV.sw);
     var sk=parseFloat($('savSilverK')?$('savSilverK').value:SAV.sk)||999;
-    var cash=zParse($('savCash')?$('savCash').value:SAV.cash);
-    var gSell=gold24Sell(),sSell=silverSell(),gBuy=gold24Buy();
+    var cashIn=zParse($('savCash')?$('savCash').value:SAV.cash);
+    var cashCur=$('savCashCur')?$('savCashCur').value:(SAV.cc||'EGP');
+    var cashC=cashIn>0?convCur(cashIn,cashCur,S.cur):0;
+    var gSell=gold24Buy(),sSell=silverBuy(),gBuy=gold24Buy();   // نقيّم بسعر الشراء = ما ستستلمه لو بعت
+    var missing=[];
+    if(gw>0&&gSell===null)missing.push('الذهب');
+    if(sw>0&&sSell===null)missing.push('الفضة');
+    if(cashIn>0&&cashC===null)missing.push('سعر صرف الرصيد النقدي');
+    var cash=cashC||0;
     var gVal=(gSell!==null)?(gw*(gk/24)*gSell):0;
     var sVal=(sSell!==null)?(sw*(sk/1000)*sSell):0;
     var total=gVal+sVal+cash;
@@ -1535,20 +1593,20 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
       return;
     }
     $('savState').className='zstate yes';
-    $('savState').innerHTML='إجمالي المدخرات: '+fmt(total,0)+' '+u+'<small>'+(nisVal>0&&total>=nisVal?'تقدير الزكاة (٢٫٥٪): '+fmt(total*0.025,0)+' '+u:'أقل من النصاب التقديري ('+fmt(nisVal,0)+' '+u+')')+'</small>';
+    $('savState').innerHTML='إجمالي المدخرات: '+fmt(total,0)+' '+u+'<small>'+(nisVal>0&&total>=nisVal?'تقدير الزكاة (٢٫٥٪): '+fmt(total*0.025,0)+' '+u:'أقل من النصاب التقديري ('+fmt(nisVal,0)+' '+u+')')+(missing.length?' · تنبيه: سعر '+missing.join(' و')+' غير متاح الآن فلم يُحتسب':'')+'</small>';
     $('savRes').innerHTML=
       '<div class="card"><div class="l">قيمة الذهب</div><div class="v">'+fmt(gVal,0)+' '+u+'</div></div>'+
       '<div class="card"><div class="l">قيمة الفضة</div><div class="v">'+fmt(sVal,0)+' '+u+'</div></div>'+
       '<div class="card"><div class="l">الرصيد النقدي</div><div class="v">'+fmt(cash,0)+' '+u+'</div></div>'+
       '<div class="card"><div class="l">زكاة تقديرية (٢٫٥٪)</div><div class="v">'+(nisVal>0&&total>=nisVal?fmt(total*0.025,0)+' '+u:'—')+'</div></div>';
   }
-  ['savGoldK','savGoldW','savSilverK','savSilverW','savCash'].forEach(function(id){
+  ['savGoldK','savGoldW','savSilverK','savSilverW','savCash','savCashCur'].forEach(function(id){
     var el=$(id);if(!el)return;
     el.addEventListener('input',function(){saveSav();renderSavings()});
     el.addEventListener('change',function(){saveSav();renderSavings()});
   });
   if($('savClear'))$('savClear').addEventListener('click',function(){
-    SAV={gk:'21',gw:'',sk:'999',sw:'',cash:''};
+    SAV={gk:'21',gw:'',sk:'999',sw:'',cash:'',cc:'EGP'};
     ls('sav',SAV);initSavInputs();renderSavings();
   });
   initSavInputs();
@@ -1567,7 +1625,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     }
   }
   function unitRateInDisplayCur(code){
-    if(code===S.cur)return 1;
+    return convCur(1,code,S.cur);
     var usdEgp=(S.rates&&S.rates.EGP)||((CFG.manual&&CFG.manual.usdRate)||null);
     var dispFx=fx();
     var egpPerUnit=null;
@@ -1588,7 +1646,9 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     if(CALC_MODE==='metal'){
       var m=$('cmMetal')?$('cmMetal').value:'gold';
       var k=parseFloat($('cmKarat')?$('cmKarat').value:(m==='gold'?'21':'999'))||(m==='gold'?21:999);
-      var w=zParse($('cmGrams')?$('cmGrams').value:'');
+      var un=$('cmUnit')?$('cmUnit').value:'g';
+      if(m==='silver'&&un==='pound'){un='g';$('cmUnit').value='g'}   // جنيه الذهب للذهب فقط
+      var w=zParse($('cmGrams')?$('cmGrams').value:'')*(un==='pound'?8:(un==='oz'?OZ:1));
       var sellUnit=(m==='gold')?gold24Sell():silverSell();
       var buyUnit=(m==='gold')?gold24Buy():silverBuy();
       var ratio=(m==='gold')?(k/24):(k/1000);
@@ -1600,12 +1660,14 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     }else{
       var amt=zParse($('cfAmount')?$('cfAmount').value:'');
       var fromCode=$('cfFrom')?$('cfFrom').value:'USD';
-      var rDisp=unitRateInDisplayCur(fromCode);
-      var conv=(rDisp!==null)?amt*rDisp:null;
-      var g24s=gold24Sell();
+      var toCode=($('cfTo')&&$('cfTo').value)||S.cur;
+      var toLbl=CUR_LABEL[toCode];
+      var convTo=convCur(amt,fromCode,toCode);
+      var conv=convCur(amt,fromCode,S.cur);
+      var g24s=gold24Buy();   // كم جرام ذهب ٢٤ يعادل المبلغ (بسعر الشراء)
       var eqGold=(conv!==null&&g24s>0)?(conv/g24s):null;
       if($('cfRes'))$('cfRes').innerHTML=
-        '<div class="card"><div class="l">القيمة بـ'+u+'</div><div class="v">'+fmt(conv,2)+' '+u+'</div></div>'+
+        '<div class="card"><div class="l">القيمة ('+toLbl+')</div><div class="v">'+fmt(convTo,2)+' '+toLbl+'</div></div>'+
         '<div class="card"><div class="l">يعادل ذهب عيار ٢٤</div><div class="v">'+fmt(eqGold,2)+' جم</div></div>';
     }
   }
@@ -1614,7 +1676,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     CALC_MODE=b.getAttribute('data-cm');renderCalc();
   });
   if($('cmMetal'))$('cmMetal').addEventListener('change',function(){syncCalcKarats();renderCalc()});
-  ['cmKarat','cmGrams','cfAmount','cfFrom'].forEach(function(id){
+  ['cmKarat','cmGrams','cmUnit','cfAmount','cfFrom','cfTo'].forEach(function(id){
     var el=$(id);if(!el)return;
     el.addEventListener('input',renderCalc);el.addEventListener('change',renderCalc);
   });
