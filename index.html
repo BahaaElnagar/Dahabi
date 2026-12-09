@@ -1951,11 +1951,15 @@ body.hasAd .back-toast{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom)
     toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2000);
   }
 
+  var HOME_HOLD_MS = 10 * 60 * 1000; // 10 دقائق للاحتفاظ بالصفحة عند الضغط على زر الدائرة / الخروج المؤقت
+
   function persistCurrentPage(){
     var activeTab = (S.tab === 'live') ? (LIVE_RETURN[LIVE_STATE.kind] || 'gold') : S.tab;
+    var now = Date.now();
     try{ sessionStorage.setItem('dahabi_session_tab', activeTab); }catch(e){}
-    ls('tab', 'gold');
-    ls('dahabi_last_page', 'gold');
+    ls('tab', activeTab);
+    ls('dahabi_last_page', activeTab);
+    ls('dahabi_home_hold', { tab: activeTab, savedAt: now });
   }
 
   var _baseSetTab = setTab;
@@ -2261,12 +2265,23 @@ body.hasAd .back-toast{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom)
   render();
   var sessTab = '';
   try{ sessTab = sessionStorage.getItem('dahabi_session_tab') || ''; }catch(e){}
+  var hold = ls('dahabi_home_hold');
+  var recentTab = '';
+  if(hold && typeof hold === 'object' && hold.tab && hold.savedAt){
+    if((Date.now() - Number(hold.savedAt)) <= HOME_HOLD_MS){
+      recentTab = String(hold.tab);
+    }else{
+      ls('tab', 'gold');
+      ls('dahabi_last_page', 'gold');
+      ls('dahabi_home_hold', null);
+    }
+  }
   var hashTab = (location.hash||'').replace('#','');
-  var initTab = sessTab || hashTab || 'gold';
+  var initTab = sessTab || recentTab || hashTab || 'gold';
   if(initTab==='chart')initTab='gold';
-  try{ if(location.hash && !sessTab){ history.replaceState(null, '', '#gold'); } }catch(e){}
+  try{ if(location.hash && !sessTab && !recentTab){ history.replaceState(null, '', '#gold'); } }catch(e){}
   setTab('gold');
-  if(sessTab && sessTab !== 'gold'){ setTab(sessTab); }
+  if(initTab && initTab !== 'gold'){ setTab(initTab); }
   navStack = [S.tab || 'gold'];
   try{
     history.replaceState({ dahabiApp: true, tab: S.tab || 'gold', liveKind: LIVE_STATE.kind, depth: 1 }, '', '#' + (S.tab || 'gold'));
@@ -2342,7 +2357,21 @@ body.hasAd .back-toast{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom)
   loadHistory();setInterval(loadHistory,15*60*1000);
   refresh();
   setInterval(function(){refresh()},Math.max(30,CFG.refreshSeconds)*1000);
-  document.addEventListener('visibilitychange',function(){if(document.hidden){persistCurrentPage()}else{refresh()}});
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){
+      persistCurrentPage();
+    }else{
+      var h = ls('dahabi_home_hold');
+      if(h && h.savedAt && (Date.now() - Number(h.savedAt)) > HOME_HOLD_MS){
+        ls('tab', 'gold');
+        ls('dahabi_last_page', 'gold');
+        ls('dahabi_home_hold', null);
+        navStack = ['gold'];
+        _baseSetTab('gold', true);
+      }
+      refresh();
+    }
+  });
 
   if(!NATIVE&&'serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     navigator.serviceWorker.register('sw.js').catch(function(){});
