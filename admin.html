@@ -294,7 +294,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <div class="admin-page is-hidden" data-page="bullion">
     <div class="card" id="bullionCard">
       <h2>٧) مصنعية وكاش باك سبائك وعملات الشركات</h2>
-      <div class="hint">اختر الشركة والنوع، واكتب المصنعية والكاش باك بالجنيه لكل جرام لكل وزن. الصف "افتراضي" بيتطبق على أي وزن فاضي. الأسعار في التطبيق بتتحسب لحظيًا من سعر الذهب الحالي: بيع = الوزن × (سعر الجرام + المصنعية)، وشراء = الوزن × (سعر شراء الجرام + الكاش باك). الحفظ بيروح للـ Worker وبيظهر في التطبيق بعد دقيقة تقريبًا.</div>
+      <div class="hint">اختر الشركة والنوع، واكتب المصنعية والكاش باك بالجنيه لكل جرام لكل وزن. الصف "افتراضي" بيتطبق على أي وزن فاضي. الأسعار في التطبيق بتتحسب لحظيًا من سعر الذهب الحالي: <b>شراء السبيكة/العملة</b> (اللي العميل يدفعه) = الوزن × (سعر جرام الشراء + المصنعية)، و<b>بيع السبيكة/العملة</b> (اللي العميل يستلمه) = الوزن × (سعر جرام البيع + الكاش باك). سعر جرام الشراء = سعر الجرام × (١ + الهامش%) ويتقرّب لأعلى لو حددت خطوة. الحفظ بيروح للـ Worker وبيظهر في التطبيق بعد دقيقة تقريبًا.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label for="blMk">هامش سعر جرام الشراء %</label><input type="text" id="blMk" inputmode="decimal" placeholder="0.34"></div>
+        <div><label for="blStep">تقريب لأعلى لأقرب (جنيه)</label><input type="text" id="blStep" inputmode="decimal" placeholder="0 = بدون"></div>
+      </div>
+      <div class="hint">الهامش هو الفرق بين سعر جرام الشراء من الشركة وسعر جرام البيع. القيمة الافتراضية ٠٫٣٤٪، وهي اللي طلعت من مقارنة أسعار التطبيق المرجعي. التقريب اختياري (مثلًا ٥٠ يخلي ٦٨٠٠٫٢ تبقى ٦٨٠٠). السعر يتقرّب على عيار ٢٤ ثم بيتحول لباقي الأعيرة.</div>
       <label for="blCo">الشركة</label>
       <select id="blCo">
         <option value="btc">بي تي سي (BTC)</option><option value="salima">سليمة جولد</option><option value="swiss">سويس جولد</option><option value="sam">سام جولد</option>
@@ -1286,6 +1291,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
     });
     $('blTbl').innerHTML=h;
   }
+  function blaSetFields(){
+    var d=BLA.data||{};
+    $('blMk').value=(typeof d.buyMarkupPct==='number')?d.buyMarkupPct:'';
+    $('blStep').value=(typeof d.buyRoundStep==='number')?d.buyRoundStep:'';
+  }
   function blaNum(t){
     t=String(t||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/٫/g,'.').replace(/[,،\s]/g,'');
     var v=parseFloat(t);return(isFinite(v)&&v>=0)?v:null;
@@ -1298,13 +1308,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
       return r.json();
     }).then(function(j){
       BLA.rev=j.rev||0;BLA.data=(j.data&&j.data.companies)?j.data:{companies:{}};BLA.loaded=true;
-      blaRender();$('blMsg').className='msg';
+      blaSetFields();blaRender();$('blMsg').className='msg';
     }).catch(function(e){blaMsg(e.message||'تعذّر الاتصال بالـ Worker',false)});
   }
   function blaSave(){
     consumeTokInput();
     if(!getTok()){blaMsg('اكتب ADMIN_TOKEN في تبويب "المفتاح والتشغيل".',false);return}
     var btn=$('blSave');btn.disabled=true;blaMsg('جاري الحفظ…',true);
+    var mk=blaNum($('blMk').value),st=blaNum($('blStep').value);
+    if(mk!==null&&mk>5){blaMsg('الهامش لازم يكون بين ٠ و٥٪.',false);btn.disabled=false;return}
+    if(st!==null&&st>1000){blaMsg('خطوة التقريب كبيرة جدًا.',false);btn.disabled=false;return}
+    BLA.data.buyMarkupPct=mk;BLA.data.buyRoundStep=st;
+    if(mk===null)delete BLA.data.buyMarkupPct;if(st===null)delete BLA.data.buyRoundStep;
     var data=JSON.parse(JSON.stringify(BLA.data));data.updatedAt=new Date().toISOString().slice(0,16)+'Z';
     fetch(WORKER_URL+'/admin/bullion',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+getTok()},body:JSON.stringify({rev:BLA.rev,data:data})})
       .then(function(r){return r.json().catch(function(){return {}}).then(function(j){
