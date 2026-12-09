@@ -173,8 +173,10 @@ section:not(.hide){animation:pgIn .25s ease}
 .zrow .zdel{flex:none;width:44px;height:44px;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:12px;font-size:20px;cursor:pointer}
 .zadd{margin-top:10px;width:100%;padding:11px;border:1px dashed var(--gold);background:transparent;color:var(--gold);border-radius:12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 #sh-zakat .zstate{margin-top:0;padding:11px 14px;font-size:18px;border:1px solid var(--line);border-radius:12px}
-#sh-zakat .zstate.yes{background:rgba(242,191,42,.18);color:var(--ink);border-color:rgba(154,108,0,.42)}
-#sh-zakat .zstate.yes small{color:var(--muted)}
+#sh-zakat .zstate.no{background:var(--panel);color:var(--ink);border-color:var(--line)}
+#sh-zakat .zstate.yes{background:#fbf2d6;color:#2a2412;border-color:#d8b55a}
+#sh-zakat .zstate.yes small{color:#6d6445}
+html[data-theme="light"] #sh-zakat .zstate.no{background:#fbf2d6;color:#2a2412;border-color:#d8b55a}
 html[data-theme="light"] #sh-zakat .zstate.yes{background:#fbf2d6;color:#2a2412;border-color:#d8b55a}
 html[data-theme="light"] #sh-zakat .zstate.yes small{color:#6d6445}
 #p-zakat .result .card{background:var(--panel);border:1px solid var(--line)}
