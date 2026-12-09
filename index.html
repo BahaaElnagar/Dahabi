@@ -1953,8 +1953,9 @@ body.hasAd .back-toast{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom)
 
   function persistCurrentPage(){
     var activeTab = (S.tab === 'live') ? (LIVE_RETURN[LIVE_STATE.kind] || 'gold') : S.tab;
-    ls('tab', activeTab);
-    ls('dahabi_last_page', activeTab);
+    try{ sessionStorage.setItem('dahabi_session_tab', activeTab); }catch(e){}
+    ls('tab', 'gold');
+    ls('dahabi_last_page', 'gold');
   }
 
   var _baseSetTab = setTab;
@@ -2258,9 +2259,14 @@ body.hasAd .back-toast{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom)
   var ui=ls('ui');
   if(ui){if(ui.m==='gold'||ui.m==='silver')S.metal=ui.m;if(ui.k==='bar'||ui.k==='pound')S.kind=ui.k;if(ui.w>0)S.weight=ui.w;if(ui.f&&FXN[ui.f])FX.cur=ui.f}
   render();
-  var initTab=(location.hash||'').replace('#','')||ls('tab')||'gold';
+  var sessTab = '';
+  try{ sessTab = sessionStorage.getItem('dahabi_session_tab') || ''; }catch(e){}
+  var hashTab = (location.hash||'').replace('#','');
+  var initTab = sessTab || hashTab || 'gold';
   if(initTab==='chart')initTab='gold';
-  setTab(initTab);
+  try{ if(location.hash && !sessTab){ history.replaceState(null, '', '#gold'); } }catch(e){}
+  setTab('gold');
+  if(sessTab && sessTab !== 'gold'){ setTab(sessTab); }
   navStack = [S.tab || 'gold'];
   try{
     history.replaceState({ dahabiApp: true, tab: S.tab || 'gold', liveKind: LIVE_STATE.kind, depth: 1 }, '', '#' + (S.tab || 'gold'));
