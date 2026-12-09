@@ -33,6 +33,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:11px 6px;border-radius:999px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .tabs button.on{background:var(--gold);color:#1a1405;box-shadow:0 0 14px rgba(242,191,42,.35)}
 .status{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin:2px 2px 10px;gap:8px}
+.ts-line{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:"Cairo",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.ts-val{display:inline-flex;align-items:center;gap:6px;direction:ltr;unicode-bidi:isolate;font-weight:700;color:var(--ink)}
+.ts-dt{color:var(--ink)}
+.ts-sep{color:var(--muted);font-weight:500}
+.ts-tm{color:var(--gold)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-inline-end:5px}
 .dot.live{background:var(--up)}.dot.stale{background:var(--gold)}.dot.off{background:var(--down)}
 h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
@@ -828,8 +833,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     $('sTitle').textContent='متوسط أسعار الفضة الاسترشادي '+place();
 
     var gr='';
-    [[24,0],[21,1],[18,0],[14,0]].forEach(function(a){
-      var k=a[0];gr+=row('عيار '+k,mul(gb,k/24),mul(g,k/24),a[1],flashCls('g'+k+S.cur,mul(g,k/24)),k);
+    [24,21,18,14].forEach(function(k){
+      var isSel=(HERO_KARAT.gold||21)===k;
+      gr+=row('عيار '+k,mul(gb,k/24),mul(g,k/24),isSel,flashCls('g'+k+S.cur,mul(g,k/24)),k);
     });
     $('goldRows').innerHTML=gr;
     $('gPound').textContent=fmt(mul(g,8*21/24),0)+' '+u;
@@ -838,8 +844,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var xo=(CFG.manual&&CFG.manual.xauUsd)||S.xau;$('gOzUsd').textContent=xo?fmt(xo,2)+' $':'—';
 
     var sr='';
-    [[999,1000],[925,925],[800,800]].forEach(function(a){
-      sr+=row('عيار '+a[0],mul(sb,a[1]/1000),mul(s,a[1]/1000),a[0]===999,flashCls('s'+a[0]+S.cur,mul(s,a[1]/1000)),a[0]);
+    [999,925,800].forEach(function(k){
+      var w=k===999?1000:k,isSel=(HERO_KARAT.silver||999)===k;
+      sr+=row('عيار '+k,mul(sb,w/1000),mul(s,w/1000),isSel,flashCls('s'+k+S.cur,mul(s,w/1000)),k);
     });
     $('silverRows').innerHTML=sr;
     $('sPound').textContent=fmt(mul(s,8),0)+' '+u;
@@ -964,6 +971,20 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var isoParsed=Date.parse(s);
     return isNaN(isoParsed)?0:isoParsed;
   }
+  function formatDateTimeParts(ts,sourceTz){
+    var ms=parseSourceTimestamp(ts,sourceTz);
+    if(!ms)return null;
+    var dt=new Date(ms);if(isNaN(dt.getTime()))return null;
+    var full=formatInTz(dt,countryTimeZone());
+    var parts=full.split(' ');
+    return {date:parts[0]||'',time:parts[1]||''};
+  }
+  function renderDateTimeHtml(ts,sourceTz){
+    var p=formatDateTimeParts(ts,sourceTz);
+    if(!p)return '';
+    return '<span class="ts-val"><span class="ts-dt">'+esc(p.date)+'</span>'+
+      (p.time?'<span class="ts-sep">·</span><span class="ts-tm">'+esc(p.time)+'</span>':'')+'</span>';
+  }
   function fmtStamp(ts,sourceTz){
     var ms=parseSourceTimestamp(ts,sourceTz);
     if(!ms)return '';
@@ -973,9 +994,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   function renderStatus(){
     var up=$('upd'),sup=$('supd');
     var sTs=S.silverAt||S.at;
-    if(!S.at&&!sTs){if(up)up.textContent='';if(sup)sup.textContent='';return}
-    if(up)up.textContent=S.at?('آخر تحديث الذهب: '+fmtStamp(S.at)):'';
-    if(sup)sup.textContent=sTs?('آخر تحديث الفضة: '+fmtStamp(sTs)):'';
+    if(!S.at&&!sTs){if(up)up.innerHTML='';if(sup)sup.innerHTML='';return}
+    if(up)up.innerHTML=S.at?('<span class="ts-line"><span>آخر تحديث الذهب:</span>'+renderDateTimeHtml(S.at)+'</span>'):'';
+    if(sup)sup.innerHTML=sTs?('<span class="ts-line"><span>آخر تحديث الفضة:</span>'+renderDateTimeHtml(sTs)+'</span>'):'';
   }
 
   // ---- منع التكبير والتصغير باللمس (Pinch Zoom / Double Tap) ----
@@ -1311,7 +1332,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var autoFxTs=parseSourceTimestamp((FX.data&&(FX.data.fetchedAt||FX.data.updatedAt))||'','Africa/Cairo');
     var manFxTs=Math.max(parseSourceTimestamp((FX.data&&FX.data.manualUpdatedAt)||0,'Africa/Cairo'),bmTs);
     var fxStamp=Math.max(autoFxTs,manFxTs);
-    $('fxNote').innerHTML=(any&&fxStamp)?'<div>آخر تحديث العملات: <bdi dir="ltr">'+fxTime(fxStamp)+'</bdi></div>':'';
+    $('fxNote').innerHTML=(any&&fxStamp)?('<div class="ts-line"><span>آخر تحديث العملات:</span>'+renderDateTimeHtml(fxStamp,'Africa/Cairo')+'</div>'):'';
   }
   function loadFx(){
     getData('bank-rates.json').then(function(d){
@@ -1582,12 +1603,20 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     $(pre+'HeroSub').textContent=ok?'التغيّر مقارنة بالأمس':'';
     $(pre+'HeroSpark').innerHTML=ok?sparkSvg(pts):'';
   }
+  function syncRowHighlight(boxId,k){
+    var box=$(boxId);if(!box)return;
+    Array.prototype.forEach.call(box.querySelectorAll('.trow[data-karat]'),function(el){
+      el.classList.toggle('hl',Number(el.getAttribute('data-karat'))===k);
+    });
+  }
   function bindHeroHover(boxId,metal){
     var box=$(boxId);if(!box)return;
     function pick(e){
       var r=e.target&&e.target.closest?e.target.closest('.trow[data-karat]'):null;if(!r)return;
       var k=Number(r.getAttribute('data-karat'));if(!k||HERO_KARAT[metal]===k)return;
-      HERO_KARAT[metal]=k;renderHero(metal);
+      HERO_KARAT[metal]=k;
+      syncRowHighlight(boxId,k);
+      renderHero(metal);
     }
     box.addEventListener('pointerover',pick);
     box.addEventListener('click',pick);
