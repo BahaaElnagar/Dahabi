@@ -3,124 +3,164 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الرئيسية</title>
+  <title>الصفحة الرئيسية</title>
   <style>
     :root {
-      --bg: #0f172a;
+      --bg: #0b1120;
+      --surface: #111827;
       --card: #1e293b;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #eab308;
-      --border: rgba(255, 255, 255, 0.1);
+      --gold: #eab308;
+      --border: rgba(255, 255, 255, 0.12);
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
     }
-    .hide { display: none !important; }
-    header {
+
+    .hide {
+      display: none !important;
+    }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 14px 18px;
-      background: var(--card);
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 10;
     }
-    .brand { font-weight: 700; font-size: 1.05rem; color: var(--accent); }
+
+    .brand {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
     .btn {
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 14px;
       border-radius: 8px;
-      cursor: pointer;
+      padding: 8px 14px;
       font-size: 0.9rem;
-    }
-    .btn:hover { background: rgba(255, 255, 255, 0.15); }
-    main { max-width: 900px; margin: 0 auto; padding: 20px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      margin-top: 16px;
-    }
-    .tile {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      text-align: center;
       cursor: pointer;
-      font-weight: 600;
     }
-    .tile:hover { border-color: var(--accent); }
-    .sub-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
+
+    .btn:hover {
+      border-color: var(--gold);
     }
-    .panel {
+
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 20px;
     }
-    .drawer-backdrop {
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 12px;
+      text-align: center;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tile:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .sub-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.6);
       z-index: 30;
     }
+
     .drawer {
       position: fixed;
       top: 0;
       right: 0;
       width: 260px;
       height: 100%;
-      background: var(--card);
+      background: var(--surface);
       border-left: 1px solid var(--border);
-      padding: 20px;
+      padding: 18px;
       z-index: 40;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-    .drawer-backdrop:not(.on), .drawer:not(.on) { display: none; }
-    .nav-item.active { border-color: var(--accent); color: var(--accent); }
+
+    .backdrop:not(.on),
+    .drawer:not(.on) {
+      display: none;
+    }
+
+    .nav-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">الصفحة الرئيسية</div>
-    <button id="openDrawerBtn" class="btn" type="button">القائمة</button>
+  <header class="topbar">
+    <div id="headerTitle" class="brand">الصفحة الرئيسية</div>
+    <button id="openDrawer" class="btn" type="button">القائمة</button>
   </header>
 
-  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <div id="drawerBackdrop" class="backdrop"></div>
   <aside id="drawer" class="drawer" aria-label="القائمة الجانبية">
-    <button id="closeDrawerBtn" class="btn" type="button">إغلاق</button>
-    <button class="btn nav-item" data-tab="home" type="button">الرئيسية</button>
-    <button class="btn nav-item" data-tab="gold" type="button">الذهب</button>
-    <button class="btn nav-item" data-tab="silver" type="button">الفضة</button>
-    <button class="btn nav-item" data-tab="fx" type="button">العملات</button>
-    <button class="btn nav-item" data-tab="bars" type="button">السبائك</button>
-    <button class="btn nav-item" data-tab="zakat" type="button">حاسبة الزكاة</button>
-    <button class="btn nav-item" data-tab="news" type="button">الأخبار</button>
+    <button id="closeDrawer" class="btn" type="button">إغلاق</button>
+    <button class="btn nav-btn" data-tab="home" type="button">الرئيسية</button>
+    <button class="btn nav-btn" data-tab="gold" type="button">الذهب</button>
+    <button class="btn nav-btn" data-tab="silver" type="button">الفضة</button>
+    <button class="btn nav-btn" data-tab="fx" type="button">العملات</button>
+    <button class="btn nav-btn" data-tab="bars" type="button">السبائك</button>
+    <button class="btn nav-btn" data-tab="zakat" type="button">حاسبة الزكاة</button>
+    <button class="btn nav-btn" data-tab="news" type="button">الأخبار</button>
   </aside>
 
   <main>
-    <!-- الصفحة الرئيسية -->
     <section id="p-home">
-      <div class="panel">
-        <h2>أهلاً بك في الصفحة الرئيسية</h2>
-        <p style="color: var(--muted);">اختر أي قسم للتنقل، وعند الضغط على زر الرجوع ستعود مباشرة إلى هنا.</p>
+      <div class="card">
+        <h2>الصفحة الرئيسية</h2>
+        <p style="color: var(--muted);">اختر أي قسم للتنقل، وعند الضغط على زر الرجوع ستعود مباشرة إلى الصفحة الرئيسية.</p>
         <div class="grid">
           <div class="tile" data-tab="gold">الذهب</div>
           <div class="tile" data-tab="silver">الفضة</div>
@@ -132,171 +172,216 @@
       </div>
     </section>
 
-    <!-- الصفحات الفرعية -->
     <section id="p-gold" class="hide">
-      <div class="sub-header">
+      <div class="sub-bar">
         <button class="btn page-back-btn" type="button">← رجوع للرئيسية</button>
         <h2>الذهب</h2>
       </div>
-      <div class="panel">محتوى صفحة الذهب.</div>
+      <div class="card">محتوى قسم الذهب.</div>
     </section>
 
     <section id="p-silver" class="hide">
-      <div class="sub-header">
+      <div class="sub-bar">
         <button class="btn page-back-btn" type="button">← رجوع للرئيسية</button>
         <h2>الفضة</h2>
       </div>
-      <div class="panel">محتوى صفحة الفضة.</div>
+      <div class="card">محتوى قسم الفضة.</div>
     </section>
 
     <section id="p-fx" class="hide">
-      <div class="sub-header">
+      <div class="sub-bar">
         <button class="btn page-back-btn" type="button">← رجوع للرئيسية</button>
         <h2>العملات</h2>
       </div>
-      <div class="panel">محتوى صفحة العملات.</div>
+      <div class="card">محتوى قسم العملات.</div>
     </section>
 
     <section id="p-bars" class="hide">
-      <div class="sub-header">
+      <div class="sub-bar">
         <button class="btn page-back-btn" type="button">← رجوع للرئيسية</button>
         <h2>السبائك</h2>
       </div>
-      <div class="panel">محتوى صفحة السبائك.</div>
+      <div class="card">محتوى قسم السبائك.</div>
     </section>
 
     <section id="p-zakat" class="hide">
-      <div class="sub-header">
+      <div class="sub-bar">
         <button class="btn page-back-btn" type="button">← رجوع للرئيسية</button>
         <h2>حاسبة الزكاة</h2>
       </div>
-      <div class="panel">محتوى حاسبة الزكاة.</div>
+      <div class="card">محتوى حاسبة الزكاة.</div>
     </section>
 
     <section id="p-news" class="hide">
-      <div class="sub-header">
+      <div class="sub-bar">
         <button class="btn page-back-btn" type="button">← رجوع للرئيسية</button>
         <h2>الأخبار</h2>
       </div>
-      <div class="panel">محتوى صفحة الأخبار.</div>
+      <div class="card">محتوى قسم الأخبار.</div>
     </section>
   </main>
 
   <script>
-    const TABS = ['home', 'gold', 'silver', 'fx', 'bars', 'zakat', 'news'];
-    const S = { tab: 'home' };
-    const NATIVE = false;
+    (function () {
+      var TABS = ['home', 'gold', 'silver', 'fx', 'bars', 'zakat', 'news'];
+      var TITLES = {
+        home: 'الصفحة الرئيسية',
+        gold: 'الذهب',
+        silver: 'الفضة',
+        fx: 'العملات',
+        bars: 'السبائك',
+        zakat: 'حاسبة الزكاة',
+        news: 'الأخبار'
+      };
+      var S = { tab: 'home' };
+      var NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
-    function $(id) {
-      return document.getElementById(id);
-    }
-
-    function saveLastPage(tab) {
-      try {
-        localStorage.setItem('lastPage', tab);
-      } catch (e) {}
-    }
-
-    function openDrawer() {
-      $('drawer').classList.add('on');
-      $('drawerBackdrop').classList.add('on');
-    }
-
-    function closeDrawer() {
-      $('drawer').classList.remove('on');
-      $('drawerBackdrop').classList.remove('on');
-    }
-
-    function syncDrawerNav(tab) {
-      document.querySelectorAll('.nav-item').forEach(function (btn) {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
-      });
-    }
-
-    function goBackToHome() {
-      saveLastPage('home');
-      closeDrawer();
-      setTab('home', true);
-    }
-
-    function setTab(t, fromPop) {
-      if (TABS.indexOf(t) < 0) t = 'home';
-      S.tab = t;
-      syncDrawerNav(t);
-
-      TABS.forEach(function (x) {
-        var el = $('p-' + x);
-        if (el) el.classList.toggle('hide', x !== t);
-      });
-
-      window.scrollTo(0, 0);
-
-      if (t !== 'home') {
-        saveLastPage(t);
-        if (!fromPop) {
-          try {
-            history.pushState({ homeTrap: true, tab: t }, '', '#' + t);
-          } catch (e) {}
-        }
-      } else {
-        saveLastPage('home');
-        if (!fromPop) {
-          try {
-            history.replaceState({ homeTrap: true, tab: 'home' }, '', '#home');
-          } catch (e) {}
-        }
+      function $(id) {
+        return document.getElementById(id);
       }
-    }
 
-    window.addEventListener('popstate', function () {
-      if ($('drawer') && $('drawer').classList.contains('on')) {
-        closeDrawer();
+      function saveLastPage(tab) {
         try {
-          history.pushState({ homeTrap: true, tab: S.tab }, '', '#' + S.tab);
-        } catch (e) {}
-        return;
+          localStorage.setItem('lastPage', tab);
+        } catch (err) {}
       }
-      if (S.tab !== 'home') {
-        goBackToHome();
+
+      function openDrawer() {
+        var drawer = $('drawer');
+        var backdrop = $('drawerBackdrop');
+        if (drawer) drawer.classList.add('on');
+        if (backdrop) backdrop.classList.add('on');
+      }
+
+      function closeDrawer() {
+        var drawer = $('drawer');
+        var backdrop = $('drawerBackdrop');
+        if (drawer) drawer.classList.remove('on');
+        if (backdrop) backdrop.classList.remove('on');
+      }
+
+      function isDrawerOpen() {
+        var drawer = $('drawer');
+        return !!(drawer && drawer.classList.contains('on'));
+      }
+
+      function syncNav(tab) {
+        var titleEl = $('headerTitle');
+        if (titleEl) {
+          titleEl.textContent = TITLES[tab] || TITLES.home;
+        }
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+      }
+
+      function setTab(tab, options) {
+        var opts = options || {};
+        var target = TABS.indexOf(tab) >= 0 ? tab : 'home';
+        S.tab = target;
+        saveLastPage(target);
+        syncNav(target);
+
+        TABS.forEach(function (name) {
+          var section = $('p-' + name);
+          if (section) {
+            section.classList.toggle('hide', name !== target);
+          }
+        });
+
         try {
-          history.pushState({ homeTrap: true, tab: 'home' }, '', '#home');
-        } catch (e) {}
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        } catch (err) {
+          window.scrollTo(0, 0);
+        }
+
+        if (!opts.skipHistory) {
+          try {
+            if (target === 'home') {
+              history.replaceState({ homeAnchor: true, tab: 'home' }, '', '#home');
+            } else {
+              history.pushState({ subPage: true, tab: target }, '', '#' + target);
+            }
+          } catch (err) {}
+        }
       }
-    });
 
-    Array.prototype.forEach.call(document.querySelectorAll('.page-back-btn, #liveBack'), function (btn) {
-      btn.addEventListener('click', goBackToHome);
-    });
-
-    document.querySelectorAll('[data-tab]').forEach(function (el) {
-      el.addEventListener('click', function () {
+      function goBackToHome() {
         closeDrawer();
-        setTab(el.dataset.tab, false);
-      });
-    });
+        setTab('home', { skipHistory: true });
+        try {
+          history.replaceState({ homeAnchor: true, tab: 'home' }, '', '#home');
+        } catch (err) {}
+      }
 
-    $('openDrawerBtn').addEventListener('click', openDrawer);
-    $('closeDrawerBtn').addEventListener('click', closeDrawer);
-    $('drawerBackdrop').addEventListener('click', closeDrawer);
-
-    if (NATIVE && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App && Capacitor.Plugins.App.addListener) {
-      Capacitor.Plugins.App.addListener('backButton', function () {
-        if ($('drawer') && $('drawer').classList.contains('on')) {
+      window.addEventListener('popstate', function () {
+        if (isDrawerOpen()) {
           closeDrawer();
+          if (S.tab !== 'home') {
+            try {
+              history.pushState({ subPage: true, tab: S.tab }, '', '#' + S.tab);
+            } catch (err) {}
+          } else {
+            try {
+              history.replaceState({ homeAnchor: true, tab: 'home' }, '', '#home');
+            } catch (err) {}
+          }
           return;
         }
+
         if (S.tab !== 'home') {
           goBackToHome();
+        } else {
+          try {
+            history.replaceState({ homeAnchor: true, tab: 'home' }, '', '#home');
+          } catch (err) {}
         }
       });
-    }
 
-    (function init() {
-      var hashTab = (location.hash || '').replace(/^#/, '');
-      if (TABS.indexOf(hashTab) >= 0 && hashTab !== 'home') {
-        setTab(hashTab, true);
+      document.querySelectorAll('[data-tab]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          closeDrawer();
+          setTab(el.dataset.tab, { skipHistory: false });
+        });
+      });
+
+      document.querySelectorAll('.page-back-btn, #liveBack').forEach(function (btn) {
+        btn.addEventListener('click', goBackToHome);
+      });
+
+      if ($('openDrawer')) $('openDrawer').addEventListener('click', openDrawer);
+      if ($('closeDrawer')) $('closeDrawer').addEventListener('click', closeDrawer);
+      if ($('drawerBackdrop')) $('drawerBackdrop').addEventListener('click', closeDrawer);
+
+      if (NATIVE && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && window.Capacitor.Plugins.App.addListener) {
+        window.Capacitor.Plugins.App.addListener('backButton', function () {
+          if (isDrawerOpen()) {
+            closeDrawer();
+            return;
+          }
+          if (S.tab !== 'home') {
+            goBackToHome();
+          }
+        });
+      }
+
+      function init() {
+        try {
+          history.replaceState({ homeAnchor: true, tab: 'home' }, '', '#home');
+        } catch (err) {}
+
+        var hashTab = (location.hash || '').replace(/^#/, '');
+        if (TABS.indexOf(hashTab) >= 0 && hashTab !== 'home') {
+          setTab(hashTab, { skipHistory: false });
+        } else {
+          setTab('home', { skipHistory: true });
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
       } else {
-        setTab('home', false);
+        init();
       }
     })();
   </script>
