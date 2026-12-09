@@ -1959,8 +1959,8 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     var activeTab = (S.tab === 'live') ? (LIVE_RETURN[LIVE_STATE.kind] || 'gold') : S.tab;
     var now = Date.now();
     try{ sessionStorage.setItem('dahabi_session_tab', activeTab); }catch(e){}
-    ls('tab', activeTab);
-    ls('dahabi_last_page', activeTab);
+    ls('tab', 'gold');
+    ls('dahabi_last_page', 'gold');
     ls('dahabi_home_hold', { tab: activeTab, savedAt: now });
   }
 
@@ -2266,25 +2266,16 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
   var ui=ls('ui');
   if(ui){if(ui.m==='gold'||ui.m==='silver')S.metal=ui.m;if(ui.k==='bar'||ui.k==='pound')S.kind=ui.k;if(ui.w>0)S.weight=ui.w;if(ui.f&&FXN[ui.f])FX.cur=ui.f}
   render();
-  var sessTab = '';
-  try{ sessTab = sessionStorage.getItem('dahabi_session_tab') || ''; }catch(e){}
-  var hold = ls('dahabi_home_hold');
-  var recentTab = '';
-  if(hold && typeof hold === 'object' && hold.tab && hold.savedAt){
-    if((Date.now() - Number(hold.savedAt)) <= HOME_HOLD_MS){
-      recentTab = String(hold.tab);
-    }else{
-      ls('tab', 'gold');
-      ls('dahabi_last_page', 'gold');
-      ls('dahabi_home_hold', null);
-    }
-  }
+  // عند حذف التطبيق من المربع (Recent Apps) وإعادة فتحه: ابدأ دائمًا من الشاشة الرئيسية (أسعار الذهب: gold)
+  try{ sessionStorage.removeItem('dahabi_session_tab'); }catch(e){}
+  ls('tab', 'gold');
+  ls('dahabi_last_page', 'gold');
+  ls('dahabi_home_hold', null);
   var hashTab = (location.hash||'').replace('#','');
-  var initTab = sessTab || recentTab || hashTab || 'gold';
-  if(initTab==='chart')initTab='gold';
-  try{ if(location.hash && !sessTab && !recentTab){ history.replaceState(null, '', '#gold'); } }catch(e){}
+  if(hashTab && hashTab !== 'gold'){
+    try{ history.replaceState(null, '', '#gold'); }catch(e){}
+  }
   setTab('gold');
-  if(initTab && initTab !== 'gold'){ setTab(initTab); }
   navStack = [S.tab || 'gold'];
   try{
     history.replaceState({ dahabiApp: true, tab: S.tab || 'gold', liveKind: LIVE_STATE.kind, depth: 1 }, '', '#' + (S.tab || 'gold'));
@@ -2365,7 +2356,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
       persistCurrentPage();
     }else{
       var h = ls('dahabi_home_hold');
-      if(h && h.savedAt && (Date.now() - Number(h.savedAt)) > HOME_HOLD_MS){
+      if(!h || !h.savedAt || (Date.now() - Number(h.savedAt)) > HOME_HOLD_MS){
         ls('tab', 'gold');
         ls('dahabi_last_page', 'gold');
         ls('dahabi_home_hold', null);
