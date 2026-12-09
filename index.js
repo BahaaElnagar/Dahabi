@@ -7,7 +7,8 @@ const CACHE_SECONDS = 60;
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-  'Access-Control-Allow-Headers': 'Authorization,Content-Type',
+  'Access-Control-Allow-Headers': 'Authorization,Content-Type,X-Admin-Token',
+  'Access-Control-Max-Age': '86400',
 };
 
 // ---------- أوقات التشغيل ----------
@@ -225,17 +226,26 @@ export default {
     if (request.method === 'GET' && url.pathname === '/market.json') return serve(request, ctx, env, 'market');
     if (request.method === 'GET' && url.pathname === '/bank-rates.json') return serve(request, ctx, env, 'banks');
 
-    // تحديث يدوي من لوحة التحكم: POST /refresh?kind=market|banks  + Authorization: Bearer ADMIN_TOKEN
-    if (request.method === 'POST' && url.pathname === '/refresh') {
+    // تحديث يدوي من لوحة التحكم (POST). المسارات: /refresh/market و /refresh/rates (أو /refresh/banks) و /refresh و /admin/trigger
+    // الصلاحية: Authorization: Bearer <ADMIN_TOKEN> أو X-Admin-Token. وممكن ?kind=market|banks أو {"scope":"market|banks|all"} في الجسم.
+    const manual = /^\/(refresh(\/(market|rates|banks))?|admin\/trigger)$/.exec(url.pathname);
+    if (request.method === 'POST' && manual) {
       const auth = request.headers.get('Authorization') || '';
-      if (!env.ADMIN_TOKEN || auth !== 'Bearer ' + env.ADMIN_TOKEN) return json({ error: 'unauthorized' }, 401);
-      const kind = url.searchParams.get('kind');
+      const tok = request.headers.get('X-Admin-Token') || '';
+      const okAuth = env.ADMIN_TOKEN && (auth === 'Bearer ' + env.ADMIN_TOKEN || tok === env.ADMIN_TOKEN);
+      if (!okAuth) return json({ ok: false, error: 'unauthorized' }, 401);
+      let body = {};
+      try { body = await request.json(); } catch (e) { body = {}; }
+      let kind = manual[3] || url.searchParams.get('kind') || (body && body.scope) || 'all';
+      if (kind === 'rates') kind = 'banks';
+      if (!['market', 'banks', 'all'].includes(kind)) return json({ ok: false, error: 'scope must be market, banks or all' }, 400);
       try {
-        const r = kind === 'banks' ? await updateBanks(env, true) : kind === 'market' ? await updateMarket(env, true) : null;
-        if (!r) return json({ error: 'kind must be market or banks' }, 400);
-        await caches.default.delete(new Request(new URL(kind === 'banks' ? '/banks' : '/market', request.url).toString()));
-        await caches.default.delete(new Request(new URL(kind === 'banks' ? '/bank-rates.json' : '/market.json', request.url).toString()));
-        return json({ ok: true, ...r });
+        const out = {};
+        if (kind === 'market' || kind === 'all') out.market = await updateMarket(env, true);
+        if (kind === 'banks' || kind === 'all') out.banks = await updateBanks(env, true);
+        for (const n of ['/market', '/market.json', '/banks', '/bank-rates.json'])
+          await caches.default.delete(new Request(new URL(n, request.url).toString()));
+        return json({ ok: true, message: 'تم التحديث (' + kind + ')', ...out });
       } catch (e) { return json({ ok: false, error: String(e.message || e) }, 502); }
     }
     return json({ ok: true, service: 'dahabi-prices' });
