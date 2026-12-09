@@ -157,7 +157,10 @@ section:not(.hide){animation:pgIn .25s ease}
 .hcard .vals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}
 .hcard .vals b{display:block;font-size:18.5px;font-weight:600;font-variant-numeric:tabular-nums}
 .hcard .vals span{font-size:12px;color:var(--muted)}
-.hcard .oz{margin-top:6px;font-size:12px;color:var(--muted);text-align:center}
+.hcard .oz{margin-top:8px;padding:7px 10px;border-radius:10px;background:rgba(242,191,42,.12);border:1px solid rgba(242,191,42,.28);font-size:13.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px;font-variant-numeric:tabular-nums}
+html[data-theme="light"] .hcard .oz{background:rgba(182,129,8,.1);border-color:rgba(182,129,8,.28)}
+.hcard .oz .oz-lbl{color:var(--muted);font-weight:500}
+.hcard .oz .oz-val{color:var(--gold);font-weight:700;direction:ltr;unicode-bidi:isolate}
 .chartbox{background:var(--panel);border-radius:16px;padding:12px 10px 8px;margin-top:10px}
 .chartbox svg{width:100%;height:auto;display:block;direction:ltr;touch-action:pan-y;user-select:none}
 .ihead{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin:2px 4px 6px}
@@ -1536,7 +1539,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       var dt=hDate(e.d),oz=m==='gold'?e.xau:e.xag;
       h+='<div class="hcard"><div class="top"><div><span class="dn">'+HDAYS[dt.getUTCDay()]+(e.today?' (اليوم)':'')+'</span> <span class="dt">'+hFmtDate(e.d)+'</span></div>'+chgHtml(p,prev)+'</div><div class="vals">'+
         ks.map(function(k){var v=m==='gold'?p*k/24:p*k/1000;return '<div><b>'+fmt(v,m==='gold'?0:2)+'</b><span>عيار '+k+'</span></div>'}).join('')+
-        '</div>'+(oz>0?'<div class="oz">الأونصة: '+fmt(oz,2)+' $</div>':'')+'</div>';
+        '</div>'+(oz>0?'<div class="oz"><span class="oz-lbl">الأونصة العالمية:</span><span class="oz-val">$'+fmt(oz,2)+'</span></div>':'')+'</div>';
     }
     box.innerHTML=h||'<div class="card" style="text-align:center">مفيش أسعار متاحة.</div>';
     $('hNote').textContent='الأسعار بـ'+u+' (سعر البيع الاسترشادي)، محسوبة بنفس معادلة التطبيق وهامشه الحالي، فهي تقريبية وقد تختلف عن أسعار السوق الفعلية وقتها. التغيّر مقارنة باليوم السابق.';
