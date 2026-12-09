@@ -97,7 +97,6 @@ html[data-theme="light"] .card.soft-yellow,html[data-theme="light"] .result .car
 html[data-theme="light"] .card.soft-yellow .l,html[data-theme="light"] .result .card.soft-yellow .l{color:#854D0E;font-weight:700}
 html[data-theme="light"] .card.soft-yellow .v,html[data-theme="light"] .result .card.soft-yellow .v{color:#713F12}
 
-/* تصميم الشاشة الرئيسية المستوحى من الصورة */
 .home-wrap{display:grid;gap:12px;padding-top:2px;padding-bottom:84px}
 .home-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#FCE29C,#F4C64E);border:1.5px solid #E5B12E;border-radius:18px;padding:14px 16px;color:#231904;box-shadow:0 8px 22px rgba(242,191,42,.18);cursor:pointer;text-align:start;width:100%;font:inherit;transition:transform .14s,box-shadow .14s}
 html:not([data-theme="light"]) .home-banner{background:linear-gradient(135deg,#33290e,#241c08);border-color:#7a5c14;color:#f6efd8;box-shadow:0 8px 22px rgba(0,0,0,.35)}
@@ -401,10 +400,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
     <div class="err" id="err"></div>
 
-    <!-- هيدر الرئيسية الثابت -->
-    <div id="sh-home">
-      <div class="status" style="margin-top:0"><span></span><span id="hupd"></span></div>
-    </div>
+    <!-- هيدر الرئيسية الثابت (بدون آخر تحديث أو وقت أو تاريخ) -->
+    <div id="sh-home"></div>
 
     <!-- هيدر الذهب الثابت -->
     <div id="sh-gold" class="hide">
@@ -439,7 +436,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
     <!-- هيدر حاسبة الزكاة الثابت -->
     <div id="sh-zakat" class="hide">
-      <h2>حاسبة الزكاة</h2>
+      <div class="chead"><h2>حاسبة الزكاة</h2><button type="button" class="cback page-back-btn">رجوع ←</button></div>
       <div class="seg" id="zTab" style="margin-bottom:6px">
         <button data-z="gold" class="on">زكاة الذهب</button>
         <button data-z="silver">زكاة الفضة</button>
@@ -449,13 +446,13 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
     <!-- هيدر مدخراتي الثابت -->
     <div id="sh-savings" class="hide">
-      <h2>مدخراتي</h2>
+      <div class="chead"><h2>مدخراتي</h2><button type="button" class="cback page-back-btn">رجوع ←</button></div>
       <div class="zstate no" id="savState">أضف مدخراتك لعرض الإجمالي والزكاة</div>
     </div>
 
     <!-- هيدر حاسبة الذهب والعملات الثابت -->
     <div id="sh-calc" class="hide">
-      <h2>حاسبة الذهب والعملات</h2>
+      <div class="chead"><h2>حاسبة الذهب والعملات</h2><button type="button" class="cback page-back-btn">رجوع ←</button></div>
       <div class="seg" id="calcMode" style="margin-bottom:6px">
         <button data-cm="metal" class="on">حاسبة الذهب والفضة</button>
         <button data-cm="fx">محول العملات والذهب</button>
@@ -464,24 +461,24 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
     <!-- هيدر الأيام الماضية -->
     <div id="sh-hist" class="hide">
-      <h2>أسعار الأيام الماضية</h2>
+      <div class="chead"><h2>أسعار الأيام الماضية</h2><button type="button" class="cback page-back-btn">رجوع ←</button></div>
       <div class="seg" id="hMetal" style="margin-bottom:6px"><button data-m="gold" class="on">الذهب</button><button data-m="silver">الفضة</button></div>
     </div>
 
     <!-- هيدر المؤشر -->
     <div id="sh-index" class="hide">
-      <h2>مؤشر الأسعار</h2>
+      <div class="chead"><h2>مؤشر الأسعار</h2><button type="button" class="cback page-back-btn">رجوع ←</button></div>
       <div class="seg" id="iMetal" style="margin-bottom:6px"><button data-m="gold" class="on">الذهب</button><button data-m="silver">الفضة</button></div>
     </div>
 
     <!-- هيدر السبائك والجنيه الثابت -->
     <div id="sh-bars" class="hide">
-      <h2>سبائك وجنيهات الشركات</h2>
+      <div class="chead"><h2>سبائك وجنيهات الشركات</h2><button type="button" class="cback page-back-btn">رجوع ←</button></div>
     </div>
 
     <!-- هيدر أخبار الذهب لحظة بلحظة الثابت -->
     <div id="sh-news" class="hide">
-      <h2>أخبار الذهب لحظة بلحظة</h2>
+      <div class="chead"><h2>أخبار الذهب لحظة بلحظة</h2><button type="button" class="cback page-back-btn">رجوع ←</button></div>
     </div>
 
     <!-- هيدر الشارت المباشر الثابت -->
@@ -494,16 +491,15 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
     <!-- هيدر تواصل معنا الثابت -->
     <div id="sh-contact" class="hide">
-      <h2>تواصل معنا</h2>
+      <div class="chead"><h2>تواصل معنا</h2><button type="button" class="cback page-back-btn">رجوع ←</button></div>
     </div>
   </div>
 
   <div class="adslot" id="adTop" hidden></div>
 
-  <!-- الرئيسية (تظهر عند فتح التطبيق) -->
+  <!-- الرئيسية (بدون آخر تحديث/وقت/تاريخ وبدون عناصر الريال والدرهم والدولار والجنيه) -->
   <section id="p-home">
     <div class="home-wrap">
-      <!-- بطاقة أخبار الذهب لحظة بلحظة -->
       <button type="button" class="home-banner" id="homeNewsBanner" data-go="news">
         <div class="home-banner-badge" aria-hidden="true">
           <svg viewBox="0 0 64 64" width="52" height="52">
@@ -520,7 +516,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         </div>
       </button>
 
-      <!-- بطاقة عريضة: السبائك والجنيهات في الشركات -->
       <button type="button" class="home-wide-btn" data-go="bars">
         <div class="home-wide-art" aria-hidden="true">
           <svg viewBox="0 0 96 64" width="84" height="56">
@@ -536,9 +531,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         <span style="flex:1">السبائك والجنيهات في الشركات</span>
       </button>
 
-      <!-- شبكة الأيقونات -->
       <div class="home-grid" id="homeGrid">
-        <!-- أسعار الذهب -->
         <button type="button" class="home-tile" data-go="gold">
           <div class="home-tile-art" aria-hidden="true">
             <svg viewBox="0 0 80 60" width="68" height="52">
@@ -551,7 +544,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
           <span class="home-tile-lbl">أسعار الذهب</span>
         </button>
 
-        <!-- أسعار الفضة -->
         <button type="button" class="home-tile" data-go="silver">
           <div class="home-tile-art" aria-hidden="true">
             <svg viewBox="0 0 80 60" width="68" height="52">
@@ -564,21 +556,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
           <span class="home-tile-lbl">أسعار الفضة</span>
         </button>
 
-        <!-- أسعار الدولار والعملات -->
-        <button type="button" class="home-tile" data-go="fx">
-          <div class="home-tile-art" aria-hidden="true">
-            <svg viewBox="0 0 80 60" width="68" height="52">
-              <rect x="10" y="24" width="24" height="14" rx="2" fill="#86efac" stroke="#166534" stroke-width="1.7"/>
-              <circle cx="22" cy="31" r="4" fill="#bbf7d0" stroke="#166534" stroke-width="1.3"/>
-              <path d="M44 20c8 0 14 7 14 16 0 7-5 12-14 12s-14-5-14-12c0-9 6-16 14-16z" fill="#22c55e" stroke="#14532d" stroke-width="1.8"/>
-              <path d="M40 16h8l2 5H38z" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
-              <text x="44" y="39" text-anchor="middle" font-size="15" font-weight="800" fill="#fef08a">$</text>
-            </svg>
-          </div>
-          <span class="home-tile-lbl">أسعار الدولار والعملات</span>
-        </button>
-
-        <!-- حاسبة الزكاة -->
         <button type="button" class="home-tile" data-go="zakat">
           <div class="home-tile-art" aria-hidden="true">
             <svg viewBox="0 0 80 60" width="68" height="52">
@@ -595,7 +572,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
           <span class="home-tile-lbl">حاسبة الزكاة</span>
         </button>
 
-        <!-- حاسبة الذهب والعملات -->
         <button type="button" class="home-tile" data-go="calc">
           <div class="home-tile-art" aria-hidden="true">
             <svg viewBox="0 0 80 60" width="68" height="52">
@@ -607,7 +583,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
           <span class="home-tile-lbl">حاسبة الذهب والعملات</span>
         </button>
 
-        <!-- مدخراتي -->
         <button type="button" class="home-tile" data-go="savings">
           <div class="home-tile-art" aria-hidden="true">
             <svg viewBox="0 0 80 60" width="68" height="52">
@@ -619,15 +594,14 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
           <span class="home-tile-lbl">مدخراتي</span>
         </button>
 
-        <!-- تواصل معنا -->
-        <button type="button" class="home-tile" data-go="contact" style="grid-column:1/-1;min-height:108px;flex-direction:row;gap:14px">
-          <div class="home-tile-art" aria-hidden="true" style="width:56px;height:46px">
-            <svg viewBox="0 0 80 60" width="56" height="44">
+        <button type="button" class="home-tile" data-go="contact">
+          <div class="home-tile-art" aria-hidden="true">
+            <svg viewBox="0 0 80 60" width="68" height="52">
               <rect x="14" y="15" width="52" height="32" rx="7" fill="#fef08a" stroke="#7a5406" stroke-width="2"/>
               <path d="M16 18l24 17 24-17" fill="none" stroke="#7a5406" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
-          <span class="home-tile-lbl" style="font-size:18px">تواصل معنا</span>
+          <span class="home-tile-lbl">تواصل معنا</span>
         </button>
       </div>
     </div>
@@ -818,14 +792,14 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     <div class="zwarn">المحتوى للمعلومات والتحليل فقط وليس نصيحة استثمارية أو دعوة للشراء أو البيع. القرار قرارك وعلى مسؤوليتك.</div>
   </section>
 
-  <!-- صفحة الشارت المباشر المنفصلة (ذهب / فضة / دولار) -->
+  <!-- صفحة الشارت المباشر المنفصلة -->
   <section id="p-live" class="hide">
     <div class="chartbox" id="liveChartBox"><div class="cnote" style="padding:20px">جاري تحميل الشارت المباشر…</div></div>
     <div class="tvcopy"><a id="liveTvLink" href="https://www.tradingview.com/symbols/XAUUSD/" rel="noopener nofollow" target="_blank">شارت XAUUSD من TradingView</a></div>
     <div class="zwarn" id="liveNote">الشارت للعرض فقط ومصدره TradingView، وقد يختلف لحظيًا عن الأسعار المحلية أو البنكية. وليس نصيحة استثمارية.</div>
   </section>
 
-  <!-- تواصل معنا (صفحة منفصلة) -->
+  <!-- تواصل معنا -->
   <section id="p-contact" class="hide">
     <div class="panel">
       <form class="cform" id="cForm" novalidate>
@@ -881,12 +855,28 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   var OZ = 31.1035;
   var CFG = {defaultCurrency:'EGP',goldSellPremiumPct:0,goldSpreadPct:0.86,silverSellPremiumPct:0,silverSpreadPct:3.8,barFeePerGram:0,manual:{},refreshSeconds:300,liveWidgets:{gold:true,silver:true,fx:true}};
   var S = {cur:'EGP',tab:'home',metal:'gold',kind:'bar',weight:1,xau:null,xag:null,rates:null,ratesAt:0,at:0,silverAt:0,live:false};
-  var GOLD_BARS=[1,2.5,5,10,20,31.1,50,100,116.65,250,500,1000];
-  var SILVER_BARS=[1,5,10,15.55,31.1,50,100,250,500,1000];
   var $=function(i){return document.getElementById(i)};
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   var CUR_LABEL={EGP:'جنيه',SAR:'ريال',AED:'درهم',USD:'دولار'};
   var AED_PEG=3.6725;
+
+  var LAST_PAGE_KEY='dahabi_last_page';
+  function saveLastPage(page){
+    try{
+      if(!page||page==='home'){localStorage.removeItem(LAST_PAGE_KEY);return}
+      localStorage.setItem(LAST_PAGE_KEY,page);
+    }catch(e){}
+  }
+  function getSavedPage(){
+    try{
+      var p=localStorage.getItem(LAST_PAGE_KEY);
+      return (p&&p!=='home')?p:'';
+    }catch(e){return ''}
+  }
+  function goBackToHome(){
+    saveLastPage('home');
+    setTab('home');
+  }
 
   var PKG={'facebook.com':'com.facebook.katana','youtube.com':'com.google.android.youtube'};
   function appUrl(u){
@@ -912,6 +902,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     ['dfb','dyt'].forEach(function(id){
       var a=$(id);if(!a)return;
       a.addEventListener('click',function(e){
+        saveLastPage(S.tab);
         if(!a.__app||a.__app===a.__web)return;
         e.preventDefault();
         var web=a.__web;
@@ -1253,19 +1244,11 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(!p)return '';
     return '<span class="ts-val"><span class="ts-dt">'+esc(p.date)+'</span>'+(p.time?'<span class="ts-sep">·</span><span class="ts-tm">'+esc(p.time)+'</span>':'')+'</span>';
   }
-  function fmtStamp(ts,sourceTz){
-    var ms=parseSourceTimestamp(ts,sourceTz);
-    if(!ms)return '';
-    var dt=new Date(ms);if(isNaN(dt.getTime()))return '';
-    return formatInTz(dt,countryTimeZone());
-  }
   function renderStatus(){
-    var up=$('upd'),sup=$('supd'),hup=$('hupd');
+    var up=$('upd'),sup=$('supd');
     var sTs=S.silverAt||S.at;
-    if(!S.at&&!sTs){if(up)up.innerHTML='';if(sup)sup.innerHTML='';if(hup)hup.innerHTML='';return}
     if(up)up.innerHTML=S.at?('<span class="ts-line"><span>آخر تحديث الذهب:</span>'+renderDateTimeHtml(S.at)+'</span>'):'';
     if(sup)sup.innerHTML=sTs?('<span class="ts-line"><span>آخر تحديث الفضة:</span>'+renderDateTimeHtml(sTs)+'</span>'):'';
-    if(hup)hup.innerHTML=S.at?('<span class="ts-line"><span>آخر تحديث:</span>'+renderDateTimeHtml(S.at)+'</span>'):'';
   }
 
   document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});
@@ -1310,7 +1293,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     });
   }
   function syncCurVisibility(t){
-    var hideCur=(t==='news'||t==='contact'||t==='live'||t==='fx');
+    var hideCur=(t==='home'||t==='news'||t==='contact'||t==='live'||t==='fx');
     var cb=$('curBox');
     if(!cb)return;
     cb.classList.toggle('hide',hideCur);
@@ -1337,7 +1320,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     NEWS.view=(t==='news');
     if(t==='news'){loadNews();ls('newsSeen',newsLatest());updDot()}
     window.scrollTo(0,0);
-    ls('tab',t==='live'?(LIVE_RETURN[LIVE_STATE.kind]||'gold'):t);
+    saveLastPage(t);
     if(!fromPop){
       try{
         if(t==='live'&&prevTab!=='live'){history.pushState({dahabiTab:'live',liveKind:LIVE_STATE.kind},'','#live')}
@@ -1350,6 +1333,10 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var dest=btn.getAttribute('data-go');if(dest)setTab(dest);
   });
   if($('homeNewsBanner'))$('homeNewsBanner').addEventListener('click',function(){setTab('news')});
+
+  Array.prototype.forEach.call(document.querySelectorAll('.page-back-btn'),function(btn){
+    btn.addEventListener('click',goBackToHome);
+  });
 
   function saveUi(){ls('ui',{m:S.metal,k:S.kind,w:S.weight,f:FX.cur})}
   function renderCurDropdown(){
@@ -2038,7 +2025,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       c.appendChild(h);
       if(n.text){var b=document.createElement('div');b.className='nb';richRender(n.text,b);c.appendChild(b)}
       if(n.link&&/^https?:\/\//i.test(String(n.link))){
-        var a=document.createElement('a');a.href=String(n.link);a.target='_blank';a.rel='noopener noreferrer';a.textContent='شاهد التفاصيل';c.appendChild(a);
+        var a=document.createElement('a');a.href=String(n.link);a.target='_blank';a.rel='noopener noreferrer';a.textContent='شاهد التفاصيل';
+        a.addEventListener('click',function(){saveLastPage(S.tab)});
+        c.appendChild(a);
       }
       var x=document.createElement('button');x.type='button';x.className='nclose';x.textContent='إغلاق الخبر ✕';
       x.addEventListener('click',function(){c.open=false;if(h.scrollIntoView)h.scrollIntoView({block:'nearest',behavior:'smooth'})});
@@ -2087,8 +2076,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     setTab(target);
   });
   $('dmNews').addEventListener('click',function(){closeDrawer();setTab('news')});
-  function returnFromLive(){if(S.tab==='live')setTab(LIVE_RETURN[LIVE_STATE.kind]||'gold')}
-  if($('liveBack'))$('liveBack').addEventListener('click',returnFromLive);
+  if($('liveBack'))$('liveBack').addEventListener('click',goBackToHome);
   Array.prototype.forEach.call(document.querySelectorAll('[data-live]'),function(btn){
     btn.addEventListener('click',function(){
       var k=btn.getAttribute('data-live');
@@ -2098,14 +2086,12 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     });
   });
   window.addEventListener('popstate',function(){
-    if(S.tab==='live'){setTab(LIVE_RETURN[LIVE_STATE.kind]||'gold',true);return}
-    var h=(location.hash||'').replace('#','');
-    if(h&&TABS.indexOf(h)>=0)setTab(h,true);
+    if(S.tab!=='home'){goBackToHome();return}
   });
   if(NATIVE&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App&&Capacitor.Plugins.App.addListener){
     Capacitor.Plugins.App.addListener('backButton',function(){
       if($('drawer').classList.contains('on')){closeDrawer();return}
-      if(S.tab==='live'){returnFromLive();return}
+      if(S.tab!=='home'){goBackToHome();return}
     });
   }
   $('dmContact').addEventListener('click',function(){closeDrawer();setTab('contact')});
@@ -2153,7 +2139,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       var sec=$(map[k]);
       if(sec)sec.classList.toggle('hide',!liveWidgetEnabled(k));
     });
-    if(S.tab==='live'&&!liveWidgetEnabled(LIVE_STATE.kind))returnFromLive();
+    if(S.tab==='live'&&!liveWidgetEnabled(LIVE_STATE.kind))goBackToHome();
   }
   var WIDGET_META={
     gold:{title:'ذهب مباشر',symbol:'OANDA:XAUUSD',tvUrl:'https://www.tradingview.com/symbols/XAUUSD/',tvLabel:'شارت XAUUSD من TradingView',note:'الشارت للعرض فقط ومصدره TradingView، وسعره بالدولار للأونصة العالمية، فممكن يختلف عن أسعار الذهب المصري في التطبيق. وليس نصيحة استثمارية.'},
@@ -2308,6 +2294,12 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     else if(d.type==='dahabi:sync'||d.action==='sync')window.__DAHABI_SYNC__(d.target||d.kind||'');
   });
 
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){saveLastPage(S.tab)}
+    else{refresh()}
+  });
+  window.addEventListener('pagehide',function(){saveLastPage(S.tab)});
+
   var c=ls('cache');
   if(c){S.xau=c.xau;S.xag=c.xag;S.rates=c.rates;S.ratesAt=c.ratesAt||0;S.at=c.at||0;S.silverAt=c.silverAt||c.at||0}
   bindSocial();
@@ -2318,7 +2310,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   var ui=ls('ui');
   if(ui){if(ui.m==='gold'||ui.m==='silver')S.metal=ui.m;if(ui.k==='bar'||ui.k==='pound')S.kind=ui.k;if(ui.w>0)S.weight=ui.w;if(ui.f&&FXN[ui.f])FX.cur=ui.f}
   render();
-  var initTab=(location.hash||'').replace('#','')||'home';
+  var savedPage=getSavedPage();
+  var hashTab=(location.hash||'').replace('#','');
+  var initTab=savedPage||(hashTab&&TABS.indexOf(hashTab)>=0?hashTab:'home');
   if(initTab==='chart')initTab='gold';
   setTab(initTab);
 
@@ -2391,7 +2385,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   loadHistory();setInterval(loadHistory,15*60*1000);
   refresh();
   setInterval(function(){refresh()},Math.max(30,CFG.refreshSeconds)*1000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
 
   if(!NATIVE&&'serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
     navigator.serviceWorker.register('sw.js').catch(function(){});
