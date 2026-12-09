@@ -829,7 +829,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
         });
       }
       var u=mp(M,'usdEgp'),pUsd;
-      if(u&&u.ok!==false){
+      if(u){   // نستخدم آخر سعر معروف حتى لو آخر محاولة تحديث فشلت (زي الذهب)
         S.rates={EGP:u.price,SAR:3.75,AED:AED_PEG};
         S.ratesAt=Date.parse(u.at||u.checked)||ghUpdatedAt||Date.now();
         pUsd=Promise.resolve();
