@@ -28,7 +28,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .tabs{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:999px;margin-bottom:12px}
 .tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:11px 6px;border-radius:999px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .tabs button.on{background:var(--gold);color:#1a1405;box-shadow:0 0 14px rgba(242,191,42,.35)}
-.status{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:700;color:var(--ink);margin:2px 2px 10px;gap:8px}#upd,#supd,#fxNote{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--ink);font-size:13px;font-weight:700;letter-spacing:.2px}#upd:empty,#supd:empty,#fxNote:empty{display:none}#goldRows .trow{cursor:pointer}
+.status{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:700;color:var(--ink);margin:2px 2px 10px;gap:8px}#upd,#supd,#fxNote{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--ink);font-size:13px;font-weight:700;letter-spacing:.2px}#upd:empty,#supd:empty,#fxNote:empty{display:none}#goldRows .trow,#silverRows .trow{cursor:pointer}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-inline-end:5px}
 .dot.live{background:var(--up)}.dot.stale{background:var(--gold)}.dot.off{background:var(--down)}
 h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
@@ -570,7 +570,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   'use strict';
   var OZ = 31.1035;
   var CFG = {defaultCurrency:'EGP',goldSellPremiumPct:0,goldSpreadPct:0.86,silverSellPremiumPct:0,silverSpreadPct:3.8,barFeePerGram:0,manual:{},refreshSeconds:300,liveWidgets:{gold:true,silver:true,fx:true}};
-  var S = {cur:'EGP',tab:'gold',metal:'gold',kind:'bar',weight:1,heroKarat:21,xau:null,xag:null,rates:null,ratesAt:0,at:0,silverAt:0,live:false};
+  var S = {cur:'EGP',tab:'gold',metal:'gold',kind:'bar',weight:1,heroKarat:21,silverHeroKarat:999,xau:null,xag:null,rates:null,ratesAt:0,at:0,silverAt:0,live:false};
   var GOLD_BARS=[1,2.5,5,10,20,31.1,50,100,116.65,250,500,1000];
   var SILVER_BARS=[1,5,10,15.55,31.1,50,100,250,500,1000];
   var $=function(i){return document.getElementById(i)};
@@ -803,8 +803,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(o==null||Math.abs(o-v)<1e-9)return '';
     return v>o?' fl-up':' fl-dn';
   }
-  function row(label,buy,sell,hl,fl,dk){
-    return '<div class="trow'+(hl?' hl':'')+(fl||'')+'"'+(dk?' data-gk="'+dk+'"':'')+'><span class="k">'+label+'</span><span class="num">'+fmt(buy)+'</span><span class="num">'+fmt(sell)+'</span></div>';
+  function row(label,buy,sell,hl,fl,dk,attr){
+    return '<div class="trow'+(hl?' hl':'')+(fl||'')+'"'+(dk?' '+(attr||'data-gk')+'="'+dk+'"':'')+'><span class="k">'+label+'</span><span class="num">'+fmt(buy)+'</span><span class="num">'+fmt(sell)+'</span></div>';
   }
   function render(){
     var g=gold24Sell(),gb=gold24Buy();
@@ -825,7 +825,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
     var sr='';
     [[999,1000],[925,925],[800,800]].forEach(function(a){
-      sr+=row('عيار '+a[0],mul(sb,a[1]/1000),mul(s,a[1]/1000),a[0]===999,flashCls('s'+a[0]+S.cur,mul(s,a[1]/1000)));
+      sr+=row('عيار '+a[0],mul(sb,a[1]/1000),mul(s,a[1]/1000),S.silverHeroKarat===a[0],flashCls('s'+a[0]+S.cur,mul(s,a[1]/1000)),a[0],'data-sk');
     });
     $('silverRows').innerHTML=sr;
     $('sPound').textContent=fmt(mul(s,8),0)+' '+u;
@@ -1087,6 +1087,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(!e.target.closest('.cdd'))closeAllDropdowns();
   });
   $('goldRows').addEventListener('click',function(e){var r=e.target.closest('[data-gk]');if(!r)return;var k=+r.getAttribute('data-gk');if(!k||S.heroKarat===k)return;S.heroKarat=k;render()});
+  $('silverRows').addEventListener('click',function(e){var r=e.target.closest('[data-sk]');if(!r)return;var k=+r.getAttribute('data-sk');if(!k||S.silverHeroKarat===k)return;S.silverHeroKarat=k;render()});
   $('bKind').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;BL.kind=k;blSave();renderBars()});
   $('bCo').addEventListener('change',function(){BL.co=this.value;blSave();renderBars()});
   $('bW').addEventListener('change',function(){BL.w[BL.kind]=parseFloat(this.value);blSave();renderBars()});
@@ -1549,8 +1550,10 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   }
   function renderHero(metal){
     var pre=metal==='gold'?'g':'s',el=$(pre+'HeroVal');if(!el)return;
-    var kRatio=metal==='gold'?(S.heroKarat/24):1;
+    var sDiv=S.silverHeroKarat===999?1000:S.silverHeroKarat;
+    var kRatio=metal==='gold'?(S.heroKarat/24):(sDiv/1000);
     if(metal==='gold'&&$('gHeroLbl'))$('gHeroLbl').textContent='عيار '+S.heroKarat+' · سعر البيع للجرام';
+    if(metal==='silver'&&$('sHeroLbl'))$('sHeroLbl').textContent='عيار '+S.silverHeroKarat+' · سعر البيع للجرام';
     var baseP=metal==='gold'?gold24Sell():silverSell(),u=CUR_LABEL[S.cur];
     var p=baseP==null?null:baseP*kRatio;
     el.textContent=p==null?'—':fmt(p,metal==='gold'?0:2)+' '+u;
