@@ -28,7 +28,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .tabs{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:999px;margin-bottom:12px}
 .tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:11px 6px;border-radius:999px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .tabs button.on{background:var(--gold);color:#1a1405;box-shadow:0 0 14px rgba(242,191,42,.35)}
-.status{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin:2px 2px 10px;gap:8px}
+.status{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:700;color:var(--ink);margin:2px 2px 10px;gap:8px}#upd,#supd,#fxNote{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--ink);font-size:13px;font-weight:700;letter-spacing:.2px}#upd:empty,#supd:empty,#fxNote:empty{display:none}#goldRows .trow{cursor:pointer}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-inline-end:5px}
 .dot.live{background:var(--up)}.dot.stale{background:var(--gold)}.dot.off{background:var(--down)}
 h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
@@ -400,7 +400,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
   <!-- الذهب -->
   <section id="p-gold">
-    <div class="hero" id="gHero"><div class="h1"><span id="gHeroLbl">عيار ٢٤ · سعر البيع للجرام</span><span id="gHeroChg"></span></div><div class="hbig" id="gHeroVal">—</div><div class="hsub" id="gHeroSub"></div><div id="gHeroSpark"></div></div>
+    <div class="hero" id="gHero"><div class="h1"><span id="gHeroLbl">عيار ٢١ · سعر البيع للجرام</span><span id="gHeroChg"></span></div><div class="hbig" id="gHeroVal">—</div><div class="hsub" id="gHeroSub"></div><div id="gHeroSpark"></div></div>
     <div class="thead"><span>العيار</span><span class="num">شراء</span><span class="num">بيع</span></div>
     <div id="goldRows"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     <div class="cards" style="margin-top:6px">
@@ -570,7 +570,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   'use strict';
   var OZ = 31.1035;
   var CFG = {defaultCurrency:'EGP',goldSellPremiumPct:0,goldSpreadPct:0.86,silverSellPremiumPct:0,silverSpreadPct:3.8,barFeePerGram:0,manual:{},refreshSeconds:300,liveWidgets:{gold:true,silver:true,fx:true}};
-  var S = {cur:'EGP',tab:'gold',metal:'gold',kind:'bar',weight:1,xau:null,xag:null,rates:null,ratesAt:0,at:0,silverAt:0,live:false};
+  var S = {cur:'EGP',tab:'gold',metal:'gold',kind:'bar',weight:1,heroKarat:21,xau:null,xag:null,rates:null,ratesAt:0,at:0,silverAt:0,live:false};
   var GOLD_BARS=[1,2.5,5,10,20,31.1,50,100,116.65,250,500,1000];
   var SILVER_BARS=[1,5,10,15.55,31.1,50,100,250,500,1000];
   var $=function(i){return document.getElementById(i)};
@@ -803,8 +803,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(o==null||Math.abs(o-v)<1e-9)return '';
     return v>o?' fl-up':' fl-dn';
   }
-  function row(label,buy,sell,hl,fl){
-    return '<div class="trow'+(hl?' hl':'')+(fl||'')+'"><span class="k">'+label+'</span><span class="num">'+fmt(buy)+'</span><span class="num">'+fmt(sell)+'</span></div>';
+  function row(label,buy,sell,hl,fl,dk){
+    return '<div class="trow'+(hl?' hl':'')+(fl||'')+'"'+(dk?' data-gk="'+dk+'"':'')+'><span class="k">'+label+'</span><span class="num">'+fmt(buy)+'</span><span class="num">'+fmt(sell)+'</span></div>';
   }
   function render(){
     var g=gold24Sell(),gb=gold24Buy();
@@ -814,8 +814,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     $('sTitle').textContent='متوسط أسعار الفضة الاسترشادي '+place();
 
     var gr='';
-    [[24,0],[21,1],[18,0],[14,0]].forEach(function(a){
-      var k=a[0];gr+=row('عيار '+k,mul(gb,k/24),mul(g,k/24),a[1],flashCls('g'+k+S.cur,mul(g,k/24)));
+    [24,21,18,14].forEach(function(k){
+      gr+=row('عيار '+k,mul(gb,k/24),mul(g,k/24),S.heroKarat===k,flashCls('g'+k+S.cur,mul(g,k/24)),k);
     });
     $('goldRows').innerHTML=gr;
     $('gPound').textContent=fmt(mul(g,8*21/24),0)+' '+u;
@@ -1086,6 +1086,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   document.addEventListener('click',function(e){
     if(!e.target.closest('.cdd'))closeAllDropdowns();
   });
+  $('goldRows').addEventListener('click',function(e){var r=e.target.closest('[data-gk]');if(!r)return;var k=+r.getAttribute('data-gk');if(!k||S.heroKarat===k)return;S.heroKarat=k;render()});
   $('bKind').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;BL.kind=k;blSave();renderBars()});
   $('bCo').addEventListener('change',function(){BL.co=this.value;blSave();renderBars()});
   $('bW').addEventListener('change',function(){BL.w[BL.kind]=parseFloat(this.value);blSave();renderBars()});
@@ -1548,10 +1549,13 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   }
   function renderHero(metal){
     var pre=metal==='gold'?'g':'s',el=$(pre+'HeroVal');if(!el)return;
-    var p=metal==='gold'?gold24Sell():silverSell(),u=CUR_LABEL[S.cur];
+    var kRatio=metal==='gold'?(S.heroKarat/24):1;
+    if(metal==='gold'&&$('gHeroLbl'))$('gHeroLbl').textContent='عيار '+S.heroKarat+' · سعر البيع للجرام';
+    var baseP=metal==='gold'?gold24Sell():silverSell(),u=CUR_LABEL[S.cur];
+    var p=baseP==null?null:baseP*kRatio;
     el.textContent=p==null?'—':fmt(p,metal==='gold'?0:2)+' '+u;
     var ser=histSeries(),pts=[],i;
-    for(i=Math.max(0,ser.length-8);i<ser.length;i++){var v=hPrice(metal,ser[i],false);if(v>0)pts.push(v)}
+    for(i=Math.max(0,ser.length-8);i<ser.length;i++){var v=hPrice(metal,ser[i],false);if(v>0)pts.push(v*kRatio)}
     var ok=pts.length>=2;
     $(pre+'HeroChg').innerHTML=ok?chgHtml(pts[pts.length-1],pts[pts.length-2]):'';
     $(pre+'HeroSub').textContent=ok?'التغيّر مقارنة بالأمس':'';
