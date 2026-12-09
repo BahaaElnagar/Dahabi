@@ -33,6 +33,13 @@ function usdOpen(now) {
   return m >= 7 * 60 && m <= 16 * 60;
 }
 
+// أسعار البنوك (دليلك): الأحد–الخميس 07:00–19:00 بتوقيت القاهرة
+function banksOpen(now) {
+  const { wd, m } = parts(now, 'Africa/Cairo');
+  if (wd === 4 || wd === 5) return false;
+  return m >= 7 * 60 && m <= 19 * 60;
+}
+
 // ---------- جلب الأسعار ----------
 async function getJson(url, ms = 20000) {
   const r = await fetch(url, { headers: { 'User-Agent': 'dahabi-worker', Accept: 'application/json' }, signal: AbortSignal.timeout(ms) });
@@ -94,7 +101,119 @@ async function updateMarket(env, force, now = new Date()) {
     data[k] = next;
   }
   await env.PRICES.put('market', JSON.stringify({ fetchedAt: stamp, ...data }));
+  if (okCount) await recordHistory(env, data, now).catch(e => console.log('history error', e.message));
   return { updated: want, ok: okCount };
+}
+
+// ---------- سجل الأيام الماضية (history) ----------
+const HISTORY_DAYS = 400;
+const cairoDay = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(d);
+function trimHistory(days) {
+  const keys = Object.keys(days).sort();
+  for (const k of keys.slice(0, Math.max(0, keys.length - HISTORY_DAYS))) delete days[k];
+  return days;
+}
+async function recordHistory(env, data, now) {
+  const hist = (await env.PRICES.get('history', 'json')) || { days: {} };
+  const days = hist.days && typeof hist.days === 'object' ? hist.days : {};
+  const day = cairoDay(now);
+  const cur = { ...(days[day] || {}) };
+  const set = (k, v) => { if (typeof v === 'number' && v > 0) cur[k] = +v.toFixed(4); };
+  set('xau', data.xau && data.xau.price);
+  set('xag', data.xag && data.xag.price);
+  set('usd', data.usdEgp && data.usdEgp.price);
+  if (JSON.stringify(cur) === JSON.stringify(days[day] || {})) return;
+  days[day] = cur;
+  await env.PRICES.put('history', JSON.stringify({ updatedAt: now.toISOString().slice(0, 16) + 'Z', days: trimHistory(days) }));
+}
+// تعبئة التاريخ القديم مرة واحدة من Twelve Data (الأيام الموجودة مسبقًا لا تُستبدل)
+async function backfillHistory(env, count = 365) {
+  if (!env.TWELVE_KEY) throw new Error('TWELVE_KEY غير مضبوط');
+  const n = Math.min(Math.max(parseInt(count, 10) || 365, 5), 400);
+  const map = { 'XAU/USD': 'xau', 'XAG/USD': 'xag', 'USD/EGP': 'usd' };
+  const hist = (await env.PRICES.get('history', 'json')) || { days: {} };
+  const days = hist.days && typeof hist.days === 'object' ? hist.days : {};
+  const report = {};
+  for (const [sym, key] of Object.entries(map)) {
+    try {
+      const j = await getJson(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=1day&outputsize=${n}&apikey=${env.TWELVE_KEY}`, 30000);
+      if (!Array.isArray(j.values)) throw new Error(j.message || 'رد غير متوقع');
+      let added = 0;
+      for (const v of j.values) {
+        const d = String(v.datetime || '').slice(0, 10), c = parseFloat(v.close);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !(c > 0)) continue;
+        const e = (days[d] ||= {});
+        if (e[key] == null) { e[key] = +c.toFixed(4); added++; }
+      }
+      report[key] = { ok: true, added };
+    } catch (e) { report[key] = { ok: false, error: String(e.message || e) }; }
+  }
+  // الفضة: لو الخطة رفضت XAG/USD، نستنتجها من نسبة الذهب/الفضة (XAU/XAG) وسعر الذهب المحفوظ لنفس اليوم
+  if (report.xag && !report.xag.ok) {
+    const first = report.xag.error;
+    try {
+      const j = await getJson(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent('XAU/XAG')}&interval=1day&outputsize=${n}&apikey=${env.TWELVE_KEY}`, 30000);
+      if (!Array.isArray(j.values)) throw new Error(j.message || 'رد غير متوقع');
+      let added = 0;
+      for (const v of j.values) {
+        const d = String(v.datetime || '').slice(0, 10), ratio = parseFloat(v.close), e = days[d];
+        if (!e || !(ratio > 0) || !(e.xau > 0) || e.xag != null) continue;
+        e.xag = +(e.xau / ratio).toFixed(4); added++;
+      }
+      report.xag = { ok: true, added, via: 'XAU/XAG (محسوبة من نسبة الذهب للفضة)' };
+    } catch (e2) { report.xag = { ok: false, error: first + ' | XAU/XAG: ' + String(e2.message || e2) }; }
+  }
+  await env.PRICES.put('history', JSON.stringify({ updatedAt: new Date().toISOString().slice(0, 16) + 'Z', days: trimHistory(days) }));
+  return { days: Object.keys(days).length, report };
+}
+
+// ---------- سبائك وعملات الشركات (مصنعية وكاش باك) ----------
+const BULLION_COMPANIES = ['btc', 'salima', 'swiss', 'sam', 'goldera', 'gala', 'mb', 'ajyal'];
+const BULLION_KINDS = ['bars', 'coins'];
+const okNum = v => typeof v === 'number' && isFinite(v) && v >= 0 && v < 1e5;
+// يقبل { companies: { id: { bars|coins: { "<الوزن>"|"def": { m, c } } } } } ويرجّع نسخة نظيفة
+function cleanBullion(src) {
+  const out = {};
+  const cs = src && typeof src.companies === 'object' && src.companies ? src.companies : {};
+  for (const id of BULLION_COMPANIES) {
+    const co = cs[id]; if (!co || typeof co !== 'object') continue;
+    for (const kind of BULLION_KINDS) {
+      const tbl = co[kind]; if (!tbl || typeof tbl !== 'object') continue;
+      for (const [w, v] of Object.entries(tbl)) {
+        if (!(w === 'def' || /^\d{1,4}(\.\d{1,2})?$/.test(w)) || !v || typeof v !== 'object') continue;
+        const e = {};
+        if (okNum(v.m)) e.m = +v.m;
+        if (okNum(v.c)) e.c = +v.c;
+        if (Object.keys(e).length) (((out[id] ||= {})[kind] ||= {})[w] = e);
+      }
+    }
+  }
+  return out;
+}
+// المصدر الخارجي (اختياري): BULLION_FEED_URL يشير لـ JSON بنفس الشكل أعلاه ومصرّح باستخدامه. لو غير مضبوط لا يحدث أي سحب.
+async function updateBullion(env) {
+  const url = (env.BULLION_FEED_URL || '').trim();
+  if (!url) return { skipped: true, reason: 'BULLION_FEED_URL غير مضبوط' };
+  const j = await getJson(url, 25000);
+  const companies = cleanBullion(j);
+  if (!Object.keys(companies).length) throw new Error('المصدر لا يحتوي بيانات صالحة');
+  await env.PRICES.put('bullion:feed', JSON.stringify({ fetchedAt: new Date().toISOString().slice(0, 16) + 'Z', companies }));
+  return { companies: Object.keys(companies).length };
+}
+// الرد العام: المصدر الخارجي (إن وُجد) ثم القيم اليدوية فوقه
+async function bullionPublic(env) {
+  const man = (await env.PRICES.get('store:bullion', 'json')) || {};
+  const feed = (await env.PRICES.get('bullion:feed', 'json')) || {};
+  const m = cleanBullion(man.data || {}), f = cleanBullion(feed);
+  const merged = {};
+  for (const layer of [f, m]) {
+    for (const [id, co] of Object.entries(layer)) for (const [kind, tbl] of Object.entries(co)) for (const [w, v] of Object.entries(tbl)) {
+      const t = (((merged[id] ||= {})[kind] ||= {}));
+      t[w] = { ...(t[w] || {}), ...v };
+    }
+  }
+  const manAt = man.data && man.data.updatedAt, feedAt = feed.fetchedAt;
+  return { updatedAt: [manAt, feedAt].filter(Boolean).sort().pop() || null, sources: { manual: manAt || null, feed: feedAt || null }, companies: merged };
 }
 
 // ---------- البنوك (دليلك) ----------
@@ -145,7 +264,7 @@ function isoMin(v) {
 }
 
 async function updateBanks(env, force, now = new Date()) {
-  if (!force && !usdOpen(now)) return { skipped: true };
+  if (!force && !banksOpen(now)) return { skipped: true };
   const feed = await getJson((env.DALEELAK_FEED_URL || DEFAULT_FEED).trim(), 30000);
   const nowIso = now.toISOString().slice(0, 16) + 'Z';
   const feedUpdated = isoMin(feed.generatedAt);
@@ -191,9 +310,20 @@ async function updateBanks(env, force, now = new Date()) {
       dayOpen[slug][code] = sanePrice(kept) ? kept : (oldSell != null ? oldSell : now_);
     }
   }
+  // إغلاق اليوم السابق (آخر سعر بيع متخزّن قبل بداية اليوم الجديد بتوقيت القاهرة) = مرجع الأسهم الخضراء والحمراء
+  let prevClose = {};
+  if (prev.dayKey === today) {
+    if (prev.prevClose && typeof prev.prevClose === 'object') prevClose = prev.prevClose;
+  } else if (prev.banks && typeof prev.banks === 'object') {
+    for (const [slug, info] of Object.entries(prev.banks)) {
+      for (const [code, pair] of Object.entries((info && info.rates) || {})) {
+        if (Array.isArray(pair) && sanePrice(pair[1])) (prevClose[slug] ||= {})[code] = pair[1];
+      }
+    }
+  }
   await env.PRICES.put('banks', JSON.stringify({
     source: 'daleelak', creditUrl: 'https://getdaleelak.com/',
-    updatedAt: feedUpdated || nowIso, fetchedAt: nowIso, dayKey: today, dayOpen, currenciesMeta: meta, banks,
+    updatedAt: feedUpdated || nowIso, fetchedAt: nowIso, dayKey: today, dayOpen, prevClose, currenciesMeta: meta, banks,
   }));
   return { banks: Object.keys(banks).length };
 }
@@ -219,43 +349,137 @@ function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 }
 
+function isAdmin(request, env) {
+  if (!env.ADMIN_TOKEN) return false;
+  const auth = request.headers.get('Authorization') || '';
+  const tok = request.headers.get('X-Admin-Token') || '';
+  return auth === 'Bearer ' + env.ADMIN_TOKEN || tok === env.ADMIN_TOKEN;
+}
+async function readStore(env, name) {
+  const v = await env.PRICES.get('store:' + name, 'json');
+  return v && typeof v === 'object' ? { rev: Number(v.rev) || 0, data: v.data || {} } : { rev: 0, data: {} };
+}
+async function serveStore(request, ctx, env, name) {
+  const cache = caches.default;
+  const cacheKey = new Request(new URL('/' + name + '.json', request.url).toString());
+  const hit = await cache.match(cacheKey);
+  if (hit) return withCors(hit);
+  const st = await readStore(env, name);
+  if (st.rev === 0) return json({ ok: false, error: 'empty' }, 404);
+  const resp = new Response(JSON.stringify(st.data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' } });
+  ctx.waitUntil(cache.put(cacheKey, resp.clone()));
+  return withCors(resp);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (request.method === 'GET' && url.pathname === '/market.json') return serve(request, ctx, env, 'market');
     if (request.method === 'GET' && url.pathname === '/bank-rates.json') return serve(request, ctx, env, 'banks');
+    if (request.method === 'GET' && url.pathname === '/history.json') return serve(request, ctx, env, 'history');
+    if (request.method === 'GET' && url.pathname === '/bullion.json') {
+      const cache = caches.default, ck = new Request(new URL('/bullion.json', request.url).toString());
+      const hit = await cache.match(ck);
+      if (hit) return withCors(hit);
+      const resp = new Response(JSON.stringify(await bullionPublic(env)), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${CACHE_SECONDS}` } });
+      ctx.waitUntil(cache.put(ck, resp.clone()));
+      return withCors(resp);
+    }
+    if (request.method === 'POST' && url.pathname === '/admin/backfill') {
+      if (!isAdmin(request, env)) return json({ ok: false, error: 'unauthorized' }, 401);
+      let b = {};
+      try { b = await request.json(); } catch (e) { /* body اختياري */ }
+      try { return json({ ok: true, ...(await backfillHistory(env, b && b.count)) }); }
+      catch (e) { return json({ ok: false, error: String(e.message || e) }, 500); }
+    }
+
+    // ---------- الإعدادات والأخبار (config.json / news.json) داخل KV ----------
+    const STORES = { '/config.json': 'config', '/news.json': 'news', '/admin/config': 'config', '/admin/news': 'news', '/admin/bullion': 'bullion' };
+    const storeName = STORES[url.pathname];
+    if (storeName && request.method === 'GET' && url.pathname.startsWith('/admin/')) {
+      if (!isAdmin(request, env)) return json({ ok: false, error: 'unauthorized' }, 401);
+      const st = await readStore(env, storeName);
+      return json({ ok: true, rev: st.rev, data: st.data, empty: st.rev === 0 });
+    }
+    if (storeName && request.method === 'GET') return serveStore(request, ctx, env, storeName);
+    if (storeName && request.method === 'POST' && url.pathname.startsWith('/admin/')) {
+      if (!isAdmin(request, env)) return json({ ok: false, error: 'unauthorized' }, 401);
+      let body;
+      try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'bad json' }, 400); }
+      const data = body && body.data;
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return json({ ok: false, error: 'data must be an object' }, 400);
+      if (storeName === 'news' && !Array.isArray(data.items)) return json({ ok: false, error: 'news needs items array' }, 400);
+      if (storeName === 'bullion' && (!data.companies || typeof data.companies !== 'object')) return json({ ok: false, error: 'bullion needs companies object' }, 400);
+      const text = JSON.stringify(data);
+      if (text.length > 400000) return json({ ok: false, error: 'too large' }, 413);
+      const cur = await readStore(env, storeName);
+      if (Number(body.rev) !== cur.rev) return json({ ok: false, error: 'conflict', rev: cur.rev }, 409);
+      const rev = cur.rev + 1;
+      await env.PRICES.put('store:' + storeName, JSON.stringify({ rev, data }));
+      await caches.default.delete(new Request(new URL('/' + storeName + '.json', request.url).toString()));
+      return json({ ok: true, rev });
+    }
+
+    // ---------- إرسال تنبيه (OneSignal) ----------
+    if (request.method === 'POST' && url.pathname === '/admin/notify') {
+      if (!isAdmin(request, env)) return json({ ok: false, error: 'unauthorized' }, 401);
+      if (!env.ONESIGNAL_APP_ID || !env.ONESIGNAL_API_KEY) return json({ ok: false, error: 'ONESIGNAL_APP_ID أو ONESIGNAL_API_KEY غير مضبوطين في Secrets' }, 500);
+      let b;
+      try { b = await request.json(); } catch (e) { return json({ ok: false, error: 'bad json' }, 400); }
+      const title = String(b.title || '').trim(), msg = String(b.message || '').trim(), link = String(b.url || '').trim();
+      if (!title || !msg) return json({ ok: false, error: 'العنوان والنص مطلوبين' }, 400);
+      if (title.length > 80 || msg.length > 300) return json({ ok: false, error: 'العنوان أو النص أطول من المسموح' }, 400);
+      if (link && !/^https?:\/\//i.test(link)) return json({ ok: false, error: 'الرابط لازم يبدأ بـ https://' }, 400);
+      const last = Number(await env.PRICES.get('notify:last')) || 0;
+      if (Date.now() - last < 30000) return json({ ok: false, error: 'استنى 30 ثانية قبل تنبيه تاني' }, 429);
+      await env.PRICES.put('notify:last', String(Date.now()), { expirationTtl: 120 });
+      const payload = {
+        app_id: env.ONESIGNAL_APP_ID, target_channel: 'push', included_segments: ['Subscribed Users'],
+        headings: { en: title, ar: title }, contents: { en: msg, ar: msg },
+      };
+      if (link) payload.url = link;
+      try {
+        const r = await fetch('https://api.onesignal.com/notifications', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=utf-8', Authorization: 'Key ' + env.ONESIGNAL_API_KEY },
+          body: JSON.stringify(payload), signal: AbortSignal.timeout(30000),
+        });
+        const res = await r.json().catch(() => ({}));
+        if (!r.ok || res.errors) return json({ ok: false, error: 'OneSignal: ' + JSON.stringify(res.errors || res).slice(0, 300) }, 502);
+        return json({ ok: true, id: res.id || null, recipients: res.recipients ?? null });
+      } catch (e) { return json({ ok: false, error: 'فشل الاتصال بـ OneSignal: ' + (e.message || e) }, 502); }
+    }
 
     // تحديث يدوي من لوحة التحكم (POST). المسارات: /refresh/market و /refresh/rates (أو /refresh/banks) و /refresh و /admin/trigger
     // الصلاحية: Authorization: Bearer <ADMIN_TOKEN> أو X-Admin-Token. وممكن ?kind=market|banks أو {"scope":"market|banks|all"} في الجسم.
-    const manual = /^\/(refresh(\/(market|rates|banks))?|admin\/trigger)$/.exec(url.pathname);
+    const manual = /^\/(refresh(\/(market|rates|banks|bullion))?|admin\/trigger)$/.exec(url.pathname);
     if (request.method === 'POST' && manual) {
-      const auth = request.headers.get('Authorization') || '';
-      const tok = request.headers.get('X-Admin-Token') || '';
-      const okAuth = env.ADMIN_TOKEN && (auth === 'Bearer ' + env.ADMIN_TOKEN || tok === env.ADMIN_TOKEN);
-      if (!okAuth) return json({ ok: false, error: 'unauthorized' }, 401);
+      if (!isAdmin(request, env)) return json({ ok: false, error: 'unauthorized' }, 401);
       let body = {};
       try { body = await request.json(); } catch (e) { body = {}; }
       let kind = manual[3] || url.searchParams.get('kind') || (body && body.scope) || 'all';
       if (kind === 'rates') kind = 'banks';
-      if (!['market', 'banks', 'all'].includes(kind)) return json({ ok: false, error: 'scope must be market, banks or all' }, 400);
+      if (!['market', 'banks', 'bullion', 'all'].includes(kind)) return json({ ok: false, error: 'scope must be market, banks or all' }, 400);
       try {
         const out = {};
         if (kind === 'market' || kind === 'all') out.market = await updateMarket(env, true);
         if (kind === 'banks' || kind === 'all') out.banks = await updateBanks(env, true);
+        if (kind === 'bullion') { out.bullion = await updateBullion(env); await caches.default.delete(new Request(new URL('/bullion.json', request.url).toString())); }
         for (const n of ['/market', '/market.json', '/banks', '/bank-rates.json'])
           await caches.default.delete(new Request(new URL(n, request.url).toString()));
         return json({ ok: true, message: 'تم التحديث (' + kind + ')', ...out });
       } catch (e) { return json({ ok: false, error: String(e.message || e) }, 502); }
     }
-    return json({ ok: true, service: 'dahabi-prices' });
+    if (request.method === 'GET' && url.pathname === '/') return json({ ok: true, service: 'dahabi-prices' });
+    return json({ ok: false, error: 'not found' }, 404);
   },
 
   async scheduled(event, env, ctx) {
     const at = new Date(event.scheduledTime);
-    const minute = at.getUTCMinutes();
     const jobs = [updateMarket(env, false, at).catch(e => console.log('market error', e.message))];
-    if (minute % 30 < 15) jobs.push(updateBanks(env, false, at).catch(e => console.log('banks error', e.message)));
+    jobs.push(updateBanks(env, false, at).catch(e => console.log('banks error', e.message)));
+    if (env.BULLION_FEED_URL && at.getUTCMinutes() % 30 < 15) jobs.push(updateBullion(env).catch(e => console.log('bullion error', e.message)));
     ctx.waitUntil(Promise.all(jobs));
   },
 };
