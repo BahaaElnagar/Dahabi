@@ -336,6 +336,10 @@ html[data-theme="light"] .stickyTop{box-shadow:0 6px 18px rgba(42,36,18,.08)}
 .adbox bdi{direction:ltr;unicode-bidi:isolate;font-size:11px;word-break:break-all}
 .adbox i{position:absolute;top:3px;left:6px;font-style:normal;font-size:10px;background:var(--gold);color:#1a1405;border-radius:4px;padding:0 5px;font-weight:700}
 body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.calc-grid .full{grid-column:1/-1}
+.mini-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:8px 12px;border-radius:10px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.mini-btn.gold{border-color:var(--gold);color:var(--gold);background:transparent}
 </style>
 </head>
 <body>
@@ -397,7 +401,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       <div class="thead fx-grid"><span>البنك</span><span class="num"></span><span class="num">شراء</span><span class="num">بيع</span></div>
     </div>
 
-    <!-- هيدر حاسبة الزكاة الثابت (النتيجة مثبتة من فوق) -->
+    <!-- هيدر حاسبة الزكاة الثابت -->
     <div id="sh-zakat" class="hide">
       <h2>حاسبة الزكاة</h2>
       <div class="seg" id="zTab" style="margin-bottom:6px">
@@ -405,6 +409,21 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         <button data-z="silver">زكاة الفضة</button>
       </div>
       <div class="zstate no" id="zState">أضف وزن ما تملكه لحساب الزكاة</div>
+    </div>
+
+    <!-- هيدر مدخراتي الثابت -->
+    <div id="sh-savings" class="hide">
+      <h2>مدخراتي</h2>
+      <div class="zstate no" id="savState">أضف مدخراتك لعرض الإجمالي والزكاة</div>
+    </div>
+
+    <!-- هيدر حاسبة الذهب والعملات الثابت -->
+    <div id="sh-calc" class="hide">
+      <h2>حاسبة الذهب والعملات</h2>
+      <div class="seg" id="calcMode" style="margin-bottom:6px">
+        <button data-cm="metal" class="on">حاسبة الذهب والفضة</button>
+        <button data-cm="fx">محول العملات والذهب</button>
+      </div>
     </div>
 
     <!-- هيدر الأيام الماضية -->
@@ -485,14 +504,16 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     </div>
   </section>
 
-
   <!-- حاسبة الزكاة -->
   <section id="p-zakat" class="hide" style="padding-bottom:84px">
     <div id="zGoldBox">
       <div class="panel">
         <div class="lbl" style="margin-top:0">الذهب: اختر العيار واكتب الوزن بالجرام</div>
         <div id="zRowsG"></div>
-        <button class="zadd" type="button" data-add="gold">+ إضافة سطر</button>
+        <button class="zadd" type="button" data-add="gold">+ إضافة سطر ذهب</button>
+        <div class="lbl">الأموال النقدية المضافة لزكاة الذهب (<span id="zCashCurLbl">جنيه</span>)</div>
+        <input class="zin" id="zCashInput" type="text" inputmode="decimal" placeholder="أدخل قيمة الأموال النقدية إن وجدت">
+        <div class="zwarn" style="margin-top:6px">تُضاف قيمة الأموال النقدية إلى قيمة الذهب لحساب النصاب والزكاة معًا عند بلوغ النصاب.</div>
         <div class="lbl">نصاب الذهب (٨٥ جرامًا)</div>
         <div class="seg" id="zNis">
           <button data-n="g21">عيار ٢١</button>
@@ -521,6 +542,70 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
           <div class="zwarn">مراجع رسمية: <a href="https://www.dar-alifta.org/ar/fatwa/details/18349/" target="_blank" rel="noopener" style="color:var(--gold)">فتوى دار الإفتاء المصرية في نصاب زكاة المال</a> · <a href="https://zatca.gov.sa" target="_blank" rel="noopener" style="color:var(--gold)">هيئة الزكاة والضريبة والجمارك (السعودية)</a></div>
         </div>
       </details>
+    </div>
+  </section>
+
+  <!-- مدخراتي -->
+  <section id="p-savings" class="hide" style="padding-bottom:84px">
+    <div class="panel">
+      <div class="lbl" style="margin-top:0">ذهب (جرام)</div>
+      <div class="calc-grid">
+        <select class="bsel" id="savGoldK" aria-label="عيار الذهب">
+          <option value="24">عيار ٢٤</option>
+          <option value="21" selected>عيار ٢١</option>
+          <option value="18">عيار ١٨</option>
+          <option value="14">عيار ١٤</option>
+        </select>
+        <input class="zin" id="savGoldW" type="text" inputmode="decimal" placeholder="وزن الذهب بالجرام" style="margin-top:0">
+      </div>
+      <div class="lbl">فضة (جرام)</div>
+      <div class="calc-grid">
+        <select class="bsel" id="savSilverK" aria-label="عيار الفضة">
+          <option value="999" selected>عيار ٩٩٩</option>
+          <option value="925">عيار ٩٢٥</option>
+          <option value="800">عيار ٨٠٠</option>
+        </select>
+        <input class="zin" id="savSilverW" type="text" inputmode="decimal" placeholder="وزن الفضة بالجرام" style="margin-top:0">
+      </div>
+      <div class="lbl">رصيد نقدي (<span id="savCashCurLbl">جنيه</span>)</div>
+      <input class="zin" id="savCash" type="text" inputmode="decimal" placeholder="أدخل الرصيد النقدي">
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="zadd" type="button" id="savClear" style="margin-top:0;flex:1">تفريغ المدخرات</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:10px">
+      <div class="result" id="savRes" style="margin-top:0"></div>
+      <div class="hnote" id="savNote">يتم حفظ مدخراتك محليًا على جهازك وحساب قيمتها الاسترشادية حسب عملة العرض الحالية.</div>
+    </div>
+  </section>
+
+  <!-- حاسبة الذهب والعملات -->
+  <section id="p-calc" class="hide" style="padding-bottom:84px">
+    <div id="calcMetalBox" class="panel">
+      <div class="lbl" style="margin-top:0">المعدن والعيار</div>
+      <div class="calc-grid">
+        <select class="bsel" id="cmMetal" aria-label="المعدن">
+          <option value="gold" selected>ذهب</option>
+          <option value="silver">فضة</option>
+        </select>
+        <select class="bsel" id="cmKarat" aria-label="العيار"></select>
+      </div>
+      <div class="lbl">الوزن بالجرام</div>
+      <input class="zin" id="cmGrams" type="text" inputmode="decimal" placeholder="مثال: 10 أو 21">
+      <div class="result" id="cmRes"></div>
+    </div>
+    <div id="calcFxBox" class="panel hide">
+      <div class="lbl" style="margin-top:0">المبلغ والعملة</div>
+      <div class="calc-grid">
+        <input class="zin" id="cfAmount" type="text" inputmode="decimal" placeholder="أدخل المبلغ" style="margin-top:0">
+        <select class="bsel" id="cfFrom" aria-label="من عملة">
+          <option value="EGP">جنيه مصري (EGP)</option>
+          <option value="USD" selected>دولار أمريكي (USD)</option>
+          <option value="SAR">ريال سعودي (SAR)</option>
+          <option value="AED">درهم إماراتي (AED)</option>
+        </select>
+      </div>
+      <div class="result" id="cfRes"></div>
     </div>
   </section>
 
@@ -607,6 +692,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     <button class="dlink dbtn dnav-btn" data-nav="hist" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span>أسعار الأيام الماضية</span></button>
     <button class="dlink dbtn dnav-btn" data-nav="index" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg><span>مؤشر الذهب والفضة</span></button>
     <button class="dlink dbtn dnav-btn" data-nav="zakat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/></svg><span>حاسبة الزكاة</span></button>
+    <button class="dlink dbtn dnav-btn" data-nav="savings" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><span>مدخراتي</span></button>
+    <button class="dlink dbtn dnav-btn" data-nav="calc" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg><span>حاسبة الذهب والعملات</span></button>
   </div>
   <button class="dlink dbtn" id="dmNews" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h12a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>آخر الأخبار</span><i class="mdot2" id="newsDot"></i></button>
   <button class="dlink dbtn" id="dmContact" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>تواصل معنا</span></button>
@@ -690,14 +777,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     });
   }
   var FRESH_MS=45*60*1000;
-  function usdWindow(){
-    try{
-      var p={};new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',weekday:'short',hour:'numeric',minute:'numeric',hourCycle:'h23'})
-        .formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
-      var m=(+p.hour)*60+(+p.minute);
-      return p.weekday!=='Fri'&&p.weekday!=='Sat'&&m>=540&&m<=960;
-    }catch(e){return true}
-  }
   function mp(m,k){return(m&&m[k]&&m[k].price>0)?m[k]:null}
   function loadMarket(){return getData('market.json').catch(function(){return null})}
 
@@ -886,9 +965,12 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     renderBars();
     renderStatus();
     if(S.tab==='zakat')renderZakat();
+    if(S.tab==='savings')renderSavings();
+    if(S.tab==='calc')renderCalc();
     if(S.tab==='hist')renderHist();
     if(S.tab==='index')renderIdx();
   }
+
   var BL_CO=[['btc','بي تي سي (BTC)'],['salima','سليمة جولد'],['swiss','سويس جولد'],['sam','سام جولد'],['goldera','جولد إيرا'],['gala','الجلا جولد'],['mb','ملاك وبشرى MB'],['ajyal','ذهب الأجيال']];
   var BL_W={
     bars:[[1,'1 جرام'],[2.5,'2.5 جرام'],[5,'5 جرام'],[10,'10 جرام'],[20,'20 جرام'],[31.1,'أوقية (31.1 جرام)'],[50,'50 جرام'],[100,'100 جرام'],[116.65,'10 تولة (116.65 جرام)'],[250,'ربع كيلو (250 جرام)'],[500,'نصف كيلو (500 جرام)'],[1000,'1 كيلو (1000 جرام)']],
@@ -951,10 +1033,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   }
   document.addEventListener('click',function(e){if(e.target&&e.target.id==='bToEgp'){S.cur='EGP';ls('cur','EGP');renderCurDropdown();render()}});
   function countryTimeZone(){
-    try{
-      var tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if(tz)return tz;
-    }catch(e){}
+    try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(tz)return tz}catch(e){}
     return 'Africa/Cairo';
   }
   function formatInTz(dt,tz){
@@ -963,12 +1042,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       new Intl.DateTimeFormat('en-GB',{timeZone:tz,day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
         .formatToParts(dt).forEach(function(x){p[x.type]=x.value});
       var hr=(p.hour==='24')?'00':p.hour;
-      if(p.day&&p.month&&p.year&&hr&&p.minute){
-        return p.day+'/'+p.month+'/'+p.year+' '+hr+':'+p.minute;
-      }
+      if(p.day&&p.month&&p.year&&hr&&p.minute)return p.day+'/'+p.month+'/'+p.year+' '+hr+':'+p.minute;
     }catch(e){}
-    return dt.getDate()+'/'+(dt.getMonth()+1)+'/'+dt.getFullYear()+' '+
-           String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');
+    return dt.getDate()+'/'+(dt.getMonth()+1)+'/'+dt.getFullYear()+' '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');
   }
   function parseSourceTimestamp(val,sourceTz){
     if(val===null||val===undefined||val==='')return 0;
@@ -987,8 +1063,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
           .formatToParts(new Date(utcGuess)).forEach(function(x){parts[x.type]=x.value});
         var zHr=(parts.hour==='24')?0:+parts.hour;
         var asUtc=Date.UTC(+parts.year,+parts.month-1,+parts.day,zHr,+parts.minute,+parts.second);
-        var offsetMs=asUtc-utcGuess;
-        var realUtc=utcGuess-offsetMs;
+        var realUtc=utcGuess-(asUtc-utcGuess);
         if(!isNaN(realUtc))return realUtc;
       }catch(e){}
       return utcGuess;
@@ -1000,15 +1075,13 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var ms=parseSourceTimestamp(ts,sourceTz);
     if(!ms)return null;
     var dt=new Date(ms);if(isNaN(dt.getTime()))return null;
-    var full=formatInTz(dt,countryTimeZone());
-    var parts=full.split(' ');
+    var parts=formatInTz(dt,countryTimeZone()).split(' ');
     return {date:parts[0]||'',time:parts[1]||''};
   }
   function renderDateTimeHtml(ts,sourceTz){
     var p=formatDateTimeParts(ts,sourceTz);
     if(!p)return '';
-    return '<span class="ts-val"><span class="ts-dt">'+esc(p.date)+'</span>'+
-      (p.time?'<span class="ts-sep">·</span><span class="ts-tm">'+esc(p.time)+'</span>':'')+'</span>';
+    return '<span class="ts-val"><span class="ts-dt">'+esc(p.date)+'</span>'+(p.time?'<span class="ts-sep">·</span><span class="ts-tm">'+esc(p.time)+'</span>':'')+'</span>';
   }
   function fmtStamp(ts,sourceTz){
     var ms=parseSourceTimestamp(ts,sourceTz);
@@ -1027,9 +1100,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});
   document.addEventListener('gesturechange',function(e){e.preventDefault()},{passive:false});
   document.addEventListener('gestureend',function(e){e.preventDefault()},{passive:false});
-  document.addEventListener('touchmove',function(e){
-    if(e.touches&&e.touches.length>1){e.preventDefault()}
-  },{passive:false});
+  document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1){e.preventDefault()}},{passive:false});
   (function(){
     var lastTap=0;
     document.addEventListener('touchend',function(e){
@@ -1040,31 +1111,16 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     },{passive:false});
   })();
 
-  function isEditableTarget(el){
-    if(!el||!el.closest)return false;
-    return !!el.closest('input,textarea,[contenteditable="true"]');
-  }
-  document.addEventListener('copy',function(e){
-    if(isEditableTarget(e.target))return;
-    e.preventDefault();
-  });
-  document.addEventListener('cut',function(e){
-    if(isEditableTarget(e.target))return;
-    e.preventDefault();
-  });
-  document.addEventListener('contextmenu',function(e){
-    if(isEditableTarget(e.target))return;
-    e.preventDefault();
-  });
-  document.addEventListener('selectstart',function(e){
-    if(isEditableTarget(e.target))return;
-    e.preventDefault();
-  });
+  function isEditableTarget(el){return !!(el&&el.closest&&el.closest('input,textarea,[contenteditable="true"]'))}
+  document.addEventListener('copy',function(e){if(!isEditableTarget(e.target))e.preventDefault()});
+  document.addEventListener('cut',function(e){if(!isEditableTarget(e.target))e.preventDefault()});
+  document.addEventListener('contextmenu',function(e){if(!isEditableTarget(e.target))e.preventDefault()});
+  document.addEventListener('selectstart',function(e){if(!isEditableTarget(e.target))e.preventDefault()});
 
   function setActive(box,attr,val){
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){b.classList.toggle('on',b.getAttribute(attr)===String(val))});
   }
-  var TABS=['gold','silver','bars','fx','zakat','hist','index','news','contact','live'];
+  var TABS=['gold','silver','bars','fx','zakat','savings','calc','hist','index','news','contact','live'];
   var LIVE_RETURN={gold:'gold',silver:'silver',fx:'fx'};
   function syncDrawerNav(t){
     var tbar=$('tabbar');
@@ -1102,6 +1158,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     syncCurVisibility(t);
     if(t==='fx')renderFx();
     if(t==='zakat')renderZakat();
+    if(t==='savings')renderSavings();
+    if(t==='calc')renderCalc();
     if(t==='hist'||t==='index'){loadHistory();renderHist();renderIdx()}
     if(t==='bars')loadBullion();
     if(t==='live')renderLivePage(true);
@@ -1144,9 +1202,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var c=opt.getAttribute('data-c');if(!c)return;
     S.cur=c;ls('cur',c);renderCurDropdown();closeAllDropdowns();render();
   });
-  document.addEventListener('click',function(e){
-    if(!e.target.closest('.cdd'))closeAllDropdowns();
-  });
+  document.addEventListener('click',function(e){if(!e.target.closest('.cdd'))closeAllDropdowns()});
   $('bKind').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;BL.kind=k;blSave();renderBars()});
   $('bCo').addEventListener('change',function(){BL.co=this.value;blSave();renderBars()});
   $('bW').addEventListener('change',function(){BL.w[BL.kind]=parseFloat(this.value);blSave();renderBars()});
@@ -1176,19 +1232,11 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   var FX={cur:'USD',data:null};
   var BNAME={banquemisr:'بنك مصر',alexbank:'بنك الإسكندرية',nbe:'البنك الأهلي المصري',cbe:'البنك المركزي المصري'};
   var ALWAYS={cbe:'البنك المركزي المصري'};
-  function fxTime(u){
-    if(!u)return '—';
-    var ms=parseSourceTimestamp(u,'Africa/Cairo');
-    if(ms)return fmtStamp(ms,'Africa/Cairo')||u;
-    return u;
-  }
   function getFxLabels(){
     var map=Object.assign({},FXN);
     var meta=(FX.data&&FX.data.currenciesMeta)||{};
     Object.keys(meta).forEach(function(code){
-      if(code&&code!=='EGP'&&meta[code]&&!map[code]){
-        map[code]=meta[code]+' ('+code+')';
-      }
+      if(code&&code!=='EGP'&&meta[code]&&!map[code])map[code]=meta[code]+' ('+code+')';
     });
     var banks=(FX.data&&FX.data.banks)||{};
     Object.keys(banks).forEach(function(bk){
@@ -1205,9 +1253,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var menu=$('fxMenu');
     if(!menu)return;
     var labels=getFxLabels();
-    if(!labels[FX.cur]||FX.cur==='EGP'){
-      FX.cur=labels.USD?'USD':(Object.keys(labels)[0]||'USD');
-    }
+    if(!labels[FX.cur]||FX.cur==='EGP')FX.cur=labels.USD?'USD':(Object.keys(labels)[0]||'USD');
     menu.innerHTML=Object.keys(labels).map(function(k){
       return '<button type="button" role="option" class="cdd-opt'+(k===FX.cur?' on':'')+'" data-fx="'+esc(k)+'">'+(FX_FLAGS[k]||DEFAULT_FLAG)+'<span>'+esc(labels[k])+'</span></button>';
     }).join('');
@@ -1223,19 +1269,12 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(lbl)lbl.innerHTML=flag+'<span>'+esc(label)+'</span>';
   }
   function getCairoDayKey(){
-    try{
-      return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-    }catch(e){
-      return new Date().toISOString().slice(0,10);
-    }
+    try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+    catch(e){return new Date().toISOString().slice(0,10)}
   }
-  function neutralChangeHtml(){
-    return '<span class="fx-chg flat"><span class="fx-tri" aria-hidden="true">-</span></span>';
-  }
+  function neutralChangeHtml(){return '<span class="fx-chg flat"><span class="fx-tri" aria-hidden="true">-</span></span>'}
   function dayChangeHtml(bankKey, curCode, sellVal){
-    if(!(typeof sellVal==='number'&&isFinite(sellVal)&&sellVal>0)){
-      return neutralChangeHtml();
-    }
+    if(!(typeof sellVal==='number'&&isFinite(sellVal)&&sellVal>0))return neutralChangeHtml();
     var srv=FX.data&&FX.data.prevClose&&FX.data.prevClose[bankKey]&&FX.data.prevClose[bankKey][curCode];
     if(typeof srv==='number'&&isFinite(srv)&&srv>0){
       var d0=sellVal-srv;
@@ -1244,67 +1283,37 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       var t0=Math.abs(p0)<0.01?(up0?'+0.01%':'-0.01%'):((up0?'+':'')+p0.toFixed(2)+'%');
       return '<span class="fx-chg '+(up0?'up':'dn')+'"><span class="fx-tri" aria-hidden="true">'+(up0?'▲':'▼')+'</span><span>'+t0+'</span></span>';
     }
-    var todayKey=getCairoDayKey();
-    var histKey='dahabi_fx_close_history_v1';
-    var hist={};
-    try{hist=JSON.parse(localStorage.getItem(histKey)||'{}')||{};}catch(e){hist={};}
-    var pairKey=bankKey+'_'+curCode;
-    var entry=hist[pairKey]||{};
-
+    var todayKey=getCairoDayKey(),histKey='dahabi_fx_close_history_v1',hist={};
+    try{hist=JSON.parse(localStorage.getItem(histKey)||'{}')||{}}catch(e){hist={}}
+    var pairKey=bankKey+'_'+curCode,entry=hist[pairKey]||{};
     if(!entry.day){
       entry={day:todayKey,close:sellVal,prevClose:null};
       hist[pairKey]=entry;
-      try{localStorage.setItem(histKey,JSON.stringify(hist));}catch(e){}
+      try{localStorage.setItem(histKey,JSON.stringify(hist))}catch(e){}
       return neutralChangeHtml();
     }
-
     if(entry.day!==todayKey){
       var refPrev=(typeof entry.close==='number'&&isFinite(entry.close)&&entry.close>0)?entry.close:null;
       entry={day:todayKey,close:sellVal,prevClose:refPrev};
       hist[pairKey]=entry;
-      try{localStorage.setItem(histKey,JSON.stringify(hist));}catch(e){}
-    }else{
-      if(entry.close!==sellVal){
-        entry.close=sellVal;
-        hist[pairKey]=entry;
-        try{localStorage.setItem(histKey,JSON.stringify(hist));}catch(e){}
-      }
+      try{localStorage.setItem(histKey,JSON.stringify(hist))}catch(e){}
+    }else if(entry.close!==sellVal){
+      entry.close=sellVal;
+      hist[pairKey]=entry;
+      try{localStorage.setItem(histKey,JSON.stringify(hist))}catch(e){}
     }
-
     var baseVal=(typeof entry.prevClose==='number'&&isFinite(entry.prevClose)&&entry.prevClose>0)?entry.prevClose:null;
-    if(!baseVal){
-      return neutralChangeHtml();
-    }
-
-    var diff=sellVal-baseVal;
-    var pct=(diff/baseVal)*100;
-    if(!isFinite(pct)||Math.abs(diff)<1e-6){
-      return neutralChangeHtml();
-    }
-    var isUp=diff>0;
-    var sign=isUp?'+':'';
-    var pctText=Math.abs(pct)<0.01?(isUp?'+0.01%':'-0.01%'):(sign+pct.toFixed(2)+'%');
-    var tri=isUp
-      ?'<span class="fx-tri" aria-hidden="true">▲</span>'
-      :'<span class="fx-tri" aria-hidden="true">▼</span>';
-    return '<span class="fx-chg '+(isUp?'up':'dn')+'">'+tri+'<span>'+pctText+'</span></span>';
+    if(!baseVal)return neutralChangeHtml();
+    var diff=sellVal-baseVal,pct=(diff/baseVal)*100;
+    if(!isFinite(pct)||Math.abs(diff)<1e-6)return neutralChangeHtml();
+    var isUp=diff>0,pctText=Math.abs(pct)<0.01?(isUp?'+0.01%':'-0.01%'):((isUp?'+':'')+pct.toFixed(2)+'%');
+    return '<span class="fx-chg '+(isUp?'up':'dn')+'"><span class="fx-tri" aria-hidden="true">'+(isUp?'▲':'▼')+'</span><span>'+pctText+'</span></span>';
   }
   function renderFx(){
     syncCurVisibility(S.tab);
     syncFxControls();
-    var banks={};
-    var src=(FX.data&&FX.data.banks)||{};
+    var banks={},src=(FX.data&&FX.data.banks)||{};
     Object.keys(src).forEach(function(k){var b=src[k];banks[k]=Object.assign({},b,{rates:Object.assign({},b.rates||{})})});
-    var bm={};
-    Object.keys(bm).forEach(function(k){
-      var m=bm[k];if(!m||!m.rates)return;
-      var b=banks[k]=banks[k]||{name:m.name||BNAME[k]||k,ok:true,rates:{}};
-      Object.keys(m.rates).forEach(function(c){
-        var o=m.rates[c];if(!Array.isArray(o))return;
-        var cur=b.rates[c]||[null,null];
-        b.rates[c]=[(typeof o[0]==='number'&&o[0]>0)?o[0]:cur[0],(typeof o[1]==='number'&&o[1]>0)?o[1]:cur[1]];
-      });
-    });
     var h='',any=false;
     Object.keys(ALWAYS).forEach(function(k){if(!banks[k])banks[k]={name:ALWAYS[k],ok:true,rates:{}}});
     delete banks.parallel;
@@ -1316,11 +1325,10 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       var hasBuy=r&&typeof r[0]==='number'&&isFinite(r[0])&&r[0]>0;
       var hasSell=r&&typeof r[1]==='number'&&isFinite(r[1])&&r[1]>0;
       function cleanBankName(raw, key){
-        var s=String(raw||BNAME[key]||key||'').trim();
-        s=s.replace(/\s*\([^)]*\)\s*$/,'').trim();
+        var s=String(raw||BNAME[key]||key||'').trim().replace(/\s*\([^)]*\)\s*$/,'').trim();
         return s||String(BNAME[key]||key||'');
       }
-      var bankLabel='<span class="k">'+'<span class="btxt">'+esc(cleanBankName(b.name,k))+'</span></span>';
+      var bankLabel='<span class="k"><span class="btxt">'+esc(cleanBankName(b.name,k))+'</span></span>';
       if(!hasBuy&&!hasSell){
         if(ALWAYS[k])h+='<div class="trow">'+bankLabel+neutralChangeHtml()+'<span class="num">—</span><span class="num">—</span></div>';
         return;
@@ -1330,21 +1338,8 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       h+='<div class="trow">'+bankLabel+midChg+'<span class="num">'+(hasBuy?fmt(r[0],2):'—')+'</span><span class="num">'+(hasSell?fmt(r[1],2):'—')+'</span></div>';
     });
     $('fxRows').innerHTML=h?h:'<div class="trow"><span class="k">لسه مفيش أسعار متاحة</span></div>';
-    var bmTs=0;
-    Object.keys(bm).forEach(function(k){
-      var entry=bm[k];
-      var hasAnyRate=entry&&entry.rates&&Object.keys(entry.rates).some(function(cc){
-        var r=entry.rates[cc];
-        return Array.isArray(r)&&((typeof r[0]==='number'&&r[0]>0)||(typeof r[1]==='number'&&r[1]>0));
-      });
-      if(!hasAnyRate)return;
-      var u=entry&&entry.updated;
-      if(!u)return;
-      var parsedBm=parseSourceTimestamp(u,'Africa/Cairo');
-      if(parsedBm)bmTs=Math.max(bmTs,parsedBm);
-    });
     var autoFxTs=parseSourceTimestamp((FX.data&&(FX.data.updatedAt||FX.data.fetchedAt))||'','Africa/Cairo');
-    var manFxTs=Math.max(parseSourceTimestamp((FX.data&&FX.data.manualUpdatedAt)||0,'Africa/Cairo'),bmTs);
+    var manFxTs=parseSourceTimestamp((FX.data&&FX.data.manualUpdatedAt)||0,'Africa/Cairo');
     var fxStamp=Math.max(autoFxTs,manFxTs);
     $('fxNote').innerHTML=(any&&fxStamp)?('<div class="ts-line"><span>آخر تحديث العملات:</span>'+renderDateTimeHtml(fxStamp,'Africa/Cairo')+'</div>'):'';
   }
@@ -1374,7 +1369,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   FX.data=ls('fx');renderFx();loadFx();
   setInterval(loadFx,15*60*1000);
 
-  var Z={n:null,tab:'gold',g:[{k:'21',w:''}],s:[{k:'925',w:''}]};
+  var Z={n:null,tab:'gold',g:[{k:'21',w:''}],s:[{k:'925',w:''}],cash:''};
   var ZG_K=['24','23','22','21','18','14','10','9'];
   var ZS_K=['999','925','900','800'];
   var ZN={g21:{pure:85*21/24,label:'نصاب ٨٥ جم عيار ٢١ – دار الإفتاء المصرية'},g24:{pure:85,label:'نصاب ٨٥ جم عيار ٢٤ (ذهب خالص)'}};
@@ -1385,7 +1380,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   function zBasis(){return Z.n||(S.cur==='EGP'?'g21':'g24')}
   function zRowHtml(kind,i,r){
     var ks=kind==='gold'?ZG_K:ZS_K;
-    var opts=ks.map(function(k){return '<option value="'+k+'"'+(k===r.k?' selected':'')+'>'+(kind==='gold'?'عيار '+k:'عيار '+k)+'</option>'}).join('');
+    var opts=ks.map(function(k){return '<option value="'+k+'"'+(k===r.k?' selected':'')+'>عيار '+k+'</option>'}).join('');
     return '<div class="zrow"><select data-z="k" data-kind="'+kind+'" data-i="'+i+'" aria-label="العيار">'+opts+'</select>'+
       '<input class="zin" data-z="w" data-kind="'+kind+'" data-i="'+i+'" type="text" inputmode="decimal" placeholder="الوزن بالجرام" value="'+String(r.w).replace(/"/g,'')+'">'+
       '<button class="zdel" type="button" data-z="del" data-kind="'+kind+'" data-i="'+i+'" aria-label="حذف السطر">×</button></div>';
@@ -1393,27 +1388,54 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   function zDrawRows(){
     $('zRowsG').innerHTML=Z.g.map(function(r,i){return zRowHtml('gold',i,r)}).join('');
     $('zRowsS').innerHTML=Z.s.map(function(r,i){return zRowHtml('silver',i,r)}).join('');
+    if($('zCashInput'))$('zCashInput').value=Z.cash||'';
   }
   function zCalc(kind,price){
     var rows=kind==='gold'?Z.g:Z.s,den=kind==='gold'?24:1000,pure=0,any=false;
     rows.forEach(function(r){var w=zParse(r.w);if(w>0){any=true;pure+=w*parseFloat(r.k)/den}});
+    var cash=(kind==='gold')?zParse(Z.cash):0;
+    if(cash>0)any=true;
     var need=kind==='gold'?ZN[zBasis()].pure:595;
-    var reached=pure>=need;
-    return{any:any,pure:pure,need:need,reached:reached,zg:reached?pure*0.025:0,zv:(reached&&price!==null)?pure*0.025*price:0,value:price===null?null:pure*price};
+    var goldVal=(price===null)?null:pure*price;
+    var totalVal=(goldVal===null)?null:(goldVal+cash);
+    var needVal=(price===null)?null:(need*price);
+    var reached=(kind==='gold')
+      ?(totalVal!==null&&needVal!==null&&totalVal>=needVal&&totalVal>0)
+      :(pure>=need);
+    var zakatAmt=0;
+    if(reached&&price!==null){
+      zakatAmt=(kind==='gold')?(totalVal*0.025):(pure*0.025*price);
+    }
+    return{any:any,pure:pure,cash:cash,need:need,needVal:needVal,reached:reached,zg:reached?pure*0.025:0,zv:zakatAmt,goldVal:goldVal,value:totalVal};
   }
   function renderZakat(){
     var u=CUR_LABEL[S.cur],kind=Z.tab,basis=zBasis();
+    if($('zCashCurLbl'))$('zCashCurLbl').textContent=u;
     $('zGoldBox').classList.toggle('hide',kind!=='gold');
     $('zSilverBox').classList.toggle('hide',kind!=='silver');
     setActive($('zTab'),'data-z',kind);
     setActive($('zNis'),'data-n',basis);
     var price=kind==='gold'?gold24Buy():silverBuy();
     var r=zCalc(kind,price),st=$('zState'),rs=$('zRes'),nt=$('zNote');
-    var what=kind==='gold'?'ذهب':'فضة';
+    var what=kind==='gold'?'الذهب أو النقد':'الفضة';
     var ref=kind==='gold'?ZN[basis].label:'نصاب ٥٩٥ جم فضة خالصة';
-    if(!r.any){rs.innerHTML='';nt.textContent='';st.className='zstate no';st.textContent='أضف وزن ما تملكه من ال'+what+' لحساب الزكاة';return}
-    if(price===null){rs.innerHTML='';nt.textContent='';st.className='zstate no';st.textContent='سعر ال'+what+' غير متاح الآن';return}
-    var pureLbl=kind==='gold'?' جم ذهب خالص (عيار ٢٤)':' جم فضة خالصة (عيار ٩٩٩)';
+    if(!r.any){rs.innerHTML='';nt.textContent='';st.className='zstate no';st.textContent='أضف وزن ما تملكه من '+what+' لحساب الزكاة';return}
+    if(price===null){rs.innerHTML='';nt.textContent='';st.className='zstate no';st.textContent='سعر ال'+(kind==='gold'?'ذهب':'فضة')+' غير متاح الآن';return}
+    if(kind==='gold'){
+      rs.innerHTML='<div class="card"><div class="l">ما تملكه من ذهب (خالص)</div><div class="v">'+fmt(r.pure,2)+' جم</div></div>'+
+                   '<div class="card"><div class="l">نصاب الزكاة التقديري</div><div class="v">'+fmt(r.needVal,0)+' '+u+'</div></div>'+
+                   '<div class="card"><div class="l">قيمة الذهب ('+fmt(price,2)+' '+u+'/جم خالص)</div><div class="v">'+fmt(r.goldVal,0)+' '+u+'</div></div>'+
+                   '<div class="card"><div class="l">الأموال النقدية المضافة</div><div class="v">'+fmt(r.cash,0)+' '+u+'</div></div>'+
+                   '<div class="card wide"><div class="l">إجمالي قيمة الذهب والنقدية</div><div class="v">'+fmt(r.value,0)+' '+u+'</div></div>';
+      nt.textContent='حُسبت الزكاة بضم النقدية إلى قيمة الذهب وفق: '+ref+'.';
+      if(!r.reached){
+        st.className='zstate no';st.innerHTML='حسب الحساب التقريبي: لم يبلغ النصاب';
+      }else{
+        st.className='zstate yes';st.innerHTML='الزكاة التقديرية: '+fmt(r.zv,0)+' '+u+'<small>٢٫٥٪ من إجمالي ('+fmt(r.value,0)+' '+u+')، بشرط مرور سنة هجرية</small>';
+      }
+      return;
+    }
+    var pureLbl=' جم فضة خالصة (عيار ٩٩٩)';
     rs.innerHTML='<div class="card"><div class="l">ما تملكه (خالص)</div><div class="v">'+fmt(r.pure,2)+' جم</div></div>'+
                  '<div class="card"><div class="l">النصاب (خالص)</div><div class="v">'+fmt(r.need,2)+' جم</div></div>'+
                  '<div class="card wide"><div class="l">قيمة ما تملكه بسعر الشراء الاسترشادي ('+fmt(price,2)+' '+u+' للجرام الخالص)</div><div class="v">'+fmt(r.value,0)+' '+u+'</div></div>';
@@ -1424,10 +1446,12 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       st.className='zstate yes';st.innerHTML='الزكاة التقديرية: '+fmt(r.zv,0)+' '+u+'<small>٢٫٥٪ ('+fmt(r.zg,2)+pureLbl+')، بشرط مرور سنة هجرية</small>';
     }
   }
-  function saveZk(){ls('zk',{n:Z.n,tab:Z.tab,g:Z.g,s:Z.s})}
+  function saveZk(){ls('zk',{n:Z.n,tab:Z.tab,g:Z.g,s:Z.s,cash:Z.cash||''})}
   function zRows(kind){return kind==='gold'?Z.g:Z.s}
   $('p-zakat').addEventListener('input',function(e){
-    var t=e.target,z=t.getAttribute('data-z');if(z!=='w')return;
+    var t=e.target;
+    if(t.id==='zCashInput'){Z.cash=t.value;renderZakat();saveZk();return}
+    var z=t.getAttribute('data-z');if(z!=='w')return;
     var rw=zRows(t.getAttribute('data-kind'))[+t.getAttribute('data-i')];if(rw)rw.w=t.value;
     renderZakat();saveZk();
   });
@@ -1449,12 +1473,138 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(z&&typeof z==='object'){
       if(z.n&&ZN[z.n])Z.n=z.n;
       if(z.tab==='gold'||z.tab==='silver')Z.tab=z.tab;
+      if(typeof z.cash==='string')Z.cash=z.cash;
       function ok(a,ks){return Array.isArray(a)&&a.length&&a.every(function(r){return r&&ks.indexOf(String(r.k))>=0})}
       if(ok(z.g,ZG_K))Z.g=z.g.map(function(r){return{k:String(r.k),w:String(r.w||'')}});
       if(ok(z.s,ZS_K))Z.s=z.s.map(function(r){return{k:String(r.k),w:String(r.w||'')}});
     }
     zDrawRows();
   })();
+
+  var SAV=ls('sav')||{gk:'21',gw:'',sk:'999',sw:'',cash:''};
+  function saveSav(){
+    SAV={
+      gk:$('savGoldK')?$('savGoldK').value:'21',
+      gw:$('savGoldW')?$('savGoldW').value:'',
+      sk:$('savSilverK')?$('savSilverK').value:'999',
+      sw:$('savSilverW')?$('savSilverW').value:'',
+      cash:$('savCash')?$('savCash').value:''
+    };
+    ls('sav',SAV);
+  }
+  function initSavInputs(){
+    if($('savGoldK'))$('savGoldK').value=SAV.gk||'21';
+    if($('savGoldW'))$('savGoldW').value=SAV.gw||'';
+    if($('savSilverK'))$('savSilverK').value=SAV.sk||'999';
+    if($('savSilverW'))$('savSilverW').value=SAV.sw||'';
+    if($('savCash'))$('savCash').value=SAV.cash||'';
+  }
+  function renderSavings(){
+    var u=CUR_LABEL[S.cur];
+    if($('savCashCurLbl'))$('savCashCurLbl').textContent=u;
+    var gw=zParse($('savGoldW')?$('savGoldW').value:SAV.gw);
+    var gk=parseFloat($('savGoldK')?$('savGoldK').value:SAV.gk)||21;
+    var sw=zParse($('savSilverW')?$('savSilverW').value:SAV.sw);
+    var sk=parseFloat($('savSilverK')?$('savSilverK').value:SAV.sk)||999;
+    var cash=zParse($('savCash')?$('savCash').value:SAV.cash);
+    var gSell=gold24Sell(),sSell=silverSell(),gBuy=gold24Buy();
+    var gVal=(gSell!==null)?(gw*(gk/24)*gSell):0;
+    var sVal=(sSell!==null)?(sw*(sk/1000)*sSell):0;
+    var total=gVal+sVal+cash;
+    var nisVal=(gBuy!==null)?(ZN[zBasis()].pure*gBuy):0;
+    var hasAny=(gw>0||sw>0||cash>0);
+    if(!$('savState')||!$('savRes'))return;
+    if(!hasAny){
+      $('savState').className='zstate no';
+      $('savState').textContent='أضف مدخراتك لعرض الإجمالي والزكاة';
+      $('savRes').innerHTML='';
+      return;
+    }
+    $('savState').className='zstate yes';
+    $('savState').innerHTML='إجمالي المدخرات: '+fmt(total,0)+' '+u+'<small>'+(nisVal>0&&total>=nisVal?'تقدير الزكاة (٢٫٥٪): '+fmt(total*0.025,0)+' '+u:'أقل من النصاب التقديري ('+fmt(nisVal,0)+' '+u+')')+'</small>';
+    $('savRes').innerHTML=
+      '<div class="card"><div class="l">قيمة الذهب</div><div class="v">'+fmt(gVal,0)+' '+u+'</div></div>'+
+      '<div class="card"><div class="l">قيمة الفضة</div><div class="v">'+fmt(sVal,0)+' '+u+'</div></div>'+
+      '<div class="card"><div class="l">الرصيد النقدي</div><div class="v">'+fmt(cash,0)+' '+u+'</div></div>'+
+      '<div class="card"><div class="l">زكاة تقديرية (٢٫٥٪)</div><div class="v">'+(nisVal>0&&total>=nisVal?fmt(total*0.025,0)+' '+u:'—')+'</div></div>';
+  }
+  ['savGoldK','savGoldW','savSilverK','savSilverW','savCash'].forEach(function(id){
+    var el=$(id);if(!el)return;
+    el.addEventListener('input',function(){saveSav();renderSavings()});
+    el.addEventListener('change',function(){saveSav();renderSavings()});
+  });
+  if($('savClear'))$('savClear').addEventListener('click',function(){
+    SAV={gk:'21',gw:'',sk:'999',sw:'',cash:''};
+    ls('sav',SAV);initSavInputs();renderSavings();
+  });
+  initSavInputs();
+
+  var CALC_MODE='metal';
+  function syncCalcKarats(){
+    var m=$('cmMetal')?$('cmMetal').value:'gold';
+    var sel=$('cmKarat');if(!sel)return;
+    var prev=sel.value;
+    if(m==='gold'){
+      sel.innerHTML='<option value="24">عيار ٢٤</option><option value="21">عيار ٢١</option><option value="18">عيار ١٨</option><option value="14">عيار ١٤</option>';
+      sel.value=['24','21','18','14'].indexOf(prev)>=0?prev:'21';
+    }else{
+      sel.innerHTML='<option value="999">عيار ٩٩٩</option><option value="925">عيار ٩٢٥</option><option value="800">عيار ٨٠٠</option>';
+      sel.value=['999','925','800'].indexOf(prev)>=0?prev:'999';
+    }
+  }
+  function unitRateInDisplayCur(code){
+    if(code===S.cur)return 1;
+    var usdEgp=(S.rates&&S.rates.EGP)||((CFG.manual&&CFG.manual.usdRate)||null);
+    var dispFx=fx();
+    var egpPerUnit=null;
+    if(code==='EGP')egpPerUnit=1;
+    else if(code==='USD')egpPerUnit=usdEgp;
+    else if(code==='SAR'&&usdEgp)egpPerUnit=usdEgp/3.75;
+    else if(code==='AED'&&usdEgp)egpPerUnit=usdEgp/AED_PEG;
+    if(!egpPerUnit||!dispFx)return null;
+    if(S.cur==='EGP')return egpPerUnit;
+    if(S.cur==='USD')return egpPerUnit/usdEgp;
+    return egpPerUnit/(usdEgp/dispFx);
+  }
+  function renderCalc(){
+    var u=CUR_LABEL[S.cur];
+    setActive($('calcMode'),'data-cm',CALC_MODE);
+    if($('calcMetalBox'))$('calcMetalBox').classList.toggle('hide',CALC_MODE!=='metal');
+    if($('calcFxBox'))$('calcFxBox').classList.toggle('hide',CALC_MODE!=='fx');
+    if(CALC_MODE==='metal'){
+      var m=$('cmMetal')?$('cmMetal').value:'gold';
+      var k=parseFloat($('cmKarat')?$('cmKarat').value:(m==='gold'?'21':'999'))||(m==='gold'?21:999);
+      var w=zParse($('cmGrams')?$('cmGrams').value:'');
+      var sellUnit=(m==='gold')?gold24Sell():silverSell();
+      var buyUnit=(m==='gold')?gold24Buy():silverBuy();
+      var ratio=(m==='gold')?(k/24):(k/1000);
+      var sellP=(sellUnit!==null)?w*ratio*sellUnit:null;
+      var buyP=(buyUnit!==null)?w*ratio*buyUnit:null;
+      if($('cmRes'))$('cmRes').innerHTML=
+        '<div class="card"><div class="l">قيمة البيع الاسترشادية</div><div class="v">'+fmt(sellP,0)+' '+u+'</div></div>'+
+        '<div class="card"><div class="l">قيمة الشراء الاسترشادية</div><div class="v">'+fmt(buyP,0)+' '+u+'</div></div>';
+    }else{
+      var amt=zParse($('cfAmount')?$('cfAmount').value:'');
+      var fromCode=$('cfFrom')?$('cfFrom').value:'USD';
+      var rDisp=unitRateInDisplayCur(fromCode);
+      var conv=(rDisp!==null)?amt*rDisp:null;
+      var g24s=gold24Sell();
+      var eqGold=(conv!==null&&g24s>0)?(conv/g24s):null;
+      if($('cfRes'))$('cfRes').innerHTML=
+        '<div class="card"><div class="l">القيمة بـ'+u+'</div><div class="v">'+fmt(conv,2)+' '+u+'</div></div>'+
+        '<div class="card"><div class="l">يعادل ذهب عيار ٢٤</div><div class="v">'+fmt(eqGold,2)+' جم</div></div>';
+    }
+  }
+  if($('calcMode'))$('calcMode').addEventListener('click',function(e){
+    var b=e.target.closest('[data-cm]');if(!b)return;
+    CALC_MODE=b.getAttribute('data-cm');renderCalc();
+  });
+  if($('cmMetal'))$('cmMetal').addEventListener('change',function(){syncCalcKarats();renderCalc()});
+  ['cmKarat','cmGrams','cfAmount','cfFrom'].forEach(function(id){
+    var el=$(id);if(!el)return;
+    el.addEventListener('input',renderCalc);el.addEventListener('change',renderCalc);
+  });
+  syncCalcKarats();
 
   var HIST={data:ls('hist')||null,metal:'gold',range:14,at:0};
   var IDX={metal:'gold',unit:'oz',range:30};
@@ -1507,8 +1657,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     setActive($('hMetal'),'data-m',m);setActive($('hRange'),'data-r',HIST.range);
     var ser=histSeries(),box=$('hList');
     if(ser.length<1){box.innerHTML='<div class="card" style="text-align:center">لسه بنجمع الأسعار، هتظهر هنا بعد أول يوم.</div>';$('hNote').textContent='';return}
-    var ks=m==='gold'?[24,21,18]:[999,925,800],h='';
-    var n=Math.min(HIST.range,ser.length);
+    var ks=m==='gold'?[24,21,18]:[999,925,800],h='',n=Math.min(HIST.range,ser.length);
     for(var i=ser.length-1;i>=ser.length-n;i--){
       var e=ser[i],p=hPrice(m,e,e.today);if(p==null)continue;
       var prev=i>0?hPrice(m,ser[i-1],false):null;
@@ -1761,9 +1910,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     setTab(target);
   });
   $('dmNews').addEventListener('click',function(){closeDrawer();setTab('news')});
-  function returnFromLive(){
-    if(S.tab==='live')setTab(LIVE_RETURN[LIVE_STATE.kind]||'gold');
-  }
+  function returnFromLive(){if(S.tab==='live')setTab(LIVE_RETURN[LIVE_STATE.kind]||'gold')}
   if($('liveBack'))$('liveBack').addEventListener('click',returnFromLive);
   Array.prototype.forEach.call(document.querySelectorAll('[data-live]'),function(btn){
     btn.addEventListener('click',function(){
@@ -1829,9 +1976,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       var sec=$(map[k]);
       if(sec)sec.classList.toggle('hide',!liveWidgetEnabled(k));
     });
-    if(S.tab==='live'&&!liveWidgetEnabled(LIVE_STATE.kind)){
-      returnFromLive();
-    }
+    if(S.tab==='live'&&!liveWidgetEnabled(LIVE_STATE.kind))returnFromLive();
   }
   var WIDGET_META={
     gold:{title:'ذهب مباشر',symbol:'OANDA:XAUUSD',tvUrl:'https://www.tradingview.com/symbols/XAUUSD/',tvLabel:'شارت XAUUSD من TradingView',note:'الشارت للعرض فقط ومصدره TradingView، وسعره بالدولار للأونصة العالمية، فممكن يختلف عن أسعار الذهب المصري في التطبيق. وليس نصيحة استثمارية.'},
@@ -1854,16 +1999,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var sc=document.createElement('script');
     sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';sc.async=true;
     sc.text=JSON.stringify({
-      autosize:true,
-      symbol:cfg.symbol,
-      interval:'D',
-      timezone:'Africa/Cairo',
+      autosize:true,symbol:cfg.symbol,interval:'D',timezone:'Africa/Cairo',
       theme:(document.documentElement.getAttribute('data-theme')==='light'?'light':'dark'),
-      style:'1',
-      locale:'ar_AE',
-      allow_symbol_change:false,
-      hide_side_toolbar:true,
-      calendar:false,
+      style:'1',locale:'ar_AE',allow_symbol_change:false,hide_side_toolbar:true,calendar:false,
       support_host:'https://www.tradingview.com'
     });
     sc.onerror=function(){
@@ -1875,10 +2013,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     };
     w.appendChild(sc);box.appendChild(w);
   }
-  function reloadVisibleWidgets(){
-    LIVE_STATE.loadedKind=null;
-    if(S.tab==='live')renderLivePage(true);
-  }
+  function reloadVisibleWidgets(){LIVE_STATE.loadedKind=null;if(S.tab==='live')renderLivePage(true)}
 
   function sendContact(e){
     e.preventDefault();
@@ -1913,17 +2048,12 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(light)root.setAttribute('data-theme','light');else root.removeAttribute('data-theme');
     var mt=$('metaTheme');if(mt)mt.setAttribute('content',light?'#f7f2e3':'#12100a');
     $('dmTheme').setAttribute('aria-checked',light?'true':'false');
-    if(fromUser){
-      ls('theme',light?'light':'dark');
-      reloadVisibleWidgets();
-    }
+    if(fromUser){ls('theme',light?'light':'dark');reloadVisibleWidgets()}
   }
   $('dmTheme').addEventListener('click',function(){applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light',true)});
   applyTheme(ls('theme')==='light'?'light':'dark',false);
 
-  function manualSignature(obj){
-    try{return JSON.stringify(obj||{})}catch(e){return ''}
-  }
+  function manualSignature(obj){try{return JSON.stringify(obj||{})}catch(e){return ''}}
   function syncManualTimestampsFromConfig(cfg){
     var mt=(cfg&&cfg.manualTimestamps)||{};
     var cfgGoldTs=mt.gold?Date.parse(mt.gold):0;
@@ -1934,41 +2064,18 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(cfgBanksTs>0){
       var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
       var next=(base&&typeof base==='object')?Object.assign({},base):{};
-      if(cfgBanksTs>(next.manualUpdatedAt||0)){
-        next.manualUpdatedAt=cfgBanksTs;
-        FX.data=next;
-        ls('fx',next);
-      }
+      if(cfgBanksTs>(next.manualUpdatedAt||0)){next.manualUpdatedAt=cfgBanksTs;FX.data=next;ls('fx',next)}
     }
-    var m=cfg&&cfg.manual?cfg.manual:{};
-    var bm=cfg&&cfg.bankManual?cfg.bankManual:{};
-    var sigG=manualSignature({
-      g24s:m.gold24SellPerGram,g24b:m.gold24BuyPerGram,xau:m.xauUsd,usd:m.usdRate,
-      pE:cfg.goldSellPremiumPct,sE:cfg.goldSpreadPct,
-      pS:cfg.goldSellPremiumPctSAR,pA:cfg.goldSellPremiumPctAED,fee:cfg.barFeePerGram
-    });
-    var sigS=manualSignature({
-      s999s:m.silver999SellPerGram,s999b:m.silver999BuyPerGram,xag:m.xagUsd,usd:m.usdRate,
-      pE:cfg.silverSellPremiumPct,sE:cfg.silverSpreadPct,
-      pS:cfg.silverSellPremiumPctSAR,pA:cfg.silverSellPremiumPctAED
-    });
-    var sigB=manualSignature(bm);
-    var prev=ls('manualSig')||{};
-    var now=Date.now();
-    if(prev.g!==undefined&&prev.g!==sigG){
-      S.at=now;
-      ls('manualGoldAt',now);
-    }
-    if(prev.s!==undefined&&prev.s!==sigS){
-      S.silverAt=now;
-      ls('manualSilverAt',now);
-    }
+    var m=cfg&&cfg.manual?cfg.manual:{},bm=cfg&&cfg.bankManual?cfg.bankManual:{};
+    var sigG=manualSignature({g24s:m.gold24SellPerGram,g24b:m.gold24BuyPerGram,xau:m.xauUsd,usd:m.usdRate,pE:cfg.goldSellPremiumPct,sE:cfg.goldSpreadPct,pS:cfg.goldSellPremiumPctSAR,pA:cfg.goldSellPremiumPctAED,fee:cfg.barFeePerGram});
+    var sigS=manualSignature({s999s:m.silver999SellPerGram,s999b:m.silver999BuyPerGram,xag:m.xagUsd,usd:m.usdRate,pE:cfg.silverSellPremiumPct,sE:cfg.silverSpreadPct,pS:cfg.silverSellPremiumPctSAR,pA:cfg.silverSellPremiumPctAED});
+    var sigB=manualSignature(bm),prev=ls('manualSig')||{},now=Date.now();
+    if(prev.g!==undefined&&prev.g!==sigG){S.at=now;ls('manualGoldAt',now)}
+    if(prev.s!==undefined&&prev.s!==sigS){S.silverAt=now;ls('manualSilverAt',now)}
     if(prev.b!==undefined&&prev.b!==sigB){
       var base2=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
       var next2=(base2&&typeof base2==='object')?Object.assign({},base2):{};
-      next2.manualUpdatedAt=now;
-      FX.data=next2;
-      ls('fx',next2);
+      next2.manualUpdatedAt=now;FX.data=next2;ls('fx',next2);
     }
     ls('manualSig',{g:sigG,s:sigS,b:sigB});
   }
@@ -1979,83 +2086,49 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(!section||section==='fx'||section==='banks'||section==='all'){
       var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
       var next=(base&&typeof base==='object')?Object.assign({},base):{};
-      next.manualUpdatedAt=now;
-      FX.data=next;
-      ls('fx',next);
-      renderFx();
+      next.manualUpdatedAt=now;FX.data=next;ls('fx',next);renderFx();
     }
     renderStatus();
   };
   window.__DAHABI_SYNC__=function(kind){
     var syncTs=Date.now();
     if(kind==='fx'||kind==='banks'){
-      try{
-        var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
-        var next=(base&&typeof base==='object')?Object.assign({},base):{};
-        next.manualUpdatedAt=syncTs;
-        FX.data=next;
-        ls('fx',next);
-      }catch(e){}
+      try{var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');var next=(base&&typeof base==='object')?Object.assign({},base):{};next.manualUpdatedAt=syncTs;FX.data=next;ls('fx',next)}catch(e){}
       renderFx();
       getData('bank-rates.json').then(function(d){
         if(!d||typeof d!=='object'){renderFx();return}
         var cur=FX.data&&typeof FX.data==='object'?FX.data:{};
-        var manTs=Math.max(cur.manualUpdatedAt||0,syncTs);
-        FX.data=Object.assign({},d,{manualUpdatedAt:manTs});
-        ls('fx',FX.data);
-        renderFx();
+        FX.data=Object.assign({},d,{manualUpdatedAt:Math.max(cur.manualUpdatedAt||0,syncTs)});
+        ls('fx',FX.data);renderFx();
       },function(){renderFx()});
       return;
     }
-    if(kind==='silver'){
-      refresh(true).then(function(){renderStatus()});
-      return;
-    }
-    if(kind==='gold'){
-      refresh(true).then(function(){renderStatus()});
-      return;
-    }
-    S.at=syncTs;
-    S.silverAt=syncTs;
-    ls('manualGoldAt',syncTs);
-    ls('manualSilverAt',syncTs);
-    try{
-      var b0=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
-      var n0=(b0&&typeof b0==='object')?Object.assign({},b0):{};
-      n0.manualUpdatedAt=syncTs;
-      FX.data=n0;
-      ls('fx',n0);
-    }catch(e){}
-    renderStatus();
-    renderFx();
-    Promise.all([
-      refresh(),
-      getData('bank-rates.json').then(function(d){
-        if(!d||typeof d!=='object')return;
-        var cur=FX.data&&typeof FX.data==='object'?FX.data:{};
-        var manTs=Math.max(cur.manualUpdatedAt||0,syncTs);
-        FX.data=Object.assign({},d,{manualUpdatedAt:manTs});
-        ls('fx',FX.data);
-      }).catch(function(){})
-    ]).then(function(){
+    if(kind==='silver'||kind==='gold'){refresh(true).then(function(){renderStatus()});return}
+    S.at=syncTs;S.silverAt=syncTs;ls('manualGoldAt',syncTs);ls('manualSilverAt',syncTs);
+    try{var b0=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');var n0=(b0&&typeof b0==='object')?Object.assign({},b0):{};n0.manualUpdatedAt=syncTs;FX.data=n0;ls('fx',n0)}catch(e){}
+    renderStatus();renderFx();
+    Promise.all([refresh(),getData('bank-rates.json').then(function(d){
+      if(!d||typeof d!=='object')return;
+      var cur=FX.data&&typeof FX.data==='object'?FX.data:{};
+      FX.data=Object.assign({},d,{manualUpdatedAt:Math.max(cur.manualUpdatedAt||0,syncTs)});
+      ls('fx',FX.data);
+    }).catch(function(){})]).then(function(){
       if(S.at<syncTs){S.at=syncTs;ls('manualGoldAt',syncTs)}
       if(S.silverAt<syncTs){S.silverAt=syncTs;ls('manualSilverAt',syncTs)}
-      renderStatus();
-      renderFx();
+      renderStatus();renderFx();
     });
   };
   window.addEventListener('storage',function(e){
     if(!e||!e.key)return;
-    if(e.key==='fx'||e.key==='bankRatesUpdatedAt'){loadFx()}
+    if(e.key==='fx'||e.key==='bankRatesUpdatedAt')loadFx();
     if(e.key==='goldUpdatedAt'||e.key==='manualGoldAt'){var ts=+ls('manualGoldAt')||Date.now();S.at=ts;renderStatus();refresh(true)}
     else if(e.key==='silverUpdatedAt'||e.key==='manualSilverAt'){var sts=+ls('manualSilverAt')||Date.now();S.silverAt=sts;renderStatus();refresh(true)}
-    else if(e.key==='market'||e.key==='marketUpdatedAt'||e.key==='configUpdatedAt'){refresh(true)}
+    else if(e.key==='market'||e.key==='marketUpdatedAt'||e.key==='configUpdatedAt')refresh(true);
   });
   window.addEventListener('message',function(e){
-    var d=e&&e.data;
-    if(!d||typeof d!=='object')return;
-    if(d.type==='dahabi:manual'||d.action==='manual'){window.__DAHABI_MARK_MANUAL__(d.target||d.kind||d.section||'')}
-    else if(d.type==='dahabi:sync'||d.action==='sync'){window.__DAHABI_SYNC__(d.target||d.kind||'')}
+    var d=e&&e.data;if(!d||typeof d!=='object')return;
+    if(d.type==='dahabi:manual'||d.action==='manual')window.__DAHABI_MARK_MANUAL__(d.target||d.kind||d.section||'');
+    else if(d.type==='dahabi:sync'||d.action==='sync')window.__DAHABI_SYNC__(d.target||d.kind||'');
   });
 
   var c=ls('cache');
@@ -2131,9 +2204,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!A)return;
     var testing=(a.test||!a.bannerId);
     A.initialize({initializeForTesting:testing}).then(function(){
-      return A.requestConsentInfo().then(function(i){
-        if(i&&i.isConsentFormAvailable&&i.status==='REQUIRED')return A.showConsentForm();
-      }).catch(function(){});
+      return A.requestConsentInfo().then(function(i){if(i&&i.isConsentFormAvailable&&i.status==='REQUIRED')return A.showConsentForm()}).catch(function(){});
     }).then(function(){
       A.addListener('bannerAdSizeChanged',function(sz){document.body.style.paddingBottom=((sz&&sz.height?sz.height:0)+68)+'px'});
       return A.showBanner({adId:useId,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:68,isTesting:testing});
