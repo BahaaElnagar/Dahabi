@@ -10,6 +10,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>ذهبي - أسعار الذهب والفضة</title>
 <style>
 :root{--bg:#12100a;--panel:#1d1a10;--panel2:#262114;--ink:#f6efd8;--muted:#a99f84;--gold:#f2bf2a;--gold-d:#7a5406;--line:#3a3220;--up:#4ade80;--down:#f87171}
@@ -18,28 +21,28 @@ html[data-theme="light"] .err{background:#fde8e8;color:#991b1b}
 html[data-theme="light"] .dov{background:rgba(40,30,10,.45)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 input,textarea,[contenteditable="true"]{user-select:text;-webkit-user-select:text}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.5}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.5}
 .app{max-width:620px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
-.brand{font-size:26px;font-weight:800;color:var(--gold);letter-spacing:.5px}
+.brand{font-size:24px;font-weight:700;color:var(--gold);letter-spacing:0}
 .cur{display:flex;gap:4px;background:var(--panel);border-radius:999px;padding:4px}
 .cur button{border:0;background:transparent;color:var(--muted);padding:6px 9px;border-radius:999px;font:inherit;font-size:13.5px;cursor:pointer}
 .cur button.on{background:var(--gold);color:#1a1405;font-weight:700}
 .tabs{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:999px;margin-bottom:12px}
 .tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:11px 6px;border-radius:999px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .tabs button.on{background:var(--gold);color:#1a1405;box-shadow:0 0 14px rgba(242,191,42,.35)}
-.status{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:700;color:var(--ink);margin:2px 2px 10px;gap:8px}#upd,#supd,#fxNote{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--ink);font-size:13px;font-weight:700;letter-spacing:.2px}#upd:empty,#supd:empty,#fxNote:empty{display:none}#goldRows .trow,#silverRows .trow{cursor:pointer}
+.status{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:500;color:var(--muted);margin:2px 2px 10px;gap:8px}#upd,#supd,#fxNote{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--muted);font-size:12.5px;font-weight:500;letter-spacing:0}.st-lbl{color:var(--muted);font-weight:500}.st-dt{color:var(--ink);font-weight:600;direction:ltr;unicode-bidi:isolate}.st-tm{color:var(--gold);font-weight:600;direction:ltr;unicode-bidi:isolate}#upd:empty,#supd:empty,#fxNote:empty{display:none}#goldRows .trow,#silverRows .trow{cursor:pointer}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-inline-end:5px}
 .dot.live{background:var(--up)}.dot.stale{background:var(--gold)}.dot.off{background:var(--down)}
-h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
+h2{font-size:16px;font-weight:600;margin:14px 2px 8px;color:var(--ink)}
 .thead,.trow{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;align-items:center}
 .thead.fx-grid,#fxRows .trow{grid-template-columns:1.55fr .68fr .88fr .88fr;gap:6px}
-.thead{padding:0 14px 6px;font-size:13px;color:var(--muted)}
-.trow{background:var(--panel);border-radius:12px;padding:13px 14px;margin-bottom:8px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.thead{padding:0 14px 6px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.trow{background:var(--panel);border-radius:12px;padding:13px 14px;margin-bottom:8px;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
 .trow.hl{background:var(--gold);color:#1a1405}
-.trow .k{font-size:15px;font-weight:600;color:var(--muted)}
-#fxRows .trow{padding:12px 12px;font-size:18px}
-#fxRows .trow .k{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;color:var(--ink);line-height:1.3;min-width:0}
+.trow .k{font-size:15px;font-weight:500;color:var(--muted)}
+#fxRows .trow{padding:12px 12px;font-size:17.5px;font-weight:600}
+#fxRows .trow .k{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:500;color:var(--ink);line-height:1.35;min-width:0}
 #fxRows .trow .k .btxt{overflow-wrap:anywhere;word-break:break-word}
 .fx-chg{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;line-height:1;direction:ltr;white-space:nowrap;min-height:14px}
 .fx-chg.up{color:var(--up)}
@@ -51,8 +54,8 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .num{text-align:center}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .card{background:var(--panel);border-radius:12px;padding:12px 14px}
-.card .l{font-size:13px;color:var(--muted)}
-.card .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.card .l{font-size:12.5px;font-weight:500;color:var(--muted)}
+.card .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
 
 .card.wide{grid-column:1/-1}
 .seg{display:flex;gap:8px;margin-bottom:10px}
@@ -83,7 +86,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .zgrid label{font-size:13px;color:var(--muted)}
 .zin{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;margin-top:4px}
 .zin:focus{outline:2px solid var(--gold)}
-.zstate{margin-top:12px;padding:16px 12px;border-radius:12px;font-weight:800;font-size:20px;text-align:center}
+.zstate{margin-top:12px;padding:16px 12px;border-radius:12px;font-weight:700;font-size:19px;text-align:center}
 .zstate small{display:block;font-size:13px;font-weight:500;margin-top:4px}
 .zstate.no{background:var(--panel2);color:var(--ink)}
 .zstate.yes{background:var(--gold);color:#1a1405}
@@ -98,7 +101,7 @@ body.nobar{padding-bottom:0}
 body.nobar #tabbar{display:none}
 #tabbar{position:fixed;left:0;right:0;bottom:0;z-index:32;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 #tabbar .tb{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--tabbar-h)}
-#tabbar button{position:relative;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0}
+#tabbar button{position:relative;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0}
 #tabbar button svg{width:23px;height:23px;transition:transform .2s}
 #tabbar button.on{color:var(--gold)}
 #tabbar button.on svg{transform:translateY(-1px) scale(1.08)}
@@ -107,8 +110,8 @@ body.nobar #tabbar{display:none}
 body.hasAd{padding-bottom:calc(var(--tabbar-h) + 8px + 66px + env(safe-area-inset-bottom))!important}
 body.nobar .adbar{bottom:0!important}
 .hero{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:14px 16px 10px;margin:4px 0 12px}
-.hero .h1{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-.hero .hbig{font-size:36px;font-weight:800;line-height:1.15;margin-top:4px;color:var(--ink);font-variant-numeric:tabular-nums}
+.hero .h1{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--muted)}
+.hero .hbig{font-size:34px;font-weight:700;line-height:1.18;margin-top:4px;color:var(--ink);font-variant-numeric:tabular-nums}
 .hero .hsub{font-size:12px;color:var(--muted);margin-top:2px;min-height:16px}
 .hero svg{width:100%;height:46px;display:block;margin-top:6px;direction:ltr}
 .trow.hl{background:linear-gradient(135deg,rgba(242,191,42,.22),rgba(242,191,42,.07));border:1px solid rgba(242,191,42,.5);color:var(--gold)}
@@ -140,16 +143,16 @@ section:not(.hide){animation:pgIn .25s ease}
 #bKind button{min-width:0;padding:11px 6px;font-size:14.5px}
 .hcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .hcard .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.hcard .dn{font-weight:800;font-size:16px}
+.hcard .dn{font-weight:600;font-size:15.5px}
 .hcard .dt{color:var(--muted);font-size:12.5px}
 .hcard .vals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}
-.hcard .vals b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.hcard .vals b{display:block;font-size:18.5px;font-weight:600;font-variant-numeric:tabular-nums}
 .hcard .vals span{font-size:12px;color:var(--muted)}
 .hcard .oz{margin-top:6px;font-size:12px;color:var(--muted);text-align:center}
 .chartbox{background:var(--panel);border-radius:16px;padding:12px 10px 8px;margin-top:10px}
 .chartbox svg{width:100%;height:auto;display:block;direction:ltr;touch-action:pan-y;user-select:none}
 .ihead{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin:2px 4px 6px}
-.ihead .big{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.ihead .big{font-size:25px;font-weight:700;font-variant-numeric:tabular-nums}
 .ihead .sm{font-size:13px;color:var(--muted)}
 .istat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
 .istat .card{text-align:center;padding:10px 6px}
@@ -179,11 +182,11 @@ section:not(.hide){animation:pgIn .25s ease}
 .chead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 2px 8px}
 .chead h2{margin:0}
 .cback{border:1px solid var(--line);background:var(--panel);color:var(--gold);padding:7px 12px;border-radius:10px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
-.dhead b{font-size:22px;color:var(--gold)}
+.dhead b{font-size:20px;font-weight:700;color:var(--gold)}
 .dclose{width:38px;height:38px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}
 .chartbox{height:68vh;min-height:420px;background:var(--panel);border-radius:14px;overflow:hidden;padding:0}
 .wsec{margin-top:14px}
-.lbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid var(--gold);background:var(--panel);color:var(--gold);padding:13px 16px;border-radius:14px;font:inherit;font-size:17px;font-weight:800;cursor:pointer;transition:background .15s,color .15s,transform .12s}
+.lbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid var(--gold);background:var(--panel);color:var(--gold);padding:12px 16px;border-radius:14px;font:inherit;font-size:15.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s,transform .12s}
 .lbtn:hover{background:var(--gold);color:#1a1405}
 .lbtn:active{transform:scale(.99)}
 .chartbox .tradingview-widget-container,.chartbox .tradingview-widget-container__widget{height:100%;width:100%}
@@ -238,7 +241,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 .cstate{font-size:13.5px;margin-top:8px;line-height:1.7}
 .cstate.ok{color:var(--up)}.cstate.bad{color:var(--down)}
 .cnote{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7}
-.dlink{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:8px;background:var(--panel2);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:700}
+.dlink{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:8px;background:var(--panel2);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:500}
 .dlink svg{width:26px;height:26px;flex:none;color:var(--gold)}
 .tsw{flex:none;width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
 .tsw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
@@ -254,7 +257,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 
 /* Custom Flag Dropdowns */
 .cdd{position:relative;display:inline-block}
-.cdd-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:12px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;min-width:124px;width:100%}
+.cdd-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-width:124px;width:100%}
 .cdd-btn:focus{outline:2px solid var(--gold)}
 .cdd-main{display:inline-flex;align-items:center;gap:8px;min-width:0}
 .cdd-main span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -264,7 +267,7 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 .cdd.open .cdd-menu{display:block}
 .cdd-opt{display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;color:var(--ink);padding:9px 10px;border-radius:9px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;text-align:start}
 .cdd-opt:hover{background:var(--panel2)}
-.cdd-opt.on{background:var(--gold);color:#1a1405;font-weight:800}
+.cdd-opt.on{background:var(--gold);color:#1a1405;font-weight:600}
 #curBox .cdd-btn{border-radius:999px;padding:7px 12px;font-size:14px;min-width:116px}
 #curBox .cdd-menu{left:0;right:auto;min-width:155px}
 #fxBar .cdd{width:100%}
@@ -336,7 +339,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       <div class="status" style="margin-top:0"><span></span><span id="fxNote"></span></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 2px 6px">
         <h2 style="margin:0">أسعار العملات في البنوك</h2>
-        <span class="fxLabelBox" id="fxCurLabel" style="font-size:15px;font-weight:800;color:var(--gold)">دولار أمريكي</span>
+        <span class="fxLabelBox" id="fxCurLabel" style="font-size:15px;font-weight:600;color:var(--gold)">دولار أمريكي</span>
       </div>
       <div class="fxbar" id="fxBar">
         <div class="cdd" id="fxDd">
@@ -906,18 +909,31 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     }catch(e){}
     return 'Africa/Cairo';
   }
-  function formatInTz(dt,tz){
+  function splitDateTimeInTz(dt,tz){
     try{
       var p={};
-      new Intl.DateTimeFormat('en-GB',{timeZone:tz,day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+      new Intl.DateTimeFormat('en-GB',{timeZone:tz,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
         .formatToParts(dt).forEach(function(x){p[x.type]=x.value});
       var hr=(p.hour==='24')?'00':p.hour;
       if(p.day&&p.month&&p.year&&hr&&p.minute){
-        return p.day+'/'+p.month+'/'+p.year+' '+hr+':'+p.minute;
+        return {date:p.day+'/'+p.month+'/'+p.year,time:hr+':'+p.minute};
       }
     }catch(e){}
-    return dt.getDate()+'/'+(dt.getMonth()+1)+'/'+dt.getFullYear()+' '+
-           String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');
+    return {
+      date:String(dt.getDate()).padStart(2,'0')+'/'+String(dt.getMonth()+1).padStart(2,'0')+'/'+dt.getFullYear(),
+      time:String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0')
+    };
+  }
+  function formatInTz(dt,tz){
+    var parts=splitDateTimeInTz(dt,tz);
+    return parts.date+' '+parts.time;
+  }
+  function stampBadgeHtml(label,ts,sourceTz){
+    var ms=parseSourceTimestamp(ts,sourceTz);
+    if(!ms)return '';
+    var dt=new Date(ms);if(isNaN(dt.getTime()))return '';
+    var parts=splitDateTimeInTz(dt,countryTimeZone());
+    return '<span class="st-lbl">'+esc(label)+'</span><span class="st-dt">'+esc(parts.date)+'</span><span>·</span><span class="st-tm">'+esc(parts.time)+'</span>';
   }
   function parseSourceTimestamp(val,sourceTz){
     if(val===null||val===undefined||val==='')return 0;
@@ -955,9 +971,9 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   function renderStatus(){
     var up=$('upd'),sup=$('supd');
     var sTs=S.silverAt||S.at;
-    if(!S.at&&!sTs){if(up)up.textContent='';if(sup)sup.textContent='';return}
-    if(up)up.textContent=S.at?('آخر تحديث الذهب: '+fmtStamp(S.at)):'';
-    if(sup)sup.textContent=sTs?('آخر تحديث الفضة: '+fmtStamp(sTs)):'';
+    if(!S.at&&!sTs){if(up)up.innerHTML='';if(sup)sup.innerHTML='';return}
+    if(up)up.innerHTML=S.at?stampBadgeHtml('آخر تحديث الذهب:',S.at):'';
+    if(sup)sup.innerHTML=sTs?stampBadgeHtml('آخر تحديث الفضة:',sTs):'';
   }
 
   // ---- منع التكبير والتصغير باللمس (Pinch Zoom / Double Tap) ----
@@ -1295,7 +1311,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     var autoFxTs=parseSourceTimestamp((FX.data&&(FX.data.fetchedAt||FX.data.updatedAt))||'','Africa/Cairo');
     var manFxTs=Math.max(parseSourceTimestamp((FX.data&&FX.data.manualUpdatedAt)||0,'Africa/Cairo'),bmTs);
     var fxStamp=Math.max(autoFxTs,manFxTs);
-    $('fxNote').innerHTML=(any&&fxStamp)?'<div>آخر تحديث العملات: <bdi dir="ltr">'+fxTime(fxStamp)+'</bdi></div>':'';
+    $('fxNote').innerHTML=(any&&fxStamp)?stampBadgeHtml('آخر تحديث العملات:',fxStamp,'Africa/Cairo'):'';
   }
   function loadFx(){
     getData('bank-rates.json').then(function(d){
