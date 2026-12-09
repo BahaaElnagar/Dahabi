@@ -1,0 +1,72 @@
+name: update-bank-rates
+
+# التشغيل التلقائي (UTC): الأحد-الخميس فقط، 04:00-14:59 UTC.
+# السكريبت بيقصرها على 07:00-16:00 بتوقيت القاهرة (الجمعة والسبت وبعد 4 عصرًا: مفيش طلبات لدليلك).
+# دليلك بيحدّث بياناته كل ساعة تقريبًا، فطلب كل 30 دقيقة كافي (حوالي 20 طلب في اليوم).
+# التشغيل اليدوي (workflow_dispatch) بيتخطى كل القيود.
+on:
+  schedule:
+    - cron: '11,41 4-14 * * 0-4'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bank-rates
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run fetch_rates.py
+        env:
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          DALEELAK_FEED_URL: ${{ secrets.DALEELAK_FEED_URL }}
+        run: python scripts/fetch_rates.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "dahabi bot"
+          git config user.email "bot@users.noreply.github.com"
+
+          if git diff --quiet && git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+
+          cp bank-rates.json /tmp/bank-rates.json 2>/dev/null || true
+
+          for i in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+
+            [ -f /tmp/bank-rates.json ] && cp /tmp/bank-rates.json bank-rates.json
+
+            if git diff --quiet && git diff --staged --quiet; then
+              echo "Already up to date with origin/main"
+              exit 0
+            fi
+
+            git add -A
+            git commit -m "تحديث أسعار البنوك"
+
+            if git push origin main; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          exit 1

@@ -1,0 +1,43 @@
+name: update-market-prices
+
+# جدول التشغيل التلقائي (UTC). السكريبت نفسه بيفلتر الساعات والأيام:
+#  - الذهب والفضة: بيتوقف السبت والأحد (وصيانة الجمعة بعد 5م نيويورك)
+#  - الدولار: الأحد-الخميس من 07:00 لـ 16:00 بتوقيت القاهرة فقط
+# السبت مفيش أي تشغيل تلقائي. التشغيل اليدوي (workflow_dispatch) بيتخطى كل القيود.
+on:
+  schedule:
+    # الأحد: ساعات الدولار فقط (04-14 UTC). الاثنين-الخميس: طول اليوم. الجمعة: لحد 22 UTC (إغلاق الذهب). السبت: مفيش.
+    - cron: "7,22,37,52 4-14 * * 0"
+    - cron: "7,22,37,52 23 * * 0"      # فتح الذهب مساء الأحد (6م نيويورك = 23:00 UTC)
+    - cron: "7,22,37,52 * * * 1-4"
+    - cron: "7,22,37,52 0-22 * * 5"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: market-prices
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/fetch_market.py
+        env:
+          TWELVE_KEY: ${{ secrets.TWELVE_KEY }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+      - name: commit
+        run: |
+          git config user.name "dahabi-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add market.json
+          git diff --cached --quiet && { echo "no changes"; exit 0; }
+          git commit -m "تحديث أسعار المعادن والدولار"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin main && git push origin main && exit 0
+            sleep 3
+          done
+          exit 1

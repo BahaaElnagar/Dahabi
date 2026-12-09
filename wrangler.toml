@@ -1,0 +1,12 @@
+name = "dahabi-prices"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# تشغيل كل 15 دقيقة (الأسعار كل 15، والبنوك كل 30 داخل الكود)
+[triggers]
+crons = ["*/15 * * * *"]
+
+# بعد ما تعمل KV namespace من لوحة Cloudflare، حط الـ id هنا
+[[kv_namespaces]]
+binding = "PRICES"
+id = "22a0dbd19b3041f3a0b7df289faed46f"
