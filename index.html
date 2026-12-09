@@ -124,6 +124,20 @@ html[data-theme="light"] .trow.hl{background:linear-gradient(135deg,rgba(154,108
 section:not(.hide){animation:pgIn .25s ease}
 @keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){section:not(.hide),.trow.fl-up,.trow.fl-dn,.skel{animation:none}}
+.bsel{width:100%;padding:13px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
+.bsel:focus{outline:2px solid var(--gold)}
+.bres{margin-top:12px;display:grid;gap:8px}
+.bbig{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bbig .card{background:var(--panel2);padding:12px 14px}
+.bbig .card .l small{display:block;font-size:11px;opacity:.8}
+.bbig .card .v{font-size:23px;color:var(--gold);margin-top:4px}
+.brow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border-radius:12px;padding:11px 14px;font-size:15px}
+.brow span:first-child{color:var(--muted)}
+.brow b{font-variant-numeric:tabular-nums;font-size:16px}
+.bstamp{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.bref{border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:7px 16px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.bref:disabled{opacity:.5}
+#bKind button{min-width:0;padding:11px 6px;font-size:14.5px}
 .hcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .hcard .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .hcard .dn{font-weight:800;font-size:16px}
@@ -360,7 +374,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
     <!-- هيدر السبائك والجنيه الثابت -->
     <div id="sh-bars" class="hide">
-      <h2>أسعار السبائك والجنيهات</h2>
+      <h2>سبائك وعملات الشركات</h2>
     </div>
 
     <!-- هيدر الأخبار الثابت -->
@@ -477,21 +491,18 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   </section>
 
   <!-- السبائك والجنيه -->
-  <section id="p-bars" class="hide">
+  <section id="p-bars" class="hide" style="padding-bottom:84px">
+    <div class="seg" id="bKind"><button data-k="bars" class="on">سبائك الشركات (عيار ٢٤)</button><button data-k="coins">عملات الشركات (عيار ٢١)</button></div>
     <div class="panel">
-      <div class="seg" id="mSeg"><button data-m="gold" class="on">ذهب</button><button data-m="silver">فضة</button></div>
-      <div class="lbl">النوع</div>
-      <div class="seg" id="tSeg"><button data-k="bar" class="on">سبيكة</button><button data-k="pound">جنيه</button></div>
-      <div id="wBox">
-        <div class="lbl">الوزن (جرام)</div>
-        <div class="chips" id="wChips"></div>
-      </div>
-      <div class="result">
-        <div class="card"><div class="l">شراء</div><div class="v" id="bBuy">—</div></div>
-        <div class="card"><div class="l">بيع</div><div class="v" id="bSell">—</div></div>
-      </div>
-      <div class="lbl" id="bNote"></div>
+      <div class="lbl" style="margin-top:0">الشركة</div>
+      <select class="bsel" id="bCo" aria-label="الشركة"></select>
+      <div class="lbl">الوزن</div>
+      <select class="bsel" id="bW" aria-label="الوزن"></select>
     </div>
+    <div id="bCur" class="zwarn" style="display:none"></div>
+    <div class="bres" id="bRes"></div>
+    <div class="bstamp"><span id="bStamp"></span><button type="button" class="bref" id="bRefresh">تحديث</button></div>
+    <div class="hnote" id="bNote"></div>
   </section>
 
   <!-- الأخبار (صفحة منفصلة، بتفتح من القائمة ☰) -->
@@ -539,7 +550,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     <button class="dlink dbtn dnav-btn on" data-nav="gold" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 17 9 7 15 7 18 17"/><line x1="4" y1="20" x2="20" y2="20"/></svg><span>أسعار الذهب</span></button>
     <button class="dlink dbtn dnav-btn" data-nav="silver" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg><span>أسعار الفضة</span></button>
     <button class="dlink dbtn dnav-btn" data-nav="fx" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>أسعار الدولار والعملات</span></button>
-    <button class="dlink dbtn dnav-btn" data-nav="bars" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17 9 7h6l3 10Z"/><path d="M4 20h16"/></svg><span>أسعار السبائك والجنيهات الذهب</span></button>
+    <button class="dlink dbtn dnav-btn" data-nav="bars" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17 9 7h6l3 10Z"/><path d="M4 20h16"/></svg><span>سبائك وعملات الشركات</span></button>
     <button class="dlink dbtn dnav-btn" data-nav="hist" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span>أسعار الأيام الماضية</span></button>
     <button class="dlink dbtn dnav-btn" data-nav="index" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg><span>مؤشر الذهب والفضة</span></button>
     <button class="dlink dbtn dnav-btn" data-nav="zakat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/></svg><span>حاسبة الزكاة</span></button>
@@ -829,23 +840,65 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(S.tab==='hist')renderHist();
     if(S.tab==='index')renderIdx();
   }
-  function renderBars(){
-    var isGold=S.metal==='gold',isPound=S.kind==='pound';
-    $('wBox').style.display=isPound?'none':'block';
-    var list=isGold?GOLD_BARS:SILVER_BARS;
-    if(list.indexOf(S.weight)<0)S.weight=list[0];
-    var h='';list.forEach(function(w){h+='<button data-w="'+w+'" class="'+(w===S.weight?'on':'')+'">'+w+'</button>'});
-    $('wChips').innerHTML=h;
-    var sell=isGold?gold24Sell():silverSell();
-    var buy=isGold?gold24Buy():silverBuy();
-    var grams,pur=1;
-    if(isPound){grams=8;pur=isGold?21/24:1}else{grams=S.weight}
-    var fee=isPound?0:(CFG.barFeePerGram||0)*grams;
-    var u=CUR_LABEL[S.cur];
-    $('bBuy').textContent=sell===null?'—':fmt(buy*grams*pur,0)+' '+u;
-    $('bSell').textContent=sell===null?'—':fmt(sell*grams*pur+fee,0)+' '+u;
-    $('bNote').textContent=isPound?(isGold?'جنيه الذهب: ٨ جرام عيار ٢١ بدون مصنعية.':'جنيه الفضة: ٨ جرام عيار ٩٩٩ بدون مصنعية.'):('سبيكة '+S.weight+' جرام '+(isGold?'عيار ٢٤':'عيار ٩٩٩')+(fee?' (شامل مصاريف السبيكة)':'')+'.');
+  // ===== سبائك وعملات الشركات =====
+  var BL_CO=[['btc','بي تي سي (BTC)'],['salima','سليمة جولد'],['swiss','سويس جولد'],['sam','سام جولد'],['goldera','جولد إيرا'],['gala','الجلا جولد'],['mb','ملاك وبشرى MB'],['ajyal','ذهب الأجيال']];
+  var BL_W={
+    bars:[[1,'1 جرام'],[2.5,'2.5 جرام'],[5,'5 جرام'],[10,'10 جرام'],[20,'20 جرام'],[31.1,'أوقية (31.1 جرام)'],[50,'50 جرام'],[100,'100 جرام'],[116.65,'10 تولة (116.65 جرام)'],[250,'ربع كيلو (250 جرام)'],[500,'نصف كيلو (500 جرام)'],[1000,'1 كيلو (1000 جرام)']],
+    coins:[[2,'ربع جنيه (2 جرام)'],[4,'نصف جنيه (4 جرام)'],[8,'جنيه (8 جرام)'],[20,'2.5 جنيه (20 جرام)'],[40,'5 جنيهات (40 جرام)'],[80,'10 جنيه (80 جرام)']]
+  };
+  var BL=(function(){var u=ls('bl')||{};return{kind:u.kind==='coins'?'coins':'bars',co:u.co||'btc',w:u.w||{bars:1,coins:8},data:ls('bullion')||null,at:0}})();
+  function blSave(){ls('bl',{kind:BL.kind,co:BL.co,w:BL.w})}
+  function blWeights(){return BL_W[BL.kind]}
+  function blLookup(co,kind,w){
+    var t=BL.data&&BL.data.companies&&BL.data.companies[co]&&BL.data.companies[co][kind];if(!t)return null;
+    var e=t[String(w)],d=t['def'],out={m:null,c:null,fromDef:false};
+    if(e&&typeof e.m==='number')out.m=e.m;if(e&&typeof e.c==='number')out.c=e.c;
+    if(out.m===null&&d&&typeof d.m==='number'){out.m=d.m;out.fromDef=true}
+    if(out.c===null&&d&&typeof d.c==='number'){out.c=d.c;out.fromDef=true}
+    return out;
   }
+  function loadBullion(force){
+    if(!force&&Date.now()-BL.at<2*60*1000)return Promise.resolve();
+    BL.at=Date.now();
+    return getData('bullion.json').then(function(d){
+      if(d&&typeof d==='object'&&d.companies){BL.data=d;ls('bullion',d)}
+      renderBars();
+    },function(){renderBars()});
+  }
+  function blStamp(iso){
+    if(!iso)return '—';
+    try{var d=new Date(iso);if(isNaN(d))return String(iso);return d.toLocaleString('ar-u-nu-latn',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})}catch(e){return String(iso)}
+  }
+  function renderBars(){
+    var sel=$('bCo');if(!sel)return;
+    if(!sel.options.length){sel.innerHTML=BL_CO.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('')}
+    if(!BL_CO.some(function(c){return c[0]===BL.co}))BL.co='btc';
+    sel.value=BL.co;setActive($('bKind'),'data-k',BL.kind);
+    var ws=blWeights(),cw=BL.w[BL.kind];
+    if(!ws.some(function(x){return x[0]===cw}))cw=BL.w[BL.kind]=ws[0][0];
+    $('bW').innerHTML=ws.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===cw?' selected':'')+'>'+x[1]+'</option>'}).join('');
+    var box=$('bRes'),cur=$('bCur'),isEgp=S.cur==='EGP';
+    cur.style.display=isEgp?'none':'';
+    if(!isEgp){cur.innerHTML='أسعار الشركات بالجنيه المصري. <button type="button" class="bref" id="bToEgp">اعرض بالجنيه</button>'}
+    var g24s=gold24Sell(),g24b=gold24Buy();
+    if(!isEgp||g24s===null||g24b===null){box.innerHTML=isEgp?'<div class="card" style="text-align:center">سعر الذهب غير متاح الآن</div>':'';$('bNote').textContent='';$('bStamp').textContent='';return}
+    var pur=BL.kind==='coins'?21/24:1,gs=g24s*pur,gb=g24b*pur,lk=blLookup(BL.co,BL.kind,cw)||{m:null,c:null};
+    var m=lk.m===null?0:lk.m,c=lk.c===null?0:lk.c,u=CUR_LABEL.EGP;
+    var sell=cw*(gs+m),buy=cw*(gb+c);
+    var kl=BL.kind==='coins'?'العملة':'السبيكة';
+    box.innerHTML=
+      '<div class="bbig"><div class="card"><div class="l">شراء '+kl+'<small>تستلمه لو بعتها للشركة</small></div><div class="v">'+fmt(buy,0)+' '+u+'</div></div>'+
+      '<div class="card"><div class="l">بيع '+kl+'<small>تدفعه لو اشتريتها من الشركة</small></div><div class="v">'+fmt(sell,0)+' '+u+'</div></div></div>'+
+      '<div class="brow"><span>سعر جرام عيار ٢٤</span><b>'+fmt(g24s,0)+' '+u+'</b></div>'+
+      '<div class="brow"><span>سعر جرام عيار ٢١</span><b>'+fmt(g24s*21/24,0)+' '+u+'</b></div>'+
+      '<div class="brow"><span>المصنعية للجرام</span><b>'+(lk.m===null?'—':fmt(lk.m,0)+' '+u)+'</b></div>'+
+      '<div class="brow"><span>كاش باك الجرام</span><b>'+(lk.c===null?'—':fmt(lk.c,0)+' '+u)+'</b></div>';
+    var missing=(lk.m===null||lk.c===null);
+    $('bNote').textContent=(missing?'المصنعية أو الكاش باك لهذه الشركة لم تُدخل بعد، فالحساب هنا على سعر الذهب فقط. ':'')+
+      'الحساب: بيع = الوزن × (سعر الجرام + المصنعية)، وشراء = الوزن × (سعر شراء الجرام + الكاش باك). الأسعار استرشادية وقد تختلف عن سعر الشركة وقت الشراء، فتأكد منها قبل أي معاملة.';
+    $('bStamp').textContent='مصنعية الشركات: '+blStamp(BL.data&&BL.data.updatedAt)+' · سعر الذهب: '+(S.at?blStamp(S.at):'—');
+  }
+  document.addEventListener('click',function(e){if(e.target&&e.target.id==='bToEgp'){S.cur='EGP';ls('cur','EGP');renderCurDropdown();render()}});
   function countryTimeZone(){
     try{
       var tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -989,6 +1042,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     if(t==='fx')renderFx();
     if(t==='zakat')renderZakat();
     if(t==='hist'||t==='index'){loadHistory();renderHist();renderIdx()}
+    if(t==='bars')loadBullion();
     if(t==='live')renderLivePage(true);
     NEWS.view=(t==='news');
     if(t==='news'){loadNews();ls('newsSeen',newsLatest());updDot()}
@@ -1032,9 +1086,13 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   document.addEventListener('click',function(e){
     if(!e.target.closest('.cdd'))closeAllDropdowns();
   });
-  $('mSeg').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(!m)return;S.metal=m;setActive($('mSeg'),'data-m',m);renderBars();saveUi()});
-  $('tSeg').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;S.kind=k;setActive($('tSeg'),'data-k',k);renderBars();saveUi()});
-  $('wChips').addEventListener('click',function(e){var w=e.target.getAttribute('data-w');if(!w)return;S.weight=parseFloat(w);renderBars();saveUi()});
+  $('bKind').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;BL.kind=k;blSave();renderBars()});
+  $('bCo').addEventListener('change',function(){BL.co=this.value;blSave();renderBars()});
+  $('bW').addEventListener('change',function(){BL.w[BL.kind]=parseFloat(this.value);blSave();renderBars()});
+  $('bRefresh').addEventListener('click',function(){
+    var b=this;b.disabled=true;b.textContent='جاري التحديث…';
+    Promise.all([refresh(),loadBullion(true)]).catch(function(){}).then(function(){b.disabled=false;b.textContent='تحديث'});
+  });
 
 
   // ---- أسعار البنوك (بيتحدّث من bank-rates.json الخاص بدليلك مع كل البنوك والعملات) ----
@@ -1945,7 +2003,6 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   renderCurDropdown();
   var ui=ls('ui');
   if(ui){if(ui.m==='gold'||ui.m==='silver')S.metal=ui.m;if(ui.k==='bar'||ui.k==='pound')S.kind=ui.k;if(ui.w>0)S.weight=ui.w;if(ui.f&&FXN[ui.f])FX.cur=ui.f}
-  setActive($('mSeg'),'data-m',S.metal);setActive($('tSeg'),'data-k',S.kind);
   render();
   var initTab=(location.hash||'').replace('#','')||ls('tab')||'gold';
   if(initTab==='chart')initTab='gold';
