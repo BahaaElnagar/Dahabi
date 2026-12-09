@@ -29,7 +29,7 @@ html[data-theme="light"] .dlink{background:#f7f1df;border:1px solid #e6dac0}
 html[data-theme="light"] .chartbox{background:#fffdf6;border:1px solid #e6dac0}
 html[data-theme="light"] .hero{background:linear-gradient(160deg,#fffdf6,#f6f0dc);border-color:#e6dac0}
 html[data-theme="light"] .zstate.no{background:#fffdf6;border:1px solid #e5dac0;color:var(--ink)}
-html[data-theme="light"] .seg button:not(.on),html[data-theme="light"] .chips button:not(.on){background:#fffdf6;border-color:#e5dac0;color:var(--ink)}
+html[data-theme="light"] .seg button:not(.on),html[data-theme="light"] .chips button:not(.on){background:#fbf8ef;border-color:#dfd3b2;color:#2a2412}
 html[data-theme="light"] .zstate.yes{background:#e7c35a;color:#2a2005}
 html[data-theme="light"] .err{background:#fde8e8;color:#991b1b}
 html[data-theme="light"] .dov{background:rgba(40,30,10,.45)}
@@ -79,10 +79,10 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 
 .card.wide{grid-column:1/-1}
 .seg{display:flex;gap:8px;margin-bottom:10px}
-.seg button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:13px;border-radius:12px;font:inherit;font-size:17px;cursor:pointer}
+.seg button{flex:1;border:1px solid var(--line);background:#f6f1e2;color:#2a2412;padding:12px 10px;border-radius:12px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
 .seg button{min-width:30%}
 #fxSeg button{min-width:0;flex:0 0 auto;padding:9px 12px;font-size:15px}
-.seg button.on{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
+.seg button.on{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:800;box-shadow:0 2px 10px rgba(242,191,42,.22)}
 .lbl{font-size:14px;color:var(--muted);margin:12px 2px 6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:11px 16px;border-radius:12px;font:inherit;font-size:16px;cursor:pointer;min-width:58px}
@@ -112,7 +112,7 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .zstate.yes{background:var(--gold);color:#1a1405}
 .zbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:13.5px;line-height:1.7}
 .zbox ul{margin:6px 0 0;padding-inline-start:18px;color:var(--muted)}
-#hRange button,#iRange button,#iUnit button,#hMetal button,#iMetal button{min-width:0;padding:11px 4px;font-size:15px}
+#hRange button,#iRange button,#iUnit button,#hMetal button,#iMetal button{min-width:0;padding:10px 6px;font-size:14.5px}
 #hRange,#iRange,#iUnit{gap:6px}
 /* ===== تحسينات الواجهة: شريط سفلي + بطاقة سعر + حركة ===== */
 :root{--tabbar-h:60px}
@@ -148,15 +148,22 @@ html[data-theme="light"] .trow.hl{background:linear-gradient(135deg,rgba(154,108
 section:not(.hide){animation:pgIn .25s ease}
 @keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){section:not(.hide),.trow.fl-up,.trow.fl-dn,.skel{animation:none}}
-.bsel{width:100%;padding:13px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
+.bsel{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fbf8ef;color:#2a2412;font:inherit;font-size:16px;font-weight:700}
+html:not([data-theme="light"]) .bsel{background:var(--panel2);color:var(--ink)}
 .bsel:focus{outline:2px solid var(--gold)}
-.bres{margin-top:12px;display:grid;gap:8px}
-.bcardx{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:6px 16px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.bcardx .brow{background:transparent;border-radius:0;padding:14px 0;font-size:17px}
+.bres{margin-top:14px;display:grid;gap:10px}
+.bcardx{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 6px 18px rgba(0,0,0,.14);display:grid;gap:8px}
+.bcardx .brow{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:12px 14px;font-size:16px}
+html[data-theme="light"] .bcardx .brow{background:#fffdf6;border-color:#e4d8b9}
 .bcardx .brow+.brow{border-top:1px solid var(--line)}
-.bcardx .brow span:first-child{color:var(--ink);font-weight:600}
-.bcardx .brow b{font-size:19px}
-.bcardx .brow.key b{color:var(--gold);font-size:22px}
+.bcardx .brow span:first-child{color:var(--ink);font-weight:700}
+.bcardx .brow b{font-size:18px;font-weight:800}
+.bcardx .brow.fee-box{background:rgba(242,191,42,.12);border:1.5px solid var(--gold);border-radius:14px;padding:13px 15px;box-shadow:0 3px 10px rgba(242,191,42,.14)}
+html[data-theme="light"] .bcardx .brow.fee-box{background:#fff6dc;border-color:#c89614}
+.bcardx .brow.fee-box span:first-child{color:var(--gold);font-weight:800}
+.bcardx .brow.fee-box b{color:var(--gold);font-size:19px}
+.bcardx .brow.key{background:rgba(242,191,42,.07);border-color:rgba(242,191,42,.45)}
+.bcardx .brow.key b{color:var(--gold);font-size:20px}
 .bbig{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bbig .card{background:var(--panel2);padding:12px 14px}
 .bbig .card .l small{display:block;font-size:11px;opacity:.8}
@@ -167,7 +174,7 @@ section:not(.hide){animation:pgIn .25s ease}
 .bstamp{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted)}
 .bref{border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:7px 16px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .bref:disabled{opacity:.5}
-#bKind button{min-width:0;padding:11px 6px;font-size:14.5px}
+#bKind button{min-width:0;padding:11px 8px;font-size:14.5px}
 .hcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .hcard .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .hcard .dn{font-weight:800;font-size:16px}
@@ -923,7 +930,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     function rw(l,v,cls){return '<div class="brow'+(cls?' '+cls:'')+'"><span>'+l+'</span><b>'+v+'</b></div>'}
     box.innerHTML='<div class="bcardx">'+
       rw('سعر عيار '+kar,fmt(Math.round(gB),0)+' '+u)+
-      rw('المصنعية للجرام',lk.m===null?'—':n1(lk.m)+' '+u)+
+      rw('المصنعية للجرام',lk.m===null?'—':n1(lk.m)+' '+u,'fee-box')+
       rw('شراء '+kl,fmt(Math.round(pay),0)+' '+u,'key')+
       rw('كاش باك الجرام',lk.c===null?'—':n1(lk.c)+' '+u)+
       rw('بيع '+kl,fmt(Math.round(recv),0)+' '+u,'key')+'</div>';
