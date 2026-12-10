@@ -193,6 +193,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div><!-- /banks -->
 
   <div class="admin-page is-hidden" data-page="social">
+    <div class="card" id="logoCard">
+      <h2>شعارات البنوك (اختياري)</h2>
+      <label>سطر لكل بنك: مفتاح_البنك=رابط الصورة</label>
+      <textarea id="bankLogos" dir="ltr" rows="5" style="width:100%;font-family:monospace" placeholder="nbe=https://example.com/nbe.png&#10;banquemisr=logos/banquemisr.png"></textarea>
+      <div class="hint">مفاتيح البنوك: banquemisr و alexbank و nbe و cbe، وللبنوك الأخرى نفس المفتاح الموجود في bank-rates.json. الرابط يبدأ بـ https:// أو مسار ملف داخل المستودع. استخدم شعارات لديك إذن باستخدامها فقط، وهذه مسؤوليتك. لو الرابط ما اشتغلش تظهر الأيقونة الافتراضية. اترك الخانة فاضية لحذف كل الشعارات.</div>
+    </div>
     <div class="card" id="socialCard">
       <h2>٤) روابط التواصل والرسائل</h2>
       <label>رابط صفحة فيسبوك</label>
@@ -296,7 +302,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <h2>٧) مصنعية وكاش باك سبائك وعملات الشركات</h2>
       <div class="hint">اختر الشركة والنوع، واكتب المصنعية والكاش باك بالجنيه لكل جرام لكل وزن. الصف "افتراضي" بيتطبق على أي وزن فاضي. الأسعار في التطبيق بتتحسب لحظيًا من سعر الذهب الحالي: <b>شراء السبيكة/العملة</b> (اللي العميل يدفعه) = الوزن × (سعر جرام الشراء + المصنعية)، و<b>بيع السبيكة/العملة</b> (اللي العميل يستلمه) = الوزن × (سعر جرام البيع + الكاش باك). سعر جرام الشراء = سعر الجرام × (١ + الهامش%) ويتقرّب لأعلى لو حددت خطوة. الحفظ بيروح للـ Worker وبيظهر في التطبيق بعد دقيقة تقريبًا.</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <div><label for="blMk">هامش سعر جرام الشراء %</label><input type="text" id="blMk" inputmode="decimal" placeholder="0.34"></div>
+        <div><label for="blMk">هامش سعر جرام الشراء %</label><input type="text" id="blMk" inputmode="decimal" placeholder="0"></div>
         <div><label for="blStep">تقريب لأعلى لأقرب (جنيه)</label><input type="text" id="blStep" inputmode="decimal" placeholder="0 = بدون"></div>
       </div>
       <div class="hint">الهامش هو الفرق بين سعر جرام الشراء من الشركة وسعر جرام البيع. القيمة الافتراضية ٠٫٣٤٪، وهي اللي طلعت من مقارنة أسعار التطبيق المرجعي. التقريب اختياري (مثلًا ٥٠ يخلي ٦٨٠٠٫٢ تبقى ٦٨٠٠). السعر يتقرّب على عيار ٢٤ ثم بيتحول لباقي الأعيرة.</div>
@@ -441,7 +447,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     });
   }
   rebuildBkMap();
-  var URLS={facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب',contactKey:'مفتاح نموذج التواصل'};
+  var URLS={bankLogos:'شعارات البنوك',facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب',contactKey:'مفتاح نموذج التواصل'};
   var touched={};
 
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -662,6 +668,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
   function unmarkAll(){touched={};Object.keys(allIds()).forEach(function(k){$(k).classList.remove('chg')});updateGold24Calc()}
   function allIds(){var o={};Object.keys(TOP).forEach(function(k){o[k]=1});Object.keys(MAN).forEach(function(k){o[k]=1});Object.keys(URLS).forEach(function(k){o[k]=1});Object.keys(BK).forEach(function(k){o[k]=1});return o}
 
+  function parseLogos(txt){
+    var o={},lines=String(txt||'').split(/\r?\n/);
+    lines.forEach(function(ln,i){
+      ln=ln.trim();if(!ln)return;
+      var m=ln.match(/^([A-Za-z0-9_\-]{1,40})\s*=\s*(\S+)$/);
+      if(!m)throw new Error('سطر شعارات غير صحيح ('+(i+1)+'). الشكل: مفتاح_البنك=رابط');
+      var u=m[2];
+      if(!(/^https:\/\/[^\s"'<>]+$/i.test(u)||/^(?!.*\.\.)[\w\-\/]+\.(png|jpg|jpeg|webp|svg)$/i.test(u)))throw new Error('رابط الشعار لازم يبدأ بـ https:// أو يكون مسار صورة (سطر '+(i+1)+')');
+      o[m[1].toLowerCase()]=u;
+    });
+    return o;
+  }
   function num(id){
     var v=$(id).value.trim();
     if(v==='')return null;
@@ -733,6 +751,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     });
     LAST=cfg;bkRefresh();updateGold24Calc();
     $('contactKey').placeholder=cfg.contactKey?'الحالي: '+String(cfg.contactKey).slice(0,8)+'…':'الصق المفتاح اللي وصلك على الإيميل';
+    var bl=cfg.bankLogos||{};$('bankLogos').value=Object.keys(bl).map(function(k){return k+'='+bl[k]}).join('\n');
     $('facebookUrl').placeholder=cfg.facebookUrl?'الحالي: '+cfg.facebookUrl:'https://facebook.com/...';
     var ad=cfg.ads||{};
     $('adsEnabled').value=ad.enabled===true?'1':'0';
@@ -886,6 +905,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       edits={};
       Object.keys(touched).forEach(function(id){
         if(MAN[id]||TOP[id]||BK[id])edits[id]=num(id);
+        else if(id==='bankLogos')edits[id]=parseLogos($(id).value);
         else edits[id]=$(id).value.trim();
       });
       ['facebookUrl','youtubeUrl'].forEach(function(k){
@@ -904,6 +924,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
         if(MAN[id]){out.manual[id]=edits[id];names.push(MAN[id]+(edits[id]===null?' (تلقائي)':''))}
         else if(BK[id]){bkE[id]=edits[id]}
         else if(TOP[id]){out[id]=(edits[id]===null)?TOP[id][1]:edits[id];names.push(TOP[id][0])}
+        else if(id==='bankLogos'){if(Object.keys(edits[id]).length)out.bankLogos=edits[id];else delete out.bankLogos;names.push(URLS[id])}
         else{out[id]=edits[id];names.push(URLS[id])}
       });
       if(Object.keys(bkE).length){applyBank(out,bkCur,bkE);names.push('أسعار '+BKN[bkCur])}
