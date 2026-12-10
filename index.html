@@ -13,7 +13,8 @@
 <title>ذهبي - أسعار الذهب والفضة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet"></noscript>
 
 <style>
 :root{--bg:#12100a;--panel:#1d1a10;--panel2:#262114;--ink:#f6efd8;--muted:#a99f84;--gold:#f2bf2a;--gold-d:#7a5406;--line:#3a3220;--up:#4ade80;--down:#f87171}
@@ -425,7 +426,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
         </svg>
         <span class="brand" id="brand">ذهبي</span>
       </div>
-      <div class="cdd" id="curBox">
+      <div class="cdd hide" id="curBox" style="display:none">
         <button type="button" class="cdd-btn" id="curBtn" aria-haspopup="listbox" aria-expanded="false">
           <span class="cdd-main" id="curBtnVal"></span>
           <svg class="cdd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
@@ -437,7 +438,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     <div class="err" id="err"></div>
 
     <!-- هيدر الذهب الثابت -->
-    <div id="sh-gold">
+    <div id="sh-gold" class="hide">
       <div class="status" style="margin-top:0"><span></span><span id="upd"></span></div>
       <h2 id="gTitle">متوسط أسعار الذهب الاسترشادي المصري</h2>
     </div>
@@ -1357,5 +1358,4 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     CAD:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#d80621"/><rect x="6" width="12" height="16" fill="#fff"/><path d="M12 2.6l1 2.2 2-.6-.7 1.9 1.7 1-1.8.8.4 1.7-1.7-.8v1.7h-1v-1.7l-1.7.8.4-1.7-1.8-.8 1.7-1-.7-1.9 2 .6z" fill="#d80621"/></svg></span>',
     CNY:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#de2910"/><polygon points="5.4,3 6.3,5.8 3.9,4 6.9,4 4.5,5.8" fill="#ffde00"/><polygon points="9.6,1.8 10,3 9,2.3 10.2,2.3 9.2,3" fill="#ffde00"/><polygon points="11.2,3.6 11.5,4.8 10.6,4.1 11.8,4.1 10.9,4.8" fill="#ffde00"/><polygon points="11.2,6.1 11.5,7.3 10.6,6.6 11.8,6.6 10.9,7.3" fill="#ffde00"/><polygon points="9.6,7.8 10,9 9,8.3 10.2,8.3 9.2,9" fill="#ffde00"/></svg></span>',
     EUR:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#003399"/><circle cx="12" cy="8" r="4.5" fill="none" stroke="#ffcc00" stroke-width="1.3" stroke-dasharray="1.1 1.25"/></svg></span>',
-    GBP:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#012169"/><path d="M0 0L24 16M24 0L0 16" stroke="#fff" stroke-width="2.6"/><path d="M0 0L24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.4"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="4.2"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="2.4"/></svg></span>',
-    KWD:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><
+    GBP:'<span class="flagIc" aria-hidden="true"><svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#012169"/><path d="M0 0L24 16M24 0L0 16" stroke="#fff" stroke-width="2.6"/><path d="M0 0L24 16M24 0L0 16" stroke="#c8102e" stroke
