@@ -88,16 +88,14 @@ h2{font-size:17px;margin:14px 2px 8px;color:var(--ink)}
 .trow{background:var(--panel);border-radius:12px;padding:13px 14px;margin-bottom:8px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .trow.hl{background:#FEF9C3;border:1px solid #FDE047;color:#713F12}
 .trow .k{font-size:15px;font-weight:600;color:var(--muted)}
-#fxRows .trow{padding:12px 12px;font-size:18px}
-#fxRows .trow .k{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--ink);line-height:1.3;min-width:0}
+#fxRows .trow{padding:12px 12px;font-size:18px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+html[data-theme="light"] #fxRows .trow{box-shadow:0 3px 10px rgba(42,36,18,.07)}
+#fxRows .trow .k{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--ink);line-height:1.3;min-width:0}
 #fxRows .trow .k .btxt{overflow-wrap:anywhere;word-break:break-word;flex:1;min-width:0}
-/* أيقونات البنوك: مجسّمات صغيرة بسطح لامع وعمق واضح في الوضعين */
-.bkIc{width:38px;height:38px;flex:0 0 38px;display:inline-flex;align-items:center;justify-content:center;perspective:90px;isolation:isolate}
-.bkIc svg{width:38px;height:38px;display:block;overflow:visible;filter:drop-shadow(0 3px 2px rgba(0,0,0,.34)) drop-shadow(0 1px 1px rgba(0,0,0,.22));transform:translateY(-.5px);transition:transform .18s ease,filter .18s ease}
-#fxRows .trow:active .bkIc svg{transform:translateY(-1.5px) scale(1.04)}
-html[data-theme="light"] .bkIc svg{filter:drop-shadow(0 3px 2px rgba(68,48,12,.25)) drop-shadow(0 1px 1px rgba(68,48,12,.16))}
-@media(max-width:380px){.bkIc{width:34px;height:34px;flex-basis:34px}.bkIc svg{width:34px;height:34px}}
-@media(prefers-reduced-motion:reduce){.bkIc svg{transition:none}}
+.bkIc{width:40px;height:40px;flex:0 0 40px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;position:relative;transition:transform .2s ease}
+#fxRows .trow:hover .bkIc{transform:translateY(-1.5px) scale(1.04)}
+.bkIc svg{width:40px;height:40px;display:block;filter:drop-shadow(0 4px 5px rgba(0,0,0,.38))}
+html[data-theme="light"] .bkIc svg{filter:drop-shadow(0 4px 5px rgba(70,50,10,.26))}
 .fx-chg{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;line-height:1;direction:ltr;white-space:nowrap;min-height:14px}
 .fx-chg.up{color:var(--up)}
 .fx-chg.dn{color:var(--down)}
@@ -1674,96 +1672,136 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
         var s=String(raw||BNAME[key]||key||'').trim().replace(/\s*\([^)]*\)\s*$/,'').trim();
         return s||String(BNAME[key]||key||'');
       }
-      function bankIconHtml(key){
-        var rawKey=String(key||''), rawName=String((b&&b.name)||'');
-        function norm(v){
-          return String(v||'').toLowerCase()
-            .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
-            .replace(/[ًٌٍَُِّْـ]/g,'').replace(/[\u200f\u200e]/g,'')
-            .replace(/[^a-z0-9\u0600-\u06ff]/g,'');
+      function bankIconHtml(key, rawName){
+        var kl=(String(key||'')+' '+String(rawName||'')).toLowerCase();
+        var T=['#5EC8F5','#0A84C6','#064A73'],G='coin';
+
+        // تخصيص كل بنك بلون وشكل 3D مميز بوضوح
+        if(kl.indexOf('banquemisr')>=0||kl.indexOf('misr')>=0||(kl.indexOf('بنك مصر')>=0&&kl.indexOf('الأهلي')==-1&&kl.indexOf('اهلي')==-1)){
+          T=['#FF5A6E','#C8142B','#720816'];G='pyr';
+        }else if(kl.indexOf('nbe')>=0||kl.indexOf('الأهلي المصري')>=0||kl.indexOf('اهلي مصر')>=0||kl.indexOf('ahly')>=0){
+          T=['#34D399','#059669','#064E3B'];G='shield';
+        }else if(kl.indexOf('alex')>=0||kl.indexOf('الإسكندرية')>=0||kl.indexOf('اسكندرية')>=0){
+          T=['#60A5FA','#1D4ED8','#172554'];G='lh';
+        }else if(kl.indexOf('cbe')>=0||kl.indexOf('المركزي')>=0){
+          T=['#FDE047','#CA8A04','#713F12'];G='dome';
+        }else if(kl.indexOf('cib')>=0||kl.indexOf('التجاري الدولي')>=0||kl.indexOf('commercial')>=0){
+          T=['#38BDF8','#0369A1','#082F49'];G='prism';
+        }else if(kl.indexOf('qnb')>=0||kl.indexOf('قطر الوطني')>=0){
+          T=['#C084FC','#7E22CE','#3B0764'];G='crown';
+        }else if(kl.indexOf('fab')>=0||kl.indexOf('أبوظبي الأول')>=0||kl.indexOf('ابوظبي الأول')>=0||kl.indexOf('first abu dhabi')>=0){
+          T=['#FB7185','#BE123C','#4C0519'];G='bolt';
+        }else if(kl.indexOf('adcb')>=0||kl.indexOf('أبوظبي التجاري')>=0||kl.indexOf('ابوظبي التجاري')>=0){
+          T=['#F87171','#B91C1C','#450A0A'];G='arch';
+        }else if(kl.indexOf('adib')>=0||kl.indexOf('أبوظبي الإسلامي')>=0||kl.indexOf('ابوظبي الإسلامي')>=0){
+          T=['#2DD4BF','#0F766E','#042F2E'];G='star';
+        }else if(kl.indexOf('بيت التمويل')>=0||kl.indexOf('التمويل الكويتي')>=0||kl.indexOf('kfh')>=0){
+          T=['#4ADE80','#15803D','#052E16'];G='diamond';
+        }else if(kl.indexOf('nbk')>=0||kl.indexOf('الكويت الوطني')>=0){
+          T=['#818CF8','#4338CA','#1E1B4B'];G='col';
+        }else if(kl.indexOf('الأهلي الكويتي')>=0||kl.indexOf('اهلي كويت')>=0||kl.indexOf('abk')>=0){
+          T=['#A3E635','#4D7C0F','#1A2E05'];G='ring';
+        }else if(kl.indexOf('كريدي أجريكول')>=0||kl.indexOf('كريدي اجريكول')>=0||kl.indexOf('credit agricole')>=0){
+          T=['#22D3EE','#0E7490','#083344'];G='leaf';
+        }else if(kl.indexOf('قناة السويس')>=0||kl.indexOf('suez')>=0){
+          T=['#60A5FA','#2563EB','#1E3A8A'];G='wave';
+        }else if(kl.indexOf('بنك القاهرة')>=0||kl.indexOf('cairo')>=0){
+          T=['#FB923C','#C2410C','#431407'];G='pyr';
+        }else if(kl.indexOf('التعمير والإسكان')>=0||kl.indexOf('التعمير والاسكان')>=0||kl.indexOf('hdb')>=0){
+          T=['#38BDF8','#0284C7','#0C4A6E'];G='tower';
+        }else if(kl.indexOf('بنك فيصل')>=0||kl.indexOf('فيصل')>=0||kl.indexOf('faisal')>=0){
+          T=['#34D399','#047857','#064E3B'];G='crescent';
+        }else if(kl.indexOf('البركة')>=0||kl.indexOf('baraka')>=0){
+          T=['#10B981','#065F46','#022C22'];G='leaf';
+        }else if(kl.indexOf('المصرف المتحد')>=0||kl.indexOf('united')>=0){
+          T=['#F472B6','#BE185D','#500724'];G='hub';
+        }else if(kl.indexOf('المصرف العربي')>=0||kl.indexOf('arab international')>=0||kl.indexOf('aib')>=0){
+          T=['#FBBF24','#B45309','#451A03'];G='dome';
+        }else if(kl.indexOf('المصري الخليجي')>=0||kl.indexOf('eg bank')>=0||kl.indexOf('egbank')>=0){
+          T=['#A78BFA','#6D28D9','#2E1065'];G='coin';
+        }else if(kl.indexOf('التنمية الصناعية')>=0||kl.indexOf('idb')>=0){
+          T=['#94A3B8','#334155','#0F172A'];G='gear';
+        }else if(kl.indexOf('نكست')>=0||kl.indexOf('nxt')>=0||kl.indexOf('next')>=0){
+          T=['#38BDF8','#4F46E5','#1E1B4B'];G='arrow3d';
+        }else if(kl.indexOf('hsbc')>=0||kl.indexOf('اتش اس بي سي')>=0){
+          T=['#F87171','#DC2626','#450A0A'];G='hex';
+        }else if(kl.indexOf('العقاري المصري العربي')>=0||kl.indexOf('eal')>=0){
+          T=['#FBBF24','#D97706','#451A03'];G='col';
+        }else if(kl.indexOf('العربي الأفريقي')>=0||kl.indexOf('العربي الافريقي')>=0||kl.indexOf('aaib')>=0){
+          T=['#60A5FA','#1E40AF','#172554'];G='globe';
+        }else if(kl.indexOf('الشركة المصرفية')>=0||kl.indexOf('saib')>=0){
+          T=['#2DD4BF','#115E59','#042F2E'];G='prism';
+        }else{
+          var PAL=[['#5EC8F5','#0A84C6','#064A73'],['#A78BFA','#6D28D9','#3B1580'],['#F472B6','#BE185D','#6B0F35'],['#2DD4BF','#0F766E','#073F3B'],['#FB923C','#C2410C','#6B2206'],['#FACC15','#CA8A04','#713F12']];
+          var GL=['coin','col','dome','lh','pyr','diamond','star','hex'];
+          var h=0,ks=String(key||kl);for(var q=0;q<ks.length;q++)h=(h*31+ks.charCodeAt(q))>>>0;
+          T=PAL[h%PAL.length];G=GL[(h>>3)%GL.length];
         }
-        var kx=norm(rawKey), nx=norm(rawName), both=kx+' '+nx;
-        var defs=[
-          {a:['بيت التمويل الكويتي','التمويل الكويتي','kfh','kuwaitfinancehouse'],c:['#F8D66D','#B77912','#58380A'],g:'dome'},
-          {a:['العقاري المصري العربي','egyptianarablandbank','ealbank'],c:['#79C7F4','#2477B9','#103B68'],g:'col'},
-          {a:['العربي الافريقي','aaib','africaninternational'],c:['#F5A66A','#B94C22','#61200F'],g:'pyr'},
-          {a:['ابوظبي الاول','fab','firstabudhabi'],c:['#F08C9D','#B51E45','#650D28'],g:'coin'},
-          {a:['قطر الوطني','qnb','nationalbankofqatar'],c:['#B99AEF','#6E3BB4','#35145F'],g:'dome'},
-          {a:['بنك القاهره','القاهره','banquecairo','cairobank'],c:['#F6A45F','#D45B18','#71300A'],g:'lh'},
-          {a:['قناه السويس','scbank','suezcanal'],c:['#6ED7CF','#168D83','#07534D'],g:'wave'},
-          {a:['المصرف المتحد','unitedbank','ubeg'],c:['#8BC8F8','#3974B9','#193D70'],g:'coin'},
-          {a:['hsbc','اتشاسبيسي','اتشاسبيسي','hongkongshanghai'],c:['#F58A91','#C51F36','#710D20'],g:'pyr'},
-          {a:['المصري الخليجي','egbank','egyptian gulf'],c:['#7ED6B5','#168A68','#07503D'],g:'col'},
-          {a:['بنك فيصل','faisalbank','fib'],c:['#C1A1F2','#7950B7','#3D216E'],g:'dome'},
-          {a:['التعمير والاسكان','housinganddevelopment','hdb'],c:['#F5D36C','#A77A16','#5C4108'],g:'col'},
-          {a:['التنميه الصناعيه','industrialdevelopment','idb'],c:['#F2A16F','#B64D20','#65230C'],g:'gear'},
-          {a:['الكويت الوطني','nbk','nationalbankofkuwait'],c:['#83C6F5','#2878B8','#123C68'],g:'coin'},
-          {a:['الشركه المصرفيه','saib','societe arabe'],c:['#A9B8CB','#586B85','#26364C'],g:'col'},
-          {a:['بنك مصر','banquemisr','misr'],c:['#F47A83','#BF2337','#70101F'],g:'pyr'},
-          {a:['بنك الاسكندريه','alexbank','alexandria'],c:['#77A9FF','#285CC5','#142D70'],g:'lh'},
-          {a:['الاهلي المصري','البنك الاهلي','nbe','nationalbankofegypt'],c:['#70D6A5','#138C57','#064C30'],g:'col'},
-          {a:['البنك المركزي','cbe','centralbankofegypt'],c:['#F5D06B','#B47A0D','#624006'],g:'dome'},
-          {a:['كريدي اجريكول','creditagricole','cae'],c:['#8BD8A3','#26834B','#104A2B'],g:'leaf'},
-          {a:['ابوظبي التجاري','adcb','commercialbankofabudhabi'],c:['#F28C83','#BD352F','#681713'],g:'coin'},
-          {a:['ابوظبي الاسلامي','adib','islamicbankabudhabi'],c:['#8BC8A8','#267A55','#10452F'],g:'dome'},
-          {a:['الاهلي الكويتي','ahliunited','abk','ahlibankkuwait'],c:['#9BB6F5','#4266B2','#1D326B'],g:'col'},
-          {a:['البركه','albaraka','barakabank'],c:['#7BCDB2','#18866B','#074A3D'],g:'leaf'},
-          {a:['المصرف العربي','arabbank','arabbanking'],c:['#F2A16F','#B95A26','#672C10'],g:'coin'},
-          {a:['التجاري الدولي','cib','commercialinternational'],c:['#F1A16C','#B74A20','#68210B'],g:'gear'},
-          {a:['بنك نكست','nextbank','next'],c:['#9DADF5','#5365C6','#273477'],g:'bolt'}
-        ];
-        var hit=null;
-        for(var i=0;i<defs.length&&!hit;i++){
-          for(var j=0;j<defs[i].a.length;j++){
-            var alias=norm(defs[i].a[j]);
-            if(alias&& (kx.indexOf(alias)>=0||nx.indexOf(alias)>=0||both.indexOf(alias)>=0)){hit=defs[i];break}
+
+        var id='bk'+G+Math.floor(Math.random()*1e6);
+        function gl(f,sh){
+          var o=sh?' opacity=".34"':'',x='';
+          if(G==='pyr'){
+            x='<path d="M20 7.5 32 28.5H8Z" fill="'+f+'"'+o+'/>'+(sh?'':'<path d="M20 7.5 32 28.5H20Z" fill="#000" opacity=".18"/><path d="M20 7.5 24.5 15.5 15.5 15.5Z" fill="#fff" opacity=".38"/>');
+          }else if(G==='shield'){
+            x='<path d="M20 7.5 30 11.2v7.8c0 6.2-4.2 10.6-10 12.2-5.8-1.6-10-6-10-12.2v-7.8Z" fill="'+f+'"'+o+'/>'+(sh?'':'<path d="M20 7.5 30 11.2v7.8c0 6.2-4.2 10.6-10 12.2V7.5Z" fill="#000" opacity=".14"/><path d="M20 13.5v11M14.5 19h11" stroke="#065F46" stroke-width="2.3" stroke-linecap="round"/>');
+          }else if(G==='lh'){
+            x='<path d="M15.5 14.5h9l1.8 14.5h-12.6Z" fill="'+f+'"'+o+'/><path d="M14.5 14.5 20 8l5.5 6.5Z" fill="'+f+'"'+o+'/><rect x="13" y="28.5" width="14" height="2.6" rx="1" fill="'+f+'"'+o+'/>'+(sh?'':'<path d="M16.4 20h7.2l.35 3h-7.9Z" fill="#1D4ED8" opacity=".55"/><path d="M20 14.5h5.5l.8 6H20Z" fill="#000" opacity=".14"/><circle cx="20" cy="11.8" r="1.5" fill="#FDE047"/>');
+          }else if(G==='col'){
+            x='<path d="M20 7.5 32.5 13.6H7.5Z" fill="'+f+'"'+o+'/><rect x="10" y="15.4" width="4.6" height="11.6" rx="1.1" fill="'+f+'"'+o+'/><rect x="17.7" y="15.4" width="4.6" height="11.6" rx="1.1" fill="'+f+'"'+o+'/><rect x="25.4" y="15.4" width="4.6" height="11.6" rx="1.1" fill="'+f+'"'+o+'/><rect x="7.5" y="28" width="25" height="3" rx="1.2" fill="'+f+'"'+o+'/>'+(sh?'':'<path d="M20 7.5 32.5 13.6H20Z" fill="#000" opacity=".14"/>');
+          }else if(G==='dome'){
+            x='<path d="M9 21a11 11 0 0 1 22 0Z" fill="'+f+'"'+o+'/><rect x="19" y="6.5" width="2" height="3.2" rx="1" fill="'+f+'"'+o+'/><rect x="10" y="22.4" width="4" height="6" rx="1" fill="'+f+'"'+o+'/><rect x="18" y="22.4" width="4" height="6" rx="1" fill="'+f+'"'+o+'/><rect x="26" y="22.4" width="4" height="6" rx="1" fill="'+f+'"'+o+'/><rect x="8" y="29" width="24" height="2.8" rx="1.2" fill="'+f+'"'+o+'/>'+(sh?'':'<path d="M20 10a11 11 0 0 1 11 11H20Z" fill="#000" opacity=".14"/>');
+          }else if(G==='prism'){
+            x='<polygon points="20,7.5 31,13.5 31,24.5 20,30.5 9,24.5 9,13.5" fill="'+f+'"'+o+'/>'+(sh?'':'<polygon points="20,7.5 31,13.5 20,19.5 9,13.5" fill="#fff" opacity=".32"/><polygon points="20,19.5 31,13.5 31,24.5 20,30.5" fill="#000" opacity=".16"/>');
+          }else if(G==='crown'){
+            x='<path d="M8.5 25.5 10.5 12l6.5 6 3-8.5 3 8.5 6.5-6 2 13.5Z" fill="'+f+'"'+o+'/>'+(sh?'':'<rect x="9" y="26.5" width="22" height="3" rx="1.4" fill="'+f+'"/><circle cx="20" cy="9" r="1.6" fill="#FDE047"/>');
+          }else if(G==='bolt'){
+            x='<polygon points="22.5,7 11.5,21 19,21 17.5,31 28.5,17 21,17" fill="'+f+'"'+o+'/>'+(sh?'':'<polygon points="22.5,7 21,17 28.5,17 22.5,7" fill="#fff" opacity=".35"/>');
+          }else if(G==='arch'){
+            x='<path d="M10 29V18a10 10 0 0 1 20 0v11h-4.5V18.5a5.5 5.5 0 0 0-11 0V29Z" fill="'+f+'"'+o+'/>'+(sh?'':'<rect x="8.5" y="28.5" width="23" height="2.6" rx="1.2" fill="'+f+'"/>');
+          }else if(G==='star'){
+            x='<polygon points="20,7.5 23.4,14.5 31,15.5 25.5,20.8 26.9,28.4 20,24.7 13.1,28.4 14.5,20.8 9,15.5 16.6,14.5" fill="'+f+'"'+o+'/>';
+          }else if(G==='diamond'){
+            x='<polygon points="20,7.5 31,19 20,30.5 9,19" fill="'+f+'"'+o+'/>'+(sh?'':'<polygon points="20,7.5 31,19 20,19" fill="#fff" opacity=".32"/><polygon points="20,19 31,19 20,30.5" fill="#000" opacity=".18"/>');
+          }else if(G==='ring'){
+            x='<circle cx="20" cy="19" r="9.5" stroke="'+f+'" stroke-width="4.2" fill="none"'+o+'/>'+(sh?'':'<circle cx="20" cy="19" r="3.4" fill="'+f+'"/>');
+          }else if(G==='leaf'){
+            x='<path d="M29.5 9.5C18 10 10.5 17.5 10.5 29c11.5 0 19-7.5 19-19.5Z" fill="'+f+'"'+o+'/>'+(sh?'':'<path d="M12.5 27 27 12.5" stroke="#064E3B" stroke-width="1.8" stroke-linecap="round"/>');
+          }else if(G==='wave'){
+            x='<path d="M7.5 15.5c4-4 8-4 12.5 0s8.5 4 12.5 0v4.5c-4 4-8 4-12.5 0s-8.5-4-12.5 0Z" fill="'+f+'"'+o+'/><path d="M7.5 23c4-4 8-4 12.5 0s8.5 4 12.5 0v4c-4 4-8 4-12.5 0s-8.5-4-12.5 0Z" fill="'+f+'"'+o+'/>';
+          }else if(G==='tower'){
+            x='<rect x="11" y="10" width="5" height="19" rx="1.2" fill="'+f+'"'+o+'/><rect x="17.5" y="7.5" width="5" height="21.5" rx="1.2" fill="'+f+'"'+o+'/><rect x="24" y="13" width="5" height="16" rx="1.2" fill="'+f+'"'+o+'/>';
+          }else if(G==='crescent'){
+            x='<path d="M23.5 9A10.5 10.5 0 1 0 29 24.5 8.5 8.5 0 0 1 23.5 9Z" fill="'+f+'"'+o+'/>';
+          }else if(G==='hub'){
+            x='<circle cx="20" cy="19" r="4.2" fill="'+f+'"'+o+'/><circle cx="11.5" cy="12.5" r="2.6" fill="'+f+'"'+o+'/><circle cx="28.5" cy="12.5" r="2.6" fill="'+f+'"'+o+'/><circle cx="11.5" cy="25.5" r="2.6" fill="'+f+'"'+o+'/><circle cx="28.5" cy="25.5" r="2.6" fill="'+f+'"'+o+'/>'+(sh?'':'<path d="M13.5 14l3 3M26.5 14l-3 3M13.5 24l3-3M26.5 24l-3-3" stroke="'+f+'" stroke-width="2" stroke-linecap="round"/>');
+          }else if(G==='gear'){
+            x='<circle cx="20" cy="19" r="7.2" stroke="'+f+'" stroke-width="3.6" fill="none"'+o+'/><path d="M20 7.5v3.5M20 27v3.5M8.5 19H12M28 19h3.5M11.8 10.8l2.5 2.5M25.7 24.7l2.5 2.5M28.2 10.8l-2.5 2.5M14.3 24.7l-2.5 2.5" stroke="'+f+'" stroke-width="2.6" stroke-linecap="round"'+o+'/>';
+          }else if(G==='arrow3d'){
+            x='<path d="M9.5 13 18 19l-8.5 6V21.5L13.5 19l-4-2.5Z" fill="'+f+'"'+o+'/><path d="M18 11 30.5 19 18 27v-4.2L24.2 19 18 15.2Z" fill="'+f+'"'+o+'/>';
+          }else if(G==='hex'){
+            x='<polygon points="20,7.5 30,13.25 30,24.75 20,30.5 10,24.75 10,13.25" fill="'+f+'"'+o+'/>'+(sh?'':'<polygon points="20,12.5 25.5,19 20,25.5 14.5,19" fill="#991B1B"/>');
+          }else if(G==='globe'){
+            x='<circle cx="20" cy="19" r="10.5" stroke="'+f+'" stroke-width="2.6" fill="none"'+o+'/><ellipse cx="20" cy="19" rx="4.8" ry="10.5" stroke="'+f+'" stroke-width="2" fill="none"'+o+'/><path d="M10 19h20" stroke="'+f+'" stroke-width="2"'+o+'/>';
+          }else{
+            x='<ellipse cx="20" cy="26.5" rx="10.5" ry="4" fill="'+f+'"'+o+'/><ellipse cx="20" cy="21.5" rx="10.5" ry="4" fill="'+f+'"'+o+'/><ellipse cx="20" cy="16.5" rx="10.5" ry="4" fill="'+f+'"'+o+'/>'+(sh?'':'<path d="M9.5 16.5v5M30.5 16.5v5M9.5 21.5v5M30.5 21.5v5" stroke="#B45309" stroke-width="1.2" opacity=".5"/><ellipse cx="20" cy="16.5" rx="6.2" ry="2.1" fill="none" stroke="#B45309" stroke-width="1.1" opacity=".55"/>');
           }
+          return x;
         }
-        if(!hit){
-          var palette=[
-            {c:['#73C9F3','#197EBD','#0A4169'],g:'coin'},
-            {c:['#C2A0F4','#7544BD','#3D1D70'],g:'dome'},
-            {c:['#F28BB5','#C13D79','#701A43'],g:'leaf'},
-            {c:['#72D6C7','#168C7C','#075047'],g:'wave'},
-            {c:['#F5A36F','#C45A25','#702A0D'],g:'gear'},
-            {c:['#A9BDD2','#526D89','#26394F'],g:'col'},
-            {c:['#E6CE72','#A77C1D','#60430B'],g:'pyr'},
-            {c:['#8FB4F4','#426BB7','#1B376D'],g:'bolt'}
-          ];
-          var seed=rawKey+'|'+rawName,hash=0;
-          for(var q=0;q<seed.length;q++)hash=(hash*31+seed.charCodeAt(q))>>>0;
-          hit=palette[hash%palette.length];
-        }
-        var T=hit.c,G=hit.g;
-        var safe=rawKey.toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,18)||'bank';
-        var id='bank3d_'+safe;
-        function shape(fill,shadow){
-          var op=shadow?' opacity=".28"':'';
-          if(G==='pyr')return '<path d="M20 7 32 29H8Z" fill="'+fill+'"'+op+'/><path d="M20 7 32 29H20Z" fill="#07111F" opacity=".17"/><path d="M20 7 24.5 15H15.5Z" fill="#fff" opacity=".48"/>';
-          if(G==='lh')return '<path d="M15 15h10l2 14H13Z" fill="'+fill+'"'+op+'/><path d="M13 15 20 7l7 8Z" fill="'+fill+'"'+op+'/><path d="M17 20h6v4h-6Z" fill="#fff" opacity=".38"/><rect x="12" y="29" width="16" height="2.5" rx="1" fill="'+fill+'"/>';
-          if(G==='col')return '<path d="M7 14 20 7 33 14Z" fill="'+fill+'"'+op+'/><rect x="10" y="16" width="5" height="12" rx="1" fill="'+fill+'"'+op+'/><rect x="17.5" y="16" width="5" height="12" rx="1" fill="'+fill+'"'+op+'/><rect x="25" y="16" width="5" height="12" rx="1" fill="'+fill+'"'+op+'/><rect x="7" y="29" width="26" height="3" rx="1" fill="'+fill+'"/>';
-          if(G==='dome')return '<path d="M8 21a12 12 0 0 1 24 0Z" fill="'+fill+'"'+op+'/><rect x="19" y="6" width="2" height="4" rx="1" fill="'+fill+'"/><rect x="9" y="22" width="22" height="7" rx="2" fill="'+fill+'"'+op+'/><rect x="7" y="29" width="26" height="3" rx="1" fill="'+fill+'"/><path d="M20 10a12 12 0 0 1 12 11H20Z" fill="#fff" opacity=".2"/>';
-          if(G==='wave')return '<path d="M7 15q6-8 13 0t13 0v5q-6 8-13 0T7 20Z" fill="'+fill+'"'+op+'/><path d="M7 23q6-8 13 0t13 0v5q-6 8-13 0T7 28Z" fill="'+fill+'"'+op+'/>';
-          if(G==='leaf')return '<path d="M9 28Q8 9 30 8Q31 28 9 28Z" fill="'+fill+'"'+op+'/><path d="M10 29 27 12" stroke="#fff" stroke-width="2" opacity=".55"/>';
-          if(G==='gear')return '<path d="M17 7h6l1 4 3 1 3-2 4 5-3 3v4l3 3-4 5-4-2-3 1-1 4h-6l-1-4-3-1-3 2-4-5 3-3v-4l-3-3 4-5 4 2 3-1Z" fill="'+fill+'"'+op+'/><circle cx="20" cy="21" r="5" fill="#fff" opacity=".48"/>';
-          if(G==='bolt')return '<path d="M22 6 10 22h8l-1 11 13-18h-8Z" fill="'+fill+'"'+op+'/><path d="M22 6 18 22h8Z" fill="#fff" opacity=".3"/>';
-          return '<ellipse cx="20" cy="26" rx="11" ry="4.2" fill="'+fill+'"'+op+'/><ellipse cx="20" cy="20" rx="11" ry="4.2" fill="'+fill+'"'+op+'/><ellipse cx="20" cy="14" rx="11" ry="4.2" fill="'+fill+'"'+op+'/><ellipse cx="20" cy="14" rx="6.5" ry="2" fill="#fff" opacity=".42"/>';
-        }
-        var svg='<svg viewBox="0 0 40 40" fill="none" focusable="false"><defs>'+
-          '<linearGradient id="'+id+'_face" x1="7" y1="2" x2="32" y2="37" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="'+T[0]+'"/><stop offset=".52" stop-color="'+T[1]+'"/><stop offset="1" stop-color="'+T[2]+'"/></linearGradient>'+
-          '<linearGradient id="'+id+'_shine" x1="8" y1="3" x2="30" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".78"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'+
-          '<clipPath id="'+id+'_clip"><rect x="3" y="2" width="34" height="34" rx="10"/></clipPath></defs>'+
-          '<ellipse cx="20" cy="35.5" rx="14" ry="2.4" fill="#000" opacity=".22"/>'+
-          '<rect x="3" y="5" width="34" height="32" rx="10" fill="'+T[2]+'"/>'+
-          '<rect x="3" y="2" width="34" height="34" rx="10" fill="url(#'+id+'_face)"/>'+
-          '<g clip-path="url(#'+id+'_clip)"><path d="M1 3h38v12Q20 24 1 15Z" fill="url(#'+id+'_shine)"/><path d="M3 29Q20 34 37 29v7H3Z" fill="#000" opacity=".13"/></g>'+
-          '<rect x="3.7" y="2.7" width="32.6" height="32.6" rx="9.3" stroke="#fff" stroke-opacity=".52" stroke-width="1.1"/>'+
-          '<g transform="translate(0 2)" opacity=".62">'+shape('#07111F',true)+'</g>'+
-          '<g>'+shape("#FFF4D7",false)+'</g>'+
-          '<path d="M7 8Q10 4 17 4" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".58"/></svg>';
+        var svg='<svg viewBox="0 0 40 40" fill="none"><defs>'+
+          '<linearGradient id="'+id+'f" x1="8" y1="2" x2="32" y2="36" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="'+T[0]+'"/><stop offset="1" stop-color="'+T[1]+'"/></linearGradient>'+
+          '<linearGradient id="'+id+'g" x1="20" y1="6" x2="20" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FDE9A9"/></linearGradient>'+
+          '<clipPath id="'+id+'c"><rect x="3" y="2" width="34" height="33" rx="9.5"/></clipPath></defs>'+
+          '<rect x="3" y="5.5" width="34" height="33" rx="9.5" fill="'+T[2]+'"/>'+
+          '<rect x="3" y="2" width="34" height="33" rx="9.5" fill="url(#'+id+'f)"/>'+
+          '<g clip-path="url(#'+id+'c)"><path d="M0 2h40v14Q20 23 0 16Z" fill="#fff" opacity=".32"/><rect x="3" y="31" width="34" height="4" fill="#000" opacity=".14"/></g>'+
+          '<rect x="3.6" y="2.6" width="32.8" height="31.8" rx="9" stroke="#fff" stroke-opacity=".48" stroke-width="1"/>'+
+          '<g transform="translate(0 1.6)">'+gl('#000',true)+'</g>'+
+          '<g>'+gl('url(#'+id+'g)',false)+'</g></svg>';
         return '<span class="bkIc" aria-hidden="true">'+svg+'</span>';
       }
-      var bankLabel='<span class="k">'+bankIconHtml(k)+'<span class="btxt">'+esc(cleanBankName(b.name,k))+'</span></span>';
+      var cleanTitle=cleanBankName(b.name,k);
+      var bankLabel='<span class="k">'+bankIconHtml(k,cleanTitle)+'<span class="btxt">'+esc(cleanTitle)+'</span></span>';
       if(!hasBuy&&!hasSell){
         if(ALWAYS[k])h+='<div class="trow">'+bankLabel+neutralChangeHtml()+'<span class="num">—</span><span class="num">—</span></div>';
         return;
@@ -2146,712 +2184,569 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     if(!$('iChart'))return;
     var m=IDX.metal,u=CUR_LABEL[S.cur];
     setActive($('iMetal'),'data-m',m);setActive($('iUnit'),'data-u',IDX.unit);setActive($('iRange'),'data-r',IDX.range);
-    $('iUnitG').textContent='الجرام ('+(m==='gold'?'عيار ٢٤':'عيار ٩٩٩')+') بـ'+u;
-    var pts=idxPoints(),dec=IDX.unit==='oz'?2:(m==='gold'?0:2);
-    if(pts.length<2){
-      $('iChart').innerHTML='<div class="card" style="text-align:center;margin:8px 0">الرسم يحتاج يومين على الأقل من البيانات، لسه بنجمعها.</div>';
-      $('iVal').textContent=pts.length?fmt(pts[0].v,dec)+(IDX.unit==='oz'?' $':' '+u):'—';$('iChg').innerHTML='';$('iStat').innerHTML='';$('iNote').textContent='';return;
+    $('iUnitG').textContent=m==='gold'?'الجرام عيار ٢٤ ('+u+')':'الجرام عيار ٩٩٩ ('+u+')';
+    var pts=idxPoints(),dec=IDX.unit==='oz'||m==='silver'?2:0,suf=IDX.unit==='oz'?' $':' '+u;
+    if(!pts.length){$('iVal').textContent='—';$('iChg').innerHTML='';$('iChart').innerHTML='';$('iStat').innerHTML='';$('iNote').textContent='مفيش بيانات كافية للمؤشر بعد.';return}
+    var last=pts[pts.length-1].v,first=pts[0].v,hi=last,lo=last,hKeyD=pts[0].d,lKeyD=pts[0].d;
+    pts.forEach(function(p){if(p.v>hi){hi=p.v;hKeyD=p.d}if(p.v<lo){lo=p.v;lKeyD=p.d}});
+    $('iVal').textContent=fmt(last,dec)+suf;
+    $('iChg').innerHTML=chgHtml(last,first);
+    $('iStat').innerHTML='<div class="card"><div class="l">الأعلى ('+hFmtDate(hKeyD)+')</div><div class="v">'+fmt(hi,dec)+suf+'</div></div>'+
+      '<div class="card"><div class="l">الأدنى ('+lFmtDate(lKeyD)+')</div><div class="v">'+fmt(lo,dec)+suf+'</div></div>'+
+      '<div class="card"><div class="l">الفرق</div><div class="v">'+(last-first>=0?'+':'')+fmt(last-first,dec)+suf+'</div></div>';
+    if(pts.length<2){$('iChart').innerHTML='<div class="card" style="text-align:center">محتاج يومين على الأقل لرسم المنحنى.</div>';$('iNote').textContent='';return}
+    var W=560,H=200,L=6,R=58,T=12,B=24,cw=W-L-R,ch=H-T-B,span=hi-lo||last*0.01||1;
+    var col=m==='gold'?'#f2bf2a':'#94a3b8',coords=pts.map(function(p,i){return{x:L+cw*(i/(pts.length-1)),y:T+ch*(1-(p.v-lo)/span),p:p}});
+    var line=coords.map(function(c,i){return(i?'L':'M')+c.x.toFixed(1)+','+c.y.toFixed(1)}).join(' ');
+    var area=line+' L'+coords[coords.length-1].x.toFixed(1)+','+(T+ch)+' L'+coords[0].x.toFixed(1)+','+(T+ch)+' Z';
+    var grid=[0,0.5,1].map(function(t){var y=T+ch*(1-t),val=lo+span*t;
+      return '<line x1="'+L+'" y1="'+y.toFixed(1)+'" x2="'+(W-R)+'" y2="'+y.toFixed(1)+'" stroke="var(--line)" stroke-dasharray="3 3"/>'+
+        '<text x="'+(W-R+5)+'" y="'+(y+4).toFixed(1)+'" fill="var(--muted)" font-size="11">'+fmt(val,dec)+'</text>'}).join('');
+    var xLbls=[0,Math.floor((pts.length-1)/2),pts.length-1].filter(function(v,i,a){return a.indexOf(v)===i}).map(function(idx){
+      var c=coords[idx],dt=hDate(c.p.d),anc=idx===0?'start':(idx===pts.length-1?'end':'middle');
+      return '<text x="'+c.x.toFixed(1)+'" y="'+(H-5)+'" fill="var(--muted)" font-size="11" text-anchor="'+anc+'">'+dt.getUTCDate()+' '+HMON[dt.getUTCMonth()].slice(0,4)+'</text>'}).join('');
+    $('iChart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'"><defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0%" stop-color="'+col+'" stop-opacity=".35"/><stop offset="100%" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs>'+
+      grid+xLbls+'<path d="'+area+'" fill="url(#ig)"/><path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+
+      '<circle cx="'+coords[coords.length-1].x.toFixed(1)+'" cy="'+coords[coords.length-1].y.toFixed(1)+'" r="4" fill="'+col+'"/>'+
+      '<rect id="iHit" x="'+L+'" y="'+T+'" width="'+cw+'" height="'+ch+'" fill="transparent" style="cursor:crosshair"/>'+
+      '<line id="iTipX" x1="0" y1="'+T+'" x2="0" y2="'+(T+ch)+'" stroke="var(--gold)" stroke-width="1" stroke-dasharray="2 2" visibility="hidden"/>'+
+      '<circle id="iTipC" cx="0" cy="0" r="5" fill="'+col+'" stroke="var(--panel)" stroke-width="2" visibility="hidden"/>'+
+      '<g id="iTipG" visibility="hidden"><rect id="iTipBg" x="0" y="0" width="120" height="32" rx="6" fill="var(--panel2)" stroke="var(--gold)" stroke-width="1"/>'+
+      '<text id="iTipV" x="0" y="0" fill="var(--ink)" font-size="11.5" font-weight="700"></text>'+
+      '<text id="iTipD" x="0" y="0" fill="var(--muted)" font-size="10"></text></g></svg>';
+    bindIdxTip(coords,dec,suf);
+    $('iNote').textContent=IDX.unit==='oz'?'الأونصة العالمية بالدولار (سعر الإغلاق اليومي، واليوم السعر الحالي).':'سعر الجرام التقريبي بـ'+u+' محسوب بنفس معادلة التطبيق وهامشه الحالي، وقد يختلف عن أسعار السوق الفعلية وقتها.';
+  }
+  function bindIdxTip(coords,dec,suf){
+    var svg=$('iChart').querySelector('svg'),hit=$('iHit');if(!svg||!hit)return;
+    var tx=$('iTipX'),tc=$('iTipC'),tg=$('iTipG'),tbg=$('iTipBg'),tv=$('iTipV'),td=$('iTipD');
+    function show(clientX){
+      var r=hit.getBoundingClientRect();if(!r.width)return;
+      var xSvg=L+(Math.max(0,Math.min(1,(clientX-r.left)/r.width)))*(W-L-R);
+      var best=coords[0],bd=Math.abs(coords[0].x-xSvg);
+      for(var i=1;i<coords.length;i++){var d=Math.abs(coords[i].x-xSvg);if(d<bd){bd=d;best=coords[i]}}
+      tx.setAttribute('x1',best.x.toFixed(1));tx.setAttribute('x2',best.x.toFixed(1));tx.setAttribute('visibility','visible');
+      tc.setAttribute('cx',best.x.toFixed(1));tc.setAttribute('cy',best.y.toFixed(1));tc.setAttribute('visibility','visible');
+      tv.textContent=fmt(best.p.v,dec)+suf;td.textContent=hFmtDate(best.p.d);
+      var bw=132,bh=32,bx=best.x+8;if(bx+bw>W-R)bx=best.x-bw-8;if(bx<L)bx=L;
+      var by=Math.max(T,Math.min(T+ch-bh,best.y-bh/2));
+      tbg.setAttribute('x',bx.toFixed(1));tbg.setAttribute('y',by.toFixed(1));tbg.setAttribute('width',bw);tbg.setAttribute('height',bh);
+      tv.setAttribute('x',(bx+bw/2).toFixed(1));tv.setAttribute('y',(by+13).toFixed(1));tv.setAttribute('text-anchor','middle');
+      td.setAttribute('x',(bx+bw/2).toFixed(1));td.setAttribute('y',(by+26).toFixed(1));td.setAttribute('text-anchor','middle');
+      tg.setAttribute('visibility','visible');
     }
-    var last=pts[pts.length-1],first=pts[0],mn=Infinity,mx=-Infinity;
-    pts.forEach(function(q){if(q.v<mn)mn=q.v;if(q.v>mx)mx=q.v});
-    var unit=IDX.unit==='oz'?' $':' '+u;
-    $('iLbl').textContent=m==='gold'?'الذهب: السعر الحالي':'الفضة: السعر الحالي';
-    $('iVal').textContent=fmt(last.v,dec)+unit;
-    $('iChg').innerHTML=chgHtml(last.v,first.v);
-    $('iChart').innerHTML=drawChart(pts,dec);bindChart(pts,dec,unit);
-    $('iStat').innerHTML='<div class="card"><div class="l">الأعلى</div><div class="v">'+fmt(mx,dec)+'</div></div><div class="card"><div class="l">الأدنى</div><div class="v">'+fmt(mn,dec)+'</div></div><div class="card"><div class="l">عدد الأيام</div><div class="v">'+pts.length+'</div></div>';
-    $('iNote').textContent=(pts.length<IDX.range?'المتاح حاليًا '+pts.length+' يوم فقط من الفترة المطلوبة. ':'')+(IDX.unit==='g'?'سعر الجرام محسوب بنفس معادلة التطبيق وهامشه الحالي، فهو تقريبي.':'سعر الأونصة العالمي بالدولار.');
+    function hide(){tx.setAttribute('visibility','hidden');tc.setAttribute('visibility','hidden');tg.setAttribute('visibility','hidden')}
+    hit.addEventListener('pointerdown',function(e){hit.setPointerCapture(e.pointerId);show(e.clientX)});
+    hit.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||hit.hasPointerCapture(e.pointerId))show(e.clientX)});
+    hit.addEventListener('pointerup',hide);hit.addEventListener('pointercancel',hide);
+    svg.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')hide()});
   }
-  var CH={W:360,H:230,pl:46,pr:10,pt:10,pb:26};
-  function chScale(pts){
-    var mn=Infinity,mx=-Infinity;pts.forEach(function(q){if(q.v<mn)mn=q.v;if(q.v>mx)mx=q.v});
-    if(mx===mn){mx+=1;mn-=1}var pad=(mx-mn)*0.08;return{mn:mn-pad,mx:mx+pad};
-  }
-  function chX(i,n){return CH.pl+(CH.W-CH.pl-CH.pr)*(n<2?0:i/(n-1))}
-  function chY(v,sc){return CH.pt+(CH.H-CH.pt-CH.pb)*(1-(v-sc.mn)/(sc.mx-sc.mn))}
-  function drawChart(pts,dec){
-    var n=pts.length,sc=chScale(pts),g='',i;
-    for(i=0;i<5;i++){
-      var v=sc.mn+(sc.mx-sc.mn)*i/4,y=chY(v,sc);
-      g+='<line x1="'+CH.pl+'" x2="'+(CH.W-CH.pr)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--line)" stroke-width="1"/>'+
-         '<text x="'+(CH.pl-5)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+fmt(v,sc.mx-sc.mn>50?0:dec)+'</text>';
-    }
-    var line='',area='';
-    pts.forEach(function(q,j){var x=chX(j,n).toFixed(1),y=chY(q.v,sc).toFixed(1);line+=(j?'L':'M')+x+' '+y+' '});
-    area=line+'L'+chX(n-1,n).toFixed(1)+' '+(CH.H-CH.pb)+' L'+chX(0,n).toFixed(1)+' '+(CH.H-CH.pb)+' Z';
-    var xl='',idx=[0,Math.round((n-1)/3),Math.round((n-1)*2/3),n-1].filter(function(a,b,arr){return arr.indexOf(a)===b});
-    idx.forEach(function(j){var dt=hDate(pts[j].d);xl+='<text x="'+chX(j,n).toFixed(1)+'" y="'+(CH.H-8)+'" text-anchor="'+(j===0?'start':(j===n-1?'end':'middle'))+'" font-size="11" fill="var(--muted)">'+dt.getUTCDate()+'/'+(dt.getUTCMonth()+1)+'</text>'});
-    return '<svg id="iSvg" viewBox="0 0 '+CH.W+' '+CH.H+'" role="img" aria-label="رسم بياني للسعر">'+g+
-      '<path d="'+area+'" fill="var(--gold)" opacity=".13"/><path d="'+line+'" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round"/>'+xl+
-      '<g id="iMark" style="display:none"><line id="iMl" y1="'+CH.pt+'" y2="'+(CH.H-CH.pb)+'" stroke="var(--muted)" stroke-dasharray="3 3"/><circle id="iMc" r="4.5" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/></g></svg>';
-  }
-  function bindChart(pts,dec,unit){
-    var svg=$('iSvg');if(!svg)return;var n=pts.length,sc=chScale(pts);
-    function at(ev){
-      var r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*CH.W;
-      var j=Math.round((x-CH.pl)/(CH.W-CH.pl-CH.pr)*(n-1));j=Math.max(0,Math.min(n-1,j));
-      var q=pts[j],cx=chX(j,n),cy=chY(q.v,sc);
-      $('iMark').style.display='';$('iMl').setAttribute('x1',cx);$('iMl').setAttribute('x2',cx);$('iMc').setAttribute('cx',cx);$('iMc').setAttribute('cy',cy);
-      $('iLbl').textContent=hFmtDate(q.d);$('iVal').textContent=fmt(q.v,dec)+unit;
-    }
-    svg.addEventListener('pointerdown',at);svg.addEventListener('pointermove',function(ev){if(ev.pressure>0||ev.pointerType==='mouse')at(ev)});
-    svg.addEventListener('pointerleave',function(){$('iMark').style.display='none';renderIdxHead(pts,dec,unit)});
-  }
-  function renderIdxHead(pts,dec,unit){
-    var last=pts[pts.length-1];$('iLbl').textContent=IDX.metal==='gold'?'الذهب: السعر الحالي':'الفضة: السعر الحالي';$('iVal').textContent=fmt(last.v,dec)+unit;
-  }
+  $('hMetal').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(m){HIST.metal=m;renderHist()}});
+  $('hRange').addEventListener('click',function(e){var r=+e.target.getAttribute('data-r');if(r){HIST.range=r;renderHist()}});
+  $('iMetal').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(m){IDX.metal=m;renderIdx()}});
+  $('iUnit').addEventListener('click',function(e){var u=e.target.getAttribute('data-u');if(u){IDX.unit=u;renderIdx()}});
+  $('iRange').addEventListener('click',function(e){var r=+e.target.getAttribute('data-r');if(r){IDX.range=r;renderIdx()}});
+  var W=560,H=200,L=6,R=58,T=12,B=24,ch=H-T-B;
 
-  function sparkSvg(pts){
-    var W=260,H=54,padY=8,mn=Math.min.apply(null,pts),mx=Math.max.apply(null,pts),span=mx-mn;
-    var minSpan=Math.max(Math.abs(mx)*0.015,0.25);
-    if(span<minSpan){var mid=(mx+mn)/2;mn=mid-minSpan/2;mx=mid+minSpan/2;span=mx-mn}
-    var n=pts.length,line='',x,y;
-    pts.forEach(function(v,i){x=(n===1?W:(W*i/(n-1))).toFixed(1);y=(padY+(H-padY*2)*(1-(v-mn)/span)).toFixed(1);line+=(i?'L':'M')+x+' '+y+' '});
-    return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><path d="'+line+'L'+W+' '+H+' L0 '+H+' Z" fill="var(--gold)" opacity=".16"/><path d="'+line+'" fill="none" stroke="var(--gold)" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+x+'" cy="'+y+'" r="3.5" fill="var(--gold)"/></svg>';
-  }
-  function renderHero(metal){
-    var isGold=metal==='gold',pre=isGold?'g':'s',el=$(pre+'HeroVal');if(!el)return;
-    var k=HERO_KARAT[metal]||(isGold?21:999);
-    var ratio=isGold?(k/24):(k/1000);
-    var kLbl=KARAT_AR[k]||k;
-    var baseSell=isGold?gold24Sell():silverSell();
-    var p=baseSell==null?null:baseSell*ratio,u=CUR_LABEL[S.cur];
-    var lblEl=$(pre+'HeroLbl');if(lblEl)lblEl.textContent='عيار '+kLbl+' · سعر البيع للجرام';
-    el.textContent=p==null?'—':fmt(p,isGold?0:2)+' '+u;
-    var ser=histSeries(),pts=[],i;
-    for(i=Math.max(0,ser.length-8);i<ser.length;i++){var v=hPrice(metal,ser[i],false);if(v>0)pts.push(v*ratio)}
-    var ok=pts.length>=2;
-    $(pre+'HeroChg').innerHTML=ok?chgHtml(pts[pts.length-1],pts[pts.length-2]):'';
-    $(pre+'HeroSub').textContent=ok?'التغيّر مقارنة بالأمس':'';
-    $(pre+'HeroSpark').innerHTML=ok?sparkSvg(pts):'';
-  }
-  function syncRowHighlight(boxId,k){
-    var box=$(boxId);if(!box)return;
-    Array.prototype.forEach.call(box.querySelectorAll('.trow[data-karat]'),function(el){
-      el.classList.toggle('hl',Number(el.getAttribute('data-karat'))===k);
-    });
-  }
-  function bindHeroHover(boxId,metal){
-    var box=$(boxId);if(!box)return;
-    function pick(e){
-      var r=e.target&&e.target.closest?e.target.closest('.trow[data-karat]'):null;if(!r)return;
-      var k=Number(r.getAttribute('data-karat'));if(!k||HERO_KARAT[metal]===k)return;
-      HERO_KARAT[metal]=k;
-      syncRowHighlight(boxId,k);
-      renderHero(metal);
-    }
-    box.addEventListener('pointerover',pick);
-    box.addEventListener('click',pick);
-  }
-  bindHeroHover('goldRows','gold');
-  bindHeroHover('silverRows','silver');
-  $('hMetal').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(!m)return;HIST.metal=m;renderHist()});
-  $('hRange').addEventListener('click',function(e){var r=e.target.getAttribute('data-r');if(!r)return;HIST.range=+r;renderHist()});
-  $('iMetal').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(!m)return;IDX.metal=m;renderIdx()});
-  $('iUnit').addEventListener('click',function(e){var x=e.target.closest('button');var u=x&&x.getAttribute('data-u');if(!u)return;IDX.unit=u;renderIdx()});
-  $('iRange').addEventListener('click',function(e){var r=e.target.getAttribute('data-r');if(!r)return;IDX.range=+r;renderIdx()});
-
-  var NEWS={items:null};
-  function newsDT(iso){
-    try{var d=new Date(iso);if(isNaN(d))return '';
-      return d.toLocaleString('ar-u-nu-latn',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})}
-    catch(e){return String(iso||'').slice(0,16)}
-  }
-  function nvVideo(u){
-    var m;
-    if((m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i)))return {t:'f',src:'https://www.youtube-nocookie.com/embed/'+m[1]};
-    if(/^https?:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.watch)\//i.test(u))return {t:'f',src:'https://www.facebook.com/plugins/video.php?show_text=false&href='+encodeURIComponent(u)};
-    if(/\.(mp4|webm)(\?.*)?$/i.test(u))return {t:'v',src:u};
-    return null;
-  }
-  function richInline(s,p){
-    var re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+?)\*\*|\*([^*\n]+?)\*/g,last=0,m,el;
-    while((m=re.exec(s))){
-      if(m.index>last)p.appendChild(document.createTextNode(s.slice(last,m.index)));
-      if(m[2]){el=document.createElement('a');el.href=m[2];el.target='_blank';el.rel='noopener noreferrer';richInline(m[1],el)}
-      else if(m[3]!==undefined){el=document.createElement('strong');richInline(m[3],el)}
-      else{el=document.createElement('em');el.textContent=m[4]}
-      p.appendChild(el);last=re.lastIndex;
-    }
-    if(last<s.length)p.appendChild(document.createTextNode(s.slice(last)));
-  }
-  function richRender(text,box){
-    var lines=String(text||'').replace(/\r/g,'').split('\n'),i=0,m;
-    var RH=/^(#{2,3})\s+(.+)$/,RL=/^[-•]\s+/,RQ=/^>\s?/,RV=/^\{\{video:(https?:\/\/[^\s}]+)\}\}\s*$/,RR=/^-{3,}\s*$/;
-    function mk(tag,cls){var e=document.createElement(tag);if(cls)e.className=cls;box.appendChild(e);return e}
-    function isBlock(L){return !L.trim()||RH.test(L)||RL.test(L)||RQ.test(L)||RV.test(L)||RR.test(L)}
-    while(i<lines.length){
-      var L=lines[i];
-      if(!L.trim()){i++;continue}
-      if((m=L.match(RH))){richInline(m[2],mk(m[1].length===2?'h3':'h4','nh'+(m[1].length-1)));i++;continue}
-      if(RR.test(L)){mk('hr');i++;continue}
-      if((m=L.match(RV))){
-        var v=nvVideo(m[1]),w;
-        if(v&&v.t==='f'){
-          w=mk('div','nvid');var f=document.createElement('iframe');f.src=v.src;f.loading='lazy';f.allowFullscreen=true;
-          f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
-          f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.title='فيديو';w.appendChild(f);
-        }else if(v){
-          var vd=mk('video','nvmp4');vd.src=v.src;vd.controls=true;vd.preload='metadata';
-        }else{
-          var a=mk('a','nvlink');a.href=m[1];a.target='_blank';a.rel='noopener noreferrer';a.textContent='شاهد الفيديو';
-        }
-        i++;continue;
-      }
-      if(RL.test(L)){
-        var ul=mk('ul');
-        while(i<lines.length&&RL.test(lines[i])){richInline(lines[i].replace(RL,''),ul.appendChild(document.createElement('li')));i++}
-        continue;
-      }
-      if(RQ.test(L)){
-        var q=[];while(i<lines.length&&RQ.test(lines[i])){q.push(lines[i].replace(RQ,''));i++}
-        richInline(q.join('\n'),mk('blockquote'));continue;
-      }
-      var ps=[];while(i<lines.length&&!isBlock(lines[i])){ps.push(lines[i]);i++}
-      richInline(ps.join('\n'),mk('p'));
-    }
-  }
-  var CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
-  function renderNews(){
-    var box=$('newsList');box.innerHTML='';
-    var it=NEWS.items;
-    if(!it){var l=document.createElement('div');l.className='cnote';l.textContent='جاري التحميل…';box.appendChild(l);return}
-    if(!it.length){var e=document.createElement('div');e.className='cnote';e.textContent='مفيش أخبار لسه. تابعنا قريبًا.';box.appendChild(e);return}
-    it.forEach(function(n,i){
-      var c=document.createElement('details');c.className='news';if(i===0)c.open=true;
-      var h=document.createElement('summary');
-      var ch=document.createElement('span');ch.className='nchev';ch.setAttribute('aria-hidden','true');ch.innerHTML=CHEV;h.appendChild(ch);
-      var t=document.createElement('span');t.className='nt';t.textContent=String(n.title||'(بدون عنوان)');h.appendChild(t);
-      var d=document.createElement('span');d.className='ntime';d.textContent=newsDT(n.date);h.appendChild(d);
-      c.appendChild(h);
-      if(n.text){var b=document.createElement('div');b.className='nb';richRender(n.text,b);c.appendChild(b)}
-      if(n.link&&/^https?:\/\//i.test(String(n.link))){
-        var a=document.createElement('a');a.href=String(n.link);a.target='_blank';a.rel='noopener noreferrer';a.textContent='شاهد التفاصيل';c.appendChild(a);
-      }
-      var x=document.createElement('button');x.type='button';x.className='nclose';x.textContent='إغلاق الخبر ✕';
-      x.addEventListener('click',function(){c.open=false;if(h.scrollIntoView)h.scrollIntoView({block:'nearest',behavior:'smooth'})});
-      c.appendChild(x);
-      box.appendChild(c);
-    });
-  }
-  function newsLatest(){var it=NEWS.items;return(it&&it.length)?String(it[0].id||it[0].date||''):''}
-  function updDot(){
-    var l=newsLatest(),on=!!l&&l!==String(ls('newsSeen')||'');
-    $('menuDot').classList.toggle('on',on);$('newsDot').classList.toggle('on',on);
-    if($('hNewsDot'))$('hNewsDot').classList.toggle('on',on);
-  }
-  function loadNews(){
-    if(NEWS.items===null){var old=ls('news');if(Array.isArray(old))NEWS.items=old}
-    renderNews();updDot();
-    return getData('news.json').then(function(d){
-      NEWS.items=(d&&Array.isArray(d.items))?d.items.slice(0,30):[];
-      ls('news',NEWS.items);renderNews();updDot();
-      if(NEWS.view){ls('newsSeen',newsLatest());updDot()}
-    },function(){if(NEWS.items===null)NEWS.items=[];renderNews();updDot()});
-  }
-  function openDrawer(){
-    $('drawer').classList.add('on');$('dOv').classList.add('on');
-    $('drawer').setAttribute('aria-hidden','false');$('menuBtn').setAttribute('aria-expanded','true');
-    document.body.style.overflow='hidden';
-    loadNews();
-  }
-  function closeDrawer(){
-    $('drawer').classList.remove('on');$('dOv').classList.remove('on');
-    $('drawer').setAttribute('aria-hidden','true');$('menuBtn').setAttribute('aria-expanded','false');
-    document.body.style.overflow='';
-  }
-  $('menuBtn').addEventListener('click',function(){$('drawer').classList.contains('on')?closeDrawer():openDrawer()});
-  $('dClose').addEventListener('click',closeDrawer);
-  if($('tabbar'))$('tabbar').addEventListener('click',function(e){
-    var b=e.target.closest('[data-tab]');if(!b)return;
-    var k=b.getAttribute('data-tab');
-    if(k==='more'){$('drawer').classList.contains('on')?closeDrawer():openDrawer();return}
-    closeDrawer();setTab(k);
-  });
-  if($('dNav'))$('dNav').addEventListener('click',function(e){
-    var b=e.target.closest('[data-nav]');
-    if(!b)return;
-    var target=b.getAttribute('data-nav');
-    closeDrawer();
-    setTab(target);
-  });
-  $('dmNews').addEventListener('click',function(){closeDrawer();setTab('news')});
-  function returnFromLive(){if(S.tab==='live')setTab(LIVE_RETURN[LIVE_STATE.kind]||'gold')}
-  if($('liveBack'))$('liveBack').addEventListener('click',returnFromLive);
-  Array.prototype.forEach.call(document.querySelectorAll('[data-live]'),function(btn){
-    btn.addEventListener('click',function(){
-      var k=btn.getAttribute('data-live');
-      if(!WIDGET_META[k]||!liveWidgetEnabled(k))return;
-      LIVE_STATE.kind=k;
-      setTab('live');
-    });
-  });
-  window.__homeSocial=homeSocial;
-
-  // ===== الصفحة الرئيسية: فتح الأقسام وأزرار التواصل =====
-  if($('p-home'))$('p-home').addEventListener('click',function(e){
-    var b=e.target.closest('[data-go]');
-    if(b){setTab(b.getAttribute('data-go'));return}
-    var a=e.target.closest('#hhYt,#hhFb');
-    if(a){var link=$(a.id==='hhYt'?'dyt':'dfb');if(link&&link.style.display!=='none')link.click()}
-  });
-  function homeSocial(){
-    var y=$('dyt'),f=$('dfb');
-    if($('hhYt'))$('hhYt').style.display=(y&&y.style.display!=='none')?'':'none';
-    if($('hhFb'))$('hhFb').style.display=(f&&f.style.display!=='none')?'':'none';
-  }
-  homeSocial();
-  var navStack = [];
-  var backExitArmedAt = 0;
-  var toastTimer = null;
-
-  function showBackToast(msg){
-    var el = $('backToast');
-    if(!el){
-      el = document.createElement('div');
-      el.id = 'backToast';
-      el.className = 'back-toast';
-      el.setAttribute('role', 'status');
-      document.body.appendChild(el);
-    }
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2000);
-  }
-
-  var HOME_HOLD_MS = 10 * 60 * 1000; // 10 دقائق للاحتفاظ بالصفحة عند الضغط على زر الدائرة / الخروج المؤقت
-
-  function persistCurrentPage(){
-    var activeTab = (S.tab === 'live') ? (LIVE_RETURN[LIVE_STATE.kind] || 'gold') : S.tab;
-    var now = Date.now();
-    try{ sessionStorage.setItem('dahabi_session_tab', activeTab); }catch(e){}
-    ls('tab', 'gold');
-    ls('dahabi_last_page', 'gold');
-    ls('dahabi_home_hold', { tab: activeTab, savedAt: now });
-  }
-
-  var _baseSetTab = setTab;
-  setTab = function(t, fromPop){
-    if(TABS.indexOf(t) < 0) t = 'gold';
-    var prevTab = S.tab;
-    _baseSetTab(t, fromPop);
-    persistCurrentPage();
-    if(!fromPop){
-      if(navStack[navStack.length - 1] !== t){
-        navStack.push(t);
-      }
-      try{
-        history.pushState({ dahabiApp: true, tab: t, liveKind: LIVE_STATE.kind, depth: navStack.length }, '', '#' + t);
-      }catch(e){}
-    }
+  var LIVE_STATE={kind:'gold'};
+  var LIVE_CFG={
+    gold:{title:'ذهب مباشر',symbol:'OANDA:XAUUSD',tvUrl:'https://www.tradingview.com/symbols/OANDA-XAUUSD/',tvText:'شارت XAUUSD من TradingView',backTab:'gold'},
+    silver:{title:'فضة مباشر',symbol:'OANDA:XAGUSD',tvUrl:'https://www.tradingview.com/symbols/OANDA-XAGUSD/',tvText:'شارت XAGUSD من TradingView',backTab:'silver'},
+    fx:{title:'دولار مباشر',symbol:'FX_IDC:USD'+((CFG&&CFG.defaultCurrency)||'EGP'),tvUrl:'https://www.tradingview.com/symbols/FX_IDC-USD'+((CFG&&CFG.defaultCurrency)||'EGP')+'/',tvText:'شارت USD/'+((CFG&&CFG.defaultCurrency)||'EGP')+' من TradingView',backTab:'fx'}
   };
-
-  function pushGuardState(){
-    try{
-      var curT = S.tab || 'home';
-      history.pushState({ dahabiApp: true, tab: curT, liveKind: LIVE_STATE.kind, depth: navStack.length }, '', '#' + curT);
-    }catch(e){}
+  function liveCfgFor(kind){
+    var k=LIVE_CFG[kind]?kind:'gold';
+    var base=LIVE_CFG[k];
+    if(k==='fx'){
+      var curCode=(CFG&&CFG.defaultCurrency)||'EGP';
+      return {title:base.title,symbol:'FX_IDC:USD'+curCode,tvUrl:'https://www.tradingview.com/symbols/FX_IDC-USD'+curCode+'/',tvText:'شارت USD/'+curCode+' من TradingView',backTab:base.backTab};
+    }
+    return base;
   }
-
-  function executeAppBack(fromPopstate){
-    if($('drawer') && $('drawer').classList.contains('on')){
-      closeDrawer();
-      if(fromPopstate) pushGuardState();
-      return 'drawer';
-    }
-    if(S.tab === 'live'){
-      var ret = LIVE_RETURN[LIVE_STATE.kind] || 'gold';
-      if(navStack.length > 1 && navStack[navStack.length - 1] === 'live') navStack.pop();
-      _baseSetTab(ret, true);
-      persistCurrentPage();
-      if(fromPopstate) pushGuardState();
-      return 'live';
-    }
-    if(navStack.length > 1){
-      navStack.pop();
-      var prev = navStack[navStack.length - 1] || 'home';
-      _baseSetTab(prev, true);
-      persistCurrentPage();
-      if(fromPopstate) pushGuardState();
-      return 'stack';
-    }
-    if(S.tab !== 'home'){
-      navStack = ['home'];
-      _baseSetTab('home', true);
-      persistCurrentPage();
-      if(fromPopstate) pushGuardState();
-      return 'home';
-    }
-    if(fromPopstate) pushGuardState();
-    return 'exit';
-  }
-
-  window.addEventListener('popstate', function(e){
-    var res = executeAppBack(true);
-    if(res === 'exit'){
-      var now = Date.now();
-      if(now - backExitArmedAt < 2000){
-        if(NATIVE && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App && Capacitor.Plugins.App.exitApp){
-          Capacitor.Plugins.App.exitApp();
-        }
-      }else{
-        backExitArmedAt = now;
-        try{ if(navigator.vibrate) navigator.vibrate(18); }catch(e){}
-        showBackToast('اضغط رجوع مرة أخرى للخروج من التطبيق');
-      }
-    }
-  });
-
-  if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App && Capacitor.Plugins.App.addListener){
-    try{
-      if(Capacitor.Plugins.App.removeAllListeners) Capacitor.Plugins.App.removeAllListeners();
-    }catch(e){}
-    Capacitor.Plugins.App.addListener('backButton', function(){
-      var res = executeAppBack(false);
-      if(res === 'exit'){
-        var now = Date.now();
-        if(now - backExitArmedAt < 2000){
-          if(Capacitor.Plugins.App.exitApp) Capacitor.Plugins.App.exitApp();
-        }else{
-          backExitArmedAt = now;
-          showBackToast('اضغط رجوع مرة أخرى للخروج من التطبيق');
-        }
-      }
-    });
-  }
-
-  window.addEventListener('pagehide', persistCurrentPage);
-  window.addEventListener('beforeunload', persistCurrentPage);
-  $('dmContact').addEventListener('click',function(){closeDrawer();setTab('contact')});
-  $('dOv').addEventListener('click',closeDrawer);
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer();closeAllDropdowns()}});
-  (function(){
-    var d=$('drawer'),ov=$('dOv'),x0=0,y0=0,t0=0,dx=0,mode=0,w=1;
-    d.addEventListener('touchstart',function(e){
-      if(!d.classList.contains('on')||e.touches.length!==1)return;
-      var t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();dx=0;mode=0;w=d.offsetWidth||1;
-    },{passive:true});
-    d.addEventListener('touchmove',function(e){
-      if(!d.classList.contains('on')||e.touches.length!==1||mode===2)return;
-      var t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
-      if(mode===0){
-        if(Math.abs(mx)<8&&Math.abs(my)<8)return;
-        if(Math.abs(my)>Math.abs(mx)||mx<0){mode=2;return}
-        mode=1;d.classList.add('drag');ov.classList.add('drag');
-      }
-      dx=Math.max(0,mx);
-      d.style.transform='translateX('+dx+'px)';
-      ov.style.opacity=String(Math.max(0,1-dx/w));
-    },{passive:true});
-    function end(){
-      if(mode!==1){mode=0;return}
-      mode=0;
-      var v=dx/Math.max(1,Date.now()-t0);
-      var shut=dx>w*0.3||(v>0.5&&dx>30);
-      d.classList.remove('drag');ov.classList.remove('drag');
-      d.style.transform='';ov.style.opacity='';
-      if(shut)closeDrawer();
-    }
-    d.addEventListener('touchend',end,{passive:true});
-    d.addEventListener('touchcancel',end,{passive:true});
-  })();
-
-  function liveWidgetEnabled(k){
-    var lw=CFG&&CFG.liveWidgets;
+  function isLiveEnabled(kind){
+    var lw=CFG.liveWidgets;
     if(!lw||typeof lw!=='object')return true;
-    return lw[k]!==false;
+    return lw[kind]!==false;
   }
   function applyLiveWidgets(){
-    var map={gold:'goldLiveSec',silver:'silverLiveSec',fx:'fxLiveSec'};
-    Object.keys(map).forEach(function(k){
-      var sec=$(map[k]);
-      if(sec)sec.classList.toggle('hide',!liveWidgetEnabled(k));
-    });
-    if(S.tab==='live'&&!liveWidgetEnabled(LIVE_STATE.kind))returnFromLive();
+    if($('goldLiveSec'))$('goldLiveSec').classList.toggle('hide',!isLiveEnabled('gold'));
+    if($('silverLiveSec'))$('silverLiveSec').classList.toggle('hide',!isLiveEnabled('silver'));
+    if($('fxLiveSec'))$('fxLiveSec').classList.toggle('hide',!isLiveEnabled('fx'));
+    if(S.tab==='live'&&!isLiveEnabled(LIVE_STATE.kind)){
+      setTab(LIVE_RETURN[LIVE_STATE.kind]||'home');
+    }
   }
-  var WIDGET_META={
-    gold:{title:'ذهب مباشر',symbol:'OANDA:XAUUSD',tvUrl:'https://www.tradingview.com/symbols/XAUUSD/',tvLabel:'شارت XAUUSD من TradingView',note:'الشارت للعرض فقط ومصدره TradingView، وسعره بالدولار للأونصة العالمية، فممكن يختلف عن أسعار الذهب المصري في التطبيق. وليس نصيحة استثمارية.'},
-    silver:{title:'فضة مباشر',symbol:'OANDA:XAGUSD',tvUrl:'https://www.tradingview.com/symbols/XAGUSD/',tvLabel:'شارت XAGUSD من TradingView',note:'الشارت للعرض فقط ومصدره TradingView، وسعره بالدولار للأونصة العالمية، فممكن يختلف عن أسعار الفضة المحلية. وليس نصيحة استثمارية.'},
-    fx:{title:'دولار مباشر',symbol:'FX_IDC:USDEGP',tvUrl:'https://www.tradingview.com/symbols/USDEGP/',tvLabel:'شارت USDEGP من TradingView',note:'الشارت للعرض فقط ومصدره TradingView، وقد يختلف لحظيًا عن أسعار الصرف المحلية أو البنكية. وليس نصيحة استثمارية.'}
-  };
-  var LIVE_STATE={kind:'gold',loadedKind:null};
-  function renderLivePage(force){
-    var cfg=WIDGET_META[LIVE_STATE.kind]||WIDGET_META.gold;
-    if($('liveTitle'))$('liveTitle').textContent=cfg.title;
-    var tv=$('liveTvLink');
-    if(tv){tv.href=cfg.tvUrl;tv.textContent=cfg.tvLabel}
-    if($('liveNote'))$('liveNote').textContent=cfg.note;
-    var box=$('liveChartBox');if(!box)return;
-    if(LIVE_STATE.loadedKind===LIVE_STATE.kind&&!force)return;
-    LIVE_STATE.loadedKind=LIVE_STATE.kind;
+  var liveBuiltKey='';
+  function buildLiveChart(cfg,force){
+    var box=$('liveChartBox');
+    if(!box)return;
+    var theme=(document.documentElement.getAttribute('data-theme')==='light')?'light':'dark';
+    var key=cfg.symbol+'|'+theme;
+    if(!force&&liveBuiltKey===key&&box.querySelector('iframe'))return;
+    liveBuiltKey=key;
     box.innerHTML='';
-    var w=document.createElement('div');w.className='tradingview-widget-container';
-    var inner=document.createElement('div');inner.className='tradingview-widget-container__widget';w.appendChild(inner);
-    var sc=document.createElement('script');
-    sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';sc.async=true;
-    sc.text=JSON.stringify({
-      autosize:true,symbol:cfg.symbol,interval:'D',timezone:'Africa/Cairo',
-      theme:(document.documentElement.getAttribute('data-theme')==='light'?'light':'dark'),
-      style:'1',locale:'ar_AE',allow_symbol_change:false,hide_side_toolbar:true,calendar:false,
+    var wrap=document.createElement('div');
+    wrap.className='tradingview-widget-container';
+    wrap.style.cssText='height:100%;width:100%';
+    var inner=document.createElement('div');
+    inner.className='tradingview-widget-container__widget';
+    inner.style.cssText='height:100%;width:100%';
+    wrap.appendChild(inner);
+    box.appendChild(wrap);
+    var s=document.createElement('script');
+    s.type='text/javascript';
+    s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    s.async=true;
+    s.text=JSON.stringify({
+      autosize:true,symbol:cfg.symbol,interval:'60',timezone:'Africa/Cairo',
+      theme:theme,style:'1',locale:'ar',enable_publishing:false,
+      allow_symbol_change:false,calendar:false,hide_volume:true,
       support_host:'https://www.tradingview.com'
     });
-    sc.onerror=function(){
-      LIVE_STATE.loadedKind=null;
-      box.innerHTML='';
-      var m=document.createElement('div');m.className='cnote';m.style.padding='20px';
-      m.textContent='تعذّر تحميل '+cfg.title+'. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.';
-      box.appendChild(m);
-    };
-    w.appendChild(sc);box.appendChild(w);
+    wrap.appendChild(s);
   }
-  function reloadVisibleWidgets(){LIVE_STATE.loadedKind=null;if(S.tab==='live')renderLivePage(true)}
-
-  function sendContact(e){
-    e.preventDefault();
-    var st=$('cState'),btn=$('cSend');
-    function say(t,ok){st.textContent=t;st.className='cstate '+(ok?'ok':'bad')}
-    if($('cBot').checked)return;
-    var msg=$('cMsg').value.trim(),mail=$('cMail').value.trim(),nm=$('cName').value.trim();
-    if(msg.length<5){say('اكتب رسالتك الأول (٥ حروف على الأقل).',false);return}
-    if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){say('البريد غير صحيح، صححه أو سيبه فاضي.',false);return}
-    var key=CFG.contactKey||ls('ckey');
-    if(!key){say('خدمة الرسائل غير مفعّلة حاليًا. تواصل معنا من فيسبوك أو يوتيوب.',false);return}
-    if(Date.now()-(+ls('cLast')||0)<60000){say('استنى دقيقة قبل ما تبعت رسالة تانية.',false);return}
-    var dayKey=new Date().toISOString().slice(0,10),dc=ls('cDay')||{};
-    if(dc.d!==dayKey)dc={d:dayKey,n:0};
-    if(dc.n>=5){say('وصلت للحد اليومي للرسائل (٥). جرّب بكرة.',false);return}
-    btn.disabled=true;say('جاري الإرسال…',true);
-    var body={access_key:key,subject:'رسالة جديدة من تطبيق ذهبي'+(nm?' - '+nm:''),from_name:'تطبيق ذهبي',name:nm||'زائر',message:msg,botcheck:''};
-    if(mail){body.email=mail;body.replyto=mail}
-    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)})
-      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return{ok:r.ok,j:j}})})
-      .then(function(x){
-        if(x.ok&&x.j&&x.j.success){ls('cLast',Date.now());dc.n++;ls('cDay',dc);$('cMsg').value='';say('وصلت رسالتك، شكرًا لك.',true)}
-        else say('تعذّر الإرسال، حاول بعد شوية.',false);
-      })
-      .catch(function(){say('تعذّر الاتصال بالإنترنت.',false)})
-      .then(function(){btn.disabled=false});
+  function renderLivePage(force){
+    var k=LIVE_CFG[LIVE_STATE.kind]?LIVE_STATE.kind:'gold';
+    var cfg=liveCfgFor(k);
+    if($('liveTitle'))$('liveTitle').textContent=cfg.title;
+    if($('liveTvLink')){$('liveTvLink').href=cfg.tvUrl;$('liveTvLink').textContent=cfg.tvText}
+    buildLiveChart(cfg,!!force);
   }
-  $('cForm').addEventListener('submit',sendContact);
-
-  function applyTheme(t,fromUser){
-    var light=t==='light',root=document.documentElement;
-    if(light)root.setAttribute('data-theme','light');else root.removeAttribute('data-theme');
-    var mt=$('metaTheme');if(mt)mt.setAttribute('content',light?'#f7f2e3':'#12100a');
-    $('dmTheme').setAttribute('aria-checked',light?'true':'false');
-    if(fromUser){ls('theme',light?'light':'dark');reloadVisibleWidgets()}
+  function openLivePage(kind){
+    var k=LIVE_CFG[kind]?kind:'gold';
+    if(!isLiveEnabled(k))return;
+    LIVE_STATE.kind=k;
+    setTab('live');
   }
-  $('dmTheme').addEventListener('click',function(){applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light',true)});
-  applyTheme(ls('theme')==='light'?'light':'dark',false);
-
-  function manualSignature(obj){try{return JSON.stringify(obj||{})}catch(e){return ''}}
-  function syncManualTimestampsFromConfig(cfg){
-    var mt=(cfg&&cfg.manualTimestamps)||{};
-    var cfgGoldTs=mt.gold?Date.parse(mt.gold):0;
-    var cfgSilverTs=mt.silver?Date.parse(mt.silver):0;
-    var cfgBanksTs=mt.banks?Date.parse(mt.banks):0;
-    if(cfgGoldTs>0&&cfgGoldTs>(ls('manualGoldAt')||0)){S.at=cfgGoldTs;ls('manualGoldAt',cfgGoldTs)}
-    if(cfgSilverTs>0&&cfgSilverTs>(ls('manualSilverAt')||0)){S.silverAt=cfgSilverTs;ls('manualSilverAt',cfgSilverTs)}
-    if(cfgBanksTs>0){
-      var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
-      var next=(base&&typeof base==='object')?Object.assign({},base):{};
-      if(cfgBanksTs>(next.manualUpdatedAt||0)){next.manualUpdatedAt=cfgBanksTs;FX.data=next;ls('fx',next)}
-    }
-    var m=cfg&&cfg.manual?cfg.manual:{},bm=cfg&&cfg.bankManual?cfg.bankManual:{};
-    var sigG=manualSignature({g24s:m.gold24SellPerGram,g24b:m.gold24BuyPerGram,xau:m.xauUsd,usd:m.usdRate,pE:cfg.goldSellPremiumPct,sE:cfg.goldSpreadPct,pS:cfg.goldSellPremiumPctSAR,pA:cfg.goldSellPremiumPctAED,fee:cfg.barFeePerGram});
-    var sigS=manualSignature({s999s:m.silver999SellPerGram,s999b:m.silver999BuyPerGram,xag:m.xagUsd,usd:m.usdRate,pE:cfg.silverSellPremiumPct,sE:cfg.silverSpreadPct,pS:cfg.silverSellPremiumPctSAR,pA:cfg.silverSellPremiumPctAED});
-    var sigB=manualSignature(bm),prev=ls('manualSig')||{},now=Date.now();
-    if(prev.g!==undefined&&prev.g!==sigG){S.at=now;ls('manualGoldAt',now)}
-    if(prev.s!==undefined&&prev.s!==sigS){S.silverAt=now;ls('manualSilverAt',now)}
-    if(prev.b!==undefined&&prev.b!==sigB){
-      var base2=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
-      var next2=(base2&&typeof base2==='object')?Object.assign({},base2):{};
-      next2.manualUpdatedAt=now;FX.data=next2;ls('fx',next2);
-    }
-    ls('manualSig',{g:sigG,s:sigS,b:sigB});
-  }
-  window.__DAHABI_MARK_MANUAL__=function(section){
-    var now=Date.now();
-    if(!section||section==='gold'||section==='all'||section==='market'){S.at=now;ls('manualGoldAt',now)}
-    if(!section||section==='silver'||section==='all'||section==='market'){S.silverAt=now;ls('manualSilverAt',now)}
-    if(!section||section==='fx'||section==='banks'||section==='all'){
-      var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
-      var next=(base&&typeof base==='object')?Object.assign({},base):{};
-      next.manualUpdatedAt=now;FX.data=next;ls('fx',next);renderFx();
-    }
-    renderStatus();
-  };
-  window.__DAHABI_SYNC__=function(kind){
-    var syncTs=Date.now();
-    if(kind==='fx'||kind==='banks'){
-      try{var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');var next=(base&&typeof base==='object')?Object.assign({},base):{};next.manualUpdatedAt=syncTs;FX.data=next;ls('fx',next)}catch(e){}
-      renderFx();
-      getData('bank-rates.json').then(function(d){
-        if(!d||typeof d!=='object'){renderFx();return}
-        var cur=FX.data&&typeof FX.data==='object'?FX.data:{};
-        FX.data=Object.assign({},d,{manualUpdatedAt:Math.max(cur.manualUpdatedAt||0,syncTs)});
-        ls('fx',FX.data);renderFx();
-      },function(){renderFx()});
-      return;
-    }
-    if(kind==='silver'||kind==='gold'){refresh(true).then(function(){renderStatus()});return}
-    S.at=syncTs;S.silverAt=syncTs;ls('manualGoldAt',syncTs);ls('manualSilverAt',syncTs);
-    try{var b0=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');var n0=(b0&&typeof b0==='object')?Object.assign({},b0):{};n0.manualUpdatedAt=syncTs;FX.data=n0;ls('fx',n0)}catch(e){}
-    renderStatus();renderFx();
-    Promise.all([refresh(),getData('bank-rates.json').then(function(d){
-      if(!d||typeof d!=='object')return;
-      var cur=FX.data&&typeof FX.data==='object'?FX.data:{};
-      FX.data=Object.assign({},d,{manualUpdatedAt:Math.max(cur.manualUpdatedAt||0,syncTs)});
-      ls('fx',FX.data);
-    }).catch(function(){})]).then(function(){
-      if(S.at<syncTs){S.at=syncTs;ls('manualGoldAt',syncTs)}
-      if(S.silverAt<syncTs){S.silverAt=syncTs;ls('manualSilverAt',syncTs)}
-      renderStatus();renderFx();
-    });
-  };
-  window.addEventListener('storage',function(e){
-    if(!e||!e.key)return;
-    if(e.key==='fx'||e.key==='bankRatesUpdatedAt')loadFx();
-    if(e.key==='goldUpdatedAt'||e.key==='manualGoldAt'){var ts=+ls('manualGoldAt')||Date.now();S.at=ts;renderStatus();refresh(true)}
-    else if(e.key==='silverUpdatedAt'||e.key==='manualSilverAt'){var sts=+ls('manualSilverAt')||Date.now();S.silverAt=sts;renderStatus();refresh(true)}
-    else if(e.key==='market'||e.key==='marketUpdatedAt'||e.key==='configUpdatedAt')refresh(true);
+  ['openGoldLive','openSilverLive','openUsdLive'].forEach(function(id){
+    var btn=$(id);
+    if(btn)btn.addEventListener('click',function(){openLivePage(btn.getAttribute('data-live')||'gold')});
   });
-  window.addEventListener('message',function(e){
-    var d=e&&e.data;if(!d||typeof d!=='object')return;
-    if(d.type==='dahabi:manual'||d.action==='manual')window.__DAHABI_MARK_MANUAL__(d.target||d.kind||d.section||'');
-    else if(d.type==='dahabi:sync'||d.action==='sync')window.__DAHABI_SYNC__(d.target||d.kind||'');
+  if($('liveBack'))$('liveBack').addEventListener('click',function(){
+    var back=LIVE_RETURN[LIVE_STATE.kind]||'gold';
+    setTab(back);
   });
 
-  var c=ls('cache');
-  if(c){S.xau=c.xau;S.xag=c.xag;S.rates=c.rates;S.ratesAt=c.ratesAt||0;S.at=c.at||0;S.silverAt=c.silverAt||c.at||0}
-  bindSocial();
-  var so=ls('social');if(so)setSocial(so.fb,so.yt)
-  var cc=ls('cur');
-  if(cc&&CUR_LABEL[cc])S.cur=cc;
-  renderCurDropdown();
-  var ui=ls('ui');
-  if(ui){if(ui.m==='gold'||ui.m==='silver')S.metal=ui.m;if(ui.k==='bar'||ui.k==='pound')S.kind=ui.k;if(ui.w>0)S.weight=ui.w;if(ui.f&&FXN[ui.f])FX.cur=ui.f}
-  render();
-  // عند التحديث (Refresh): ابقَ في نفس الصفحة؛ وعند حذف التطبيق من المربع (Recent Apps): ابدأ من أسعار الذهب (gold)
-  var sessTab = '';
-  try{ sessTab = sessionStorage.getItem('dahabi_session_tab') || ''; }catch(e){}
-  var hashTab = (location.hash||'').replace('#','');
-  if(hashTab === 'chart') hashTab = 'gold';
-  var isReload = false;
-  try{
-    var navEntries = performance && performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
-    if(navEntries && navEntries.length && navEntries[0].type === 'reload') isReload = true;
-    else if(performance && performance.navigation && performance.navigation.type === 1) isReload = true;
-  }catch(e){}
-  var initTab = 'home';
-  if(isReload && sessTab && TABS.indexOf(sessTab) >= 0){
-    initTab = sessTab;
-  }else if(isReload && hashTab && TABS.indexOf(hashTab) >= 0 && hashTab !== 'live'){
-    initTab = hashTab;
-  }else{
-    try{ sessionStorage.removeItem('dahabi_session_tab'); }catch(e){}
-    if(hashTab && hashTab !== 'home'){
-      try{ history.replaceState(null, '', '#home'); }catch(e){}
-    }
+  function renderHero(metal){
+    var isG=metal==='gold',k=HERO_KARAT[metal]||(isG?21:999);
+    var sellBase=isG?gold24Sell():silverSell(),buyBase=isG?gold24Buy():silverBuy();
+    var sell=sellBase===null?null:(isG?sellBase*k/24:sellBase*k/1000);
+    var buy=buyBase===null?null:(isG?buyBase*k/24:buyBase*k/1000);
+    var lbl=$(metal+'HeroLbl'),val=$(metal+'HeroVal'),sub=$(metal+'HeroSub'),chg=$(metal+'HeroChg'),sp=$(metal+'HeroSpark');
+    if(!lbl||!val)return;
+    var kAr=KARAT_AR[k]||k;
+    lbl.textContent='عيار '+kAr+' · سعر البيع للجرام';
+    var u=CUR_LABEL[S.cur];
+    val.textContent=sell===null?'—':(fmt(sell,isG?0:2)+' '+u);
+    sub.textContent=buy===null?'':'سعر الشراء: '+fmt(buy,isG?0:2)+' '+u;
+    var ser=histSeries(),pts=[];
+    for(var i=Math.max(0,ser.length-14);i<ser.length;i++){var p=hPrice(metal,ser[i],ser[i].today);if(p>0)pts.push(isG?p*k/24:p*k/1000)}
+    if(pts.length>=2){
+      var a=pts[pts.length-2],b=pts[pts.length-1],d=b-a,pct=a?(d/a*100):0;
+      if(Math.abs(pct)<0.005){chg.innerHTML='<span class="fx-chg flat"><span class="fx-tri">-</span></span>'}
+      else{var up=d>0;chg.innerHTML='<span class="fx-chg '+(up?'up':'dn')+'"><span class="fx-tri" aria-hidden="true">'+(up?'▲':'▼')+'</span><span>'+(up?'+':'')+pct.toFixed(2)+'%</span></span>'}
+      var mn=Math.min.apply(null,pts),mx=Math.max.apply(null,pts),spn=mx-mn||1,w=240,h=46,pad=4;
+      var ds=pts.map(function(v,idx){var x=pad+(w-2*pad)*idx/(pts.length-1),y=h-pad-(h-2*pad)*(v-mn)/spn;return(idx?'L':'M')+x.toFixed(1)+','+y.toFixed(1)}).join(' ');
+      var stroke=isG?'#f2bf2a':'#94a3b8';
+      sp.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><path d="'+ds+'" fill="none" stroke="'+stroke+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+(w-pad)+'" cy="'+(h-pad-(h-2*pad)*(b-mn)/spn).toFixed(1)+'" r="3.5" fill="'+stroke+'"/></svg>';
+    }else{chg.innerHTML='';sp.innerHTML=''}
   }
-  setTab(initTab);
-  navStack = [S.tab || 'home'];
-  try{
-    history.replaceState({ dahabiApp: true, tab: S.tab || 'home', liveKind: LIVE_STATE.kind, depth: 1 }, '', '#' + (S.tab || 'home'));
-    history.pushState({ dahabiApp: true, tab: S.tab || 'home', liveKind: LIVE_STATE.kind, depth: 2 }, '', '#' + (S.tab || 'home'));
-  }catch(e){}
-
-  var TEST_BANNER='ca-app-pub-3940256099942544/9214589741';
-  var adsStarted=false;
-  function adsCfg(){
-    var a=CFG.ads||{},id=String(a.bannerId||'').trim();
-    return {enabled:a.enabled===true,test:a.test!==false,bannerId:/^ca-app-pub-\d{16}\/\d{10}$/.test(id)?id:''};
-  }
-  function slotCfg(name){
-    var sl=(CFG.ads&&CFG.ads.slots&&CFG.ads.slots[name])||{};
-    var on=(sl.on===undefined)?(name==='bottom'):(sl.on===true);
-    return {on:on,code:String(sl.code||'').slice(0,6000)};
-  }
-  function fillAd(el,sc,label,h){
-    el.innerHTML='';
-    if(sc.code.trim()){
-      var f=document.createElement('iframe');
-      f.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
-      f.setAttribute('scrolling','no');f.setAttribute('title','إعلان');f.style.height=h+'px';
-      f.srcdoc='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;display:flex;justify-content:center;background:transparent">'+sc.code;
-      el.appendChild(f);
-    }else{
-      var bx=document.createElement('div');bx.className='adbox';bx.style.minHeight=h+'px';
-      bx.innerHTML='<i>إعلان</i><b>إعلان تجريبي</b><span></span>';
-      bx.lastChild.textContent=label;
-      el.appendChild(bx);
-    }
-  }
-  var adSig='';
-  function applyAds(){
-    var a=adsCfg(),bar=$('adBar'),sig=JSON.stringify(CFG.ads||null);
-    var useId=(a.test||!a.bannerId)?TEST_BANNER:a.bannerId;
-    var bottom=slotCfg('bottom');
-    if(NATIVE){
-      var A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;
-      var want=a.enabled&&bottom.on;
-      if(want&&!adsStarted){adsStarted=true;initAds(a,useId)}
-      else if(!want&&adsStarted&&A&&A.removeBanner){adsStarted=false;A.removeBanner().catch(function(){});document.body.style.paddingBottom=''}
-      return;
-    }
-    if(sig===adSig)return;
-    adSig=sig;
-    var top=slotCfg('top'),inl=slotCfg('inline'),topEl=$('adTop');
-    if(a.enabled&&top.on){fillAd(topEl,top,'بانر أعلى الصفحة (320×50)',50);topEl.hidden=false}else{topEl.hidden=true;topEl.innerHTML=''}
-    ['p-gold','p-silver','p-fx','p-bars','p-news'].forEach(function(id){
-      var sec=$(id);if(!sec)return;
-      var el=sec.querySelector('.adslot[data-inl]');
-      if(!(a.enabled&&inl.on)){if(el)el.remove();return}
-      if(!el){el=document.createElement('div');el.className='adslot';el.setAttribute('data-inl','1');sec.appendChild(el)}
-      fillAd(el,inl,'مستطيل داخل الصفحة (300×250)',250);
+  ['goldRows','silverRows'].forEach(function(id){
+    var el=$(id);if(!el)return;
+    el.addEventListener('click',function(e){
+      var tr=e.target.closest('.trow[data-karat]');if(!tr)return;
+      var k=+tr.getAttribute('data-karat');if(!k)return;
+      HERO_KARAT[id==='goldRows'?'gold':'silver']=k;
+      render();
     });
-    if(a.enabled&&bottom.on){
-      var tag=(a.test||!a.bannerId)?'معرّف اختبار جوجل: ':'معرّفك: ';
-      fillAd(bar,bottom,'بانر أسفل الشاشة (320×50) · '+tag+useId,50);
-      bar.hidden=false;document.body.classList.add('hasAd');
-    }else{bar.hidden=true;bar.innerHTML='';document.body.classList.remove('hasAd')}
+  });
+
+  var NEWS={items:[],at:0,view:false};
+  function newsLatest(){var m=0;NEWS.items.forEach(function(n){var t=Date.parse(n.date||0)||0;if(t>m)m=t});return m}
+  function updDot(){
+    var has=newsLatest()>(ls('newsSeen')||0);
+    if($('newsDot'))$('newsDot').classList.toggle('on',has);
+    if($('hNewsDot'))$('hNewsDot').classList.toggle('on',has);
+    if($('menuDot'))$('menuDot').classList.toggle('on',has);
   }
-  function initAds(a,useId){
-    var A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!A)return;
-    var testing=(a.test||!a.bannerId);
-    A.initialize({initializeForTesting:testing}).then(function(){
-      return A.requestConsentInfo().then(function(i){if(i&&i.isConsentFormAvailable&&i.status==='REQUIRED')return A.showConsentForm()}).catch(function(){});
-    }).then(function(){
-      A.addListener('bannerAdSizeChanged',function(sz){document.body.style.paddingBottom=((sz&&sz.height?sz.height:0)+68)+'px'});
-      return A.showBanner({adId:useId,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:68,isTesting:testing});
-    }).catch(function(){adsStarted=false});
+  function fmtNewsDate(s){
+    if(!s)return '';
+    if(/^\d{4}-\d{2}-\d{2}$/.test(String(s).trim())){
+      var p=String(s).trim().split('-');
+      return (+p[2])+' '+HMON[(+p[1])-1]+' '+p[0];
+    }
+    var ms=Date.parse(s);
+    if(isNaN(ms))return String(s);
+    try{return new Date(ms).toLocaleDateString('ar-u-nu-latn',{day:'numeric',month:'short',year:'numeric'})}
+    catch(e){return String(s)}
   }
-  applyLiveWidgets();loadNews();setInterval(loadNews,10*60*1000);
-  loadHistory();setInterval(loadHistory,15*60*1000);
-  refresh();
-  setInterval(function(){refresh()},Math.max(30,CFG.refreshSeconds)*1000);
-  document.addEventListener('visibilitychange',function(){
-    if(document.hidden){
-      persistCurrentPage();
-    }else{
-      var h = ls('dahabi_home_hold');
-      if(h && h.savedAt && (Date.now() - Number(h.savedAt)) > HOME_HOLD_MS){
-        try{ sessionStorage.removeItem('dahabi_session_tab'); }catch(e){}
-        ls('tab', 'gold');
-        ls('dahabi_last_page', 'gold');
-        ls('dahabi_home_hold', null);
-        navStack = ['home'];
-        _baseSetTab('home', true);
+  function safeUrl(u){
+    if(!u)return '';
+    var s=String(u).trim();
+    if(/^(https?:\/\/|mailto:|tel:)/i.test(s))return s;
+    if(/^(\/|\.\/|\.\.\/)?[A-Za-z0-9_\-./?#%=&]+$/.test(s)&&!/^\/\//.test(s))return s;
+    return '';
+  }
+  function inlineMd(s){
+    var out='',i=0,n=s.length;
+    while(i<n){
+      if(s[i]==='[' ){
+        var cb=s.indexOf(']',i+1),op=(cb>0&&s[cb+1]==='(')?s.indexOf(')',cb+2):-1;
+        if(op>0){var u=safeUrl(s.slice(cb+2,op));if(u){out+='<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(s.slice(i+1,cb))+'</a>';i=op+1;continue}}
       }
-      refresh();
+      if(s[i]==='*'&&s[i+1]==='*'){
+        var cl=s.indexOf('**',i+2);
+        if(cl>0){out+='<strong>'+inlineMd(s.slice(i+2,cl))+'</strong>';i=cl+2;continue}
+      }
+      if(s[i]==='`'){
+        var ck=s.indexOf('`',i+1);
+        if(ck>0){out+='<code>'+esc(s.slice(i+1,ck))+'</code>';i=ck+1;continue}
+      }
+      out+=esc(s[i]);i++;
     }
+    return out;
+  }
+  function ytId(raw){
+    if(!raw)return '';
+    var s=String(raw).trim();
+    if(/^[A-Za-z0-9_-]{11}$/.test(s))return s;
+    var m=s.match(/(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m?m[1]:'';
+  }
+  function renderNewsVideo(raw){
+    var yid=ytId(raw);
+    if(yid){
+      return '<div class="nvid"><iframe src="https://www.youtube-nocookie.com/embed/'+yid+'?rel=0" title="فيديو يوتيوب" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>';
+    }
+    var u=safeUrl(raw);
+    if(!u)return '';
+    if(/\.mp4(\?|#|$)/i.test(u)){
+      return '<video class="nvmp4" controls preload="metadata" playsinline src="'+esc(u)+'"></video>';
+    }
+    return '<a class="nvlink" href="'+esc(u)+'" target="_blank" rel="noopener">مشاهدة الفيديو ▶</a>';
+  }
+  function renderNewsBody(txt,video){
+    var raw=String(txt||'').replace(/\r\n?/g,'\n'),lines=raw.split('\n'),html='',inUl=false,para=[];
+    function flushPara(){if(para.length){html+='<p>'+inlineMd(para.join('\n'))+'</p>';para=[]}}
+    function closeUl(){if(inUl){html+='</ul>';inUl=false}}
+    var vidInserted=false;
+    for(var i=0;i<lines.length;i++){
+      var ln=lines[i],t=ln.trim();
+      if(/^\[فيديو\]$/i.test(t)){
+        flushPara();closeUl();
+        if(video){html+=renderNewsVideo(video);vidInserted=true}
+        continue;
+      }
+      if(!t){flushPara();closeUl();continue}
+      if(/^-{3,}$/.test(t)){flushPara();closeUl();html+='<hr>';continue}
+      if(/^##\s+/.test(t)){flushPara();closeUl();html+='<div class="nh2">'+inlineMd(t.replace(/^##\s+/,''))+'</div>';continue}
+      if(/^#\s+/.test(t)){flushPara();closeUl();html+='<div class="nh1">'+inlineMd(t.replace(/^#\s+/,''))+'</div>';continue}
+      if(/^>\s?/.test(ln)){
+        flushPara();closeUl();
+        var q=[ln.replace(/^>\s?/,'')];
+        while(i+1<lines.length&&/^>\s?/.test(lines[i+1])){i++;q.push(lines[i].replace(/^>\s?/,''))}
+        html+='<blockquote>'+inlineMd(q.join('\n'))+'</blockquote>';continue;
+      }
+      if(/^[-*•]\s+/.test(t)){
+        flushPara();if(!inUl){html+='<ul>';inUl=true}
+        html+='<li>'+inlineMd(t.replace(/^[-*•]\s+/,''))+'</li>';continue;
+      }
+      closeUl();para.push(ln);
+    }
+    flushPara();closeUl();
+    if(video&&!vidInserted){html=renderNewsVideo(video)+html}
+    return html;
+  }
+  function renderNews(){
+    var box=$('newsList');if(!box)return;
+    if(!NEWS.items.length){box.innerHTML='<div class="nempty">مفيش أخبار دلوقتي.</div>';return}
+    box.innerHTML=NEWS.items.map(function(n){
+      var u=safeUrl(n.url);
+      var lnk=u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(n.linkText||'اقرأ التفاصيل')+'</a>':'';
+      return '<details class="news"><summary><span class="nchev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><span class="nt">'+esc(n.title||'')+'</span><span class="ntime">'+esc(fmtNewsDate(n.date))+'</span></summary>'+
+        '<div class="nb">'+renderNewsBody(n.body,n.video)+lnk+'<button type="button" class="nclose">إغلاق ▲</button></div></details>';
+    }).join('');
+  }
+  document.addEventListener('click',function(e){
+    if(!e.target.classList.contains('nclose'))return;
+    var det=e.target.closest('details.news');if(!det)return;
+    det.open=false;det.scrollIntoView({block:'nearest'});
+  });
+  function loadNews(){
+    if(Date.now()-NEWS.at<60*1000)return;
+    NEWS.at=Date.now();
+    getData('news.json').then(function(d){
+      var arr=Array.isArray(d)?d:(d&&Array.isArray(d.items)?d.items:[]);
+      NEWS.items=arr.filter(function(x){return x&&x.active!==false&&(x.title||x.body)});
+      ls('newsCache',NEWS.items);
+      renderNews();
+      if(NEWS.view)ls('newsSeen',newsLatest());
+      updDot();
+    },function(){});
+  }
+  NEWS.items=ls('newsCache')||[];renderNews();updDot();
+  setInterval(function(){if(!document.hidden)loadNews()},5*60*1000);
+
+  function closeDrawer(){
+    var drw=$('drawer'),ov=$('dOv'),btn=$('menuBtn');
+    if(!drw)return;
+    drw.classList.remove('drag');if(ov)ov.classList.remove('drag');
+    drw.style.transform='';if(ov)ov.style.opacity='';
+    drw.classList.remove('on');
+    if(ov)ov.classList.remove('on');
+    drw.setAttribute('aria-hidden','true');
+    if(btn)btn.setAttribute('aria-expanded','false');
+  }
+  function openDrawer(){
+    var drw=$('drawer'),ov=$('dOv'),btn=$('menuBtn');
+    if(!drw)return;
+    syncDrawerNav(S.tab);
+    drw.classList.remove('drag');if(ov)ov.classList.remove('drag');
+    drw.style.transform='';if(ov)ov.style.opacity='';
+    drw.classList.add('on');
+    if(ov)ov.classList.add('on');
+    drw.setAttribute('aria-hidden','false');
+    if(btn)btn.setAttribute('aria-expanded','true');
+  }
+  if($('menuBtn'))$('menuBtn').addEventListener('click',function(){
+    var drw=$('drawer');
+    if(drw&&drw.classList.contains('on'))closeDrawer();else openDrawer();
+  });
+  if($('dClose'))$('dClose').addEventListener('click',closeDrawer);
+  if($('dOv'))$('dOv').addEventListener('click',closeDrawer);
+  if($('dNav'))$('dNav').addEventListener('click',function(e){
+    var b=e.target.closest('[data-nav]');if(!b)return;
+    var t=b.getAttribute('data-nav');if(!t)return;
+    closeDrawer();setTab(t);
+  });
+  (function(){
+    var drw=$('drawer'),ov=$('dOv');if(!drw)return;
+    var sx=0,sy=0,dx=0,dragging=false,decided=false;
+    function w(){return drw.getBoundingClientRect().width||320}
+    drw.addEventListener('touchstart',function(e){
+      if(!drw.classList.contains('on')||!e.touches||e.touches.length!==1)return;
+      sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;dragging=false;decided=false;
+    },{passive:true});
+    drw.addEventListener('touchmove',function(e){
+      if(!drw.classList.contains('on')||!e.touches||e.touches.length!==1)return;
+      var cx=e.touches[0].clientX,cy=e.touches[0].clientY,mx=cx-sx,my=cy-sy;
+      if(!decided){if(Math.abs(mx)<8&&Math.abs(my)<8)return;decided=true;if(mx>0&&Math.abs(mx)>Math.abs(my)*1.2){dragging=true;drw.classList.add('drag');if(ov)ov.classList.add('drag')}}
+      if(!dragging)return;
+      dx=Math.max(0,mx);
+      drw.style.transform='translateX('+dx+'px)';
+      if(ov)ov.style.opacity=String(Math.max(0,(1-dx/w())*0.6));
+      e.preventDefault();
+    },{passive:false});
+    function endDrag(){
+      if(!dragging)return;dragging=false;
+      var closed=dx>w()*0.32;
+      drw.classList.remove('drag');if(ov)ov.classList.remove('drag');
+      drw.style.transform='';if(ov)ov.style.opacity='';
+      if(closed)closeDrawer();
+    }
+    drw.addEventListener('touchend',endDrag);drw.addEventListener('touchcancel',endDrag);
+  })();
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer()});
+  if($('dmNews'))$('dmNews').addEventListener('click',function(){closeDrawer();setTab('news')});
+  if($('dmContact'))$('dmContact').addEventListener('click',function(){closeDrawer();setTab('contact')});
+
+  var WORKER='https://dahabi-contact.shahedalyoum-e76.workers.dev/';
+  var sentAt=0;
+  function cMsgText(t,cls){var el=$('cState');el.textContent=t;el.className='cstate'+(cls?' '+cls:'')}
+  if($('cForm'))$('cForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    if($('cBot').checked)return;
+    var msg=$('cMsg').value.trim(),name=$('cName').value.trim(),mail=$('cMail').value.trim();
+    if(msg.length<3){cMsgText('اكتب رسالتك أولًا.','bad');$('cMsg').focus();return}
+    if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){cMsgText('البريد الإلكتروني شكله غير صحيح.','bad');$('cMail').focus();return}
+    if(Date.now()-sentAt<15000){cMsgText('استنى شوية قبل إرسال رسالة تانية.','bad');return}
+    var btn=$('cSend');btn.disabled=true;btn.textContent='جاري الإرسال…';cMsgText('');
+    var key=ls('ckey')||'';
+    Promise.race([
+      fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,email:mail,message:msg,key:key})})
+        .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}),
+      timeout(10000)
+    ]).then(function(res){
+      btn.disabled=false;btn.textContent='إرسال';
+      if(res.ok&&res.j&&res.j.ok){sentAt=Date.now();$('cMsg').value='';cMsgText('وصلتنا رسالتك، شكرًا لتواصلك.','ok')}
+      else cMsgText((res.j&&res.j.error)||'ما قدرناش نبعت الرسالة دلوقتي، جرّب تاني.','bad');
+    },function(){btn.disabled=false;btn.textContent='إرسال';cMsgText('تعذّر الإرسال، تأكد من الاتصال بالإنترنت.','bad')});
   });
 
-  if(!NATIVE&&'serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
+  function applyTheme(light){
+    document.documentElement.setAttribute('data-theme',light?'light':'dark');
+    var m=$('metaTheme');if(m)m.setAttribute('content',light?'#f7f2e3':'#12100a');
+    var sw=$('dmTheme');if(sw)sw.setAttribute('aria-checked',light?'true':'false');
+    ls('theme',light?'light':'dark');
+    if(S.tab==='live')renderLivePage(true);
+  }
+  applyTheme(ls('theme')==='light');
+  if($('dmTheme'))$('dmTheme').addEventListener('click',function(){
+    applyTheme(document.documentElement.getAttribute('data-theme')!=='light');
+  });
+
+  var ADS={top:{enabled:false,provider:'custom',adClient:'',adSlot:'',html:'',imageUrl:'',linkUrl:'',text:'',badge:'إعلان'},
+           bottom:{enabled:false,provider:'custom',adClient:'',adSlot:'',html:'',imageUrl:'',linkUrl:'',text:'',badge:'إعلان'}};
+  var adsReady=false;
+  function renderSlot(el,cfg,isBottom){
+    if(!el)return;
+    if(!cfg||!cfg.enabled){el.hidden=true;el.innerHTML='';if(isBottom)document.body.classList.remove('hasAd');return}
+    el.hidden=false;
+    if(isBottom)document.body.classList.add('hasAd');
+    if(cfg.provider==='adsense'&&cfg.adClient&&cfg.adSlot){
+      el.innerHTML='<ins class="adsbygoogle" style="display:inline-block;width:320px;height:50px" data-ad-client="'+esc(cfg.adClient)+'" data-ad-slot="'+esc(cfg.adSlot)+'"></ins>';
+      try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
+      return;
+    }
+    var href=safeUrl(cfg.linkUrl),img=safeUrl(cfg.imageUrl);
+    var body='<div class="adbox"><i>'+esc(cfg.badge||'إعلان')+'</i>'+
+      (img?'<img src="'+esc(img)+'" alt="" style="max-height:46px;max-width:100%;border-radius:6px">':'')+
+      (cfg.text?'<b>'+esc(cfg.text)+'</b>':'')+
+      (!img&&!cfg.text?'<span>مساحة إعلانية</span>':'')+'</div>';
+    el.innerHTML=href?'<a href="'+esc(href)+'" target="_blank" rel="noopener sponsored" style="display:block;width:100%;max-width:468px;text-decoration:none">'+body+'</a>':body;
+  }
+  function applyAds(){
+    if(!adsReady)return;
+    renderSlot($('adTop'),ADS.top,false);
+    renderSlot($('adBar'),ADS.bottom,true);
+  }
+  function loadAds(){
+    getData('ads.json').then(function(d){
+      if(d&&typeof d==='object'){
+        if(d.top)ADS.top=Object.assign({},ADS.top,d.top);
+        if(d.bottom)ADS.bottom=Object.assign({},ADS.bottom,d.bottom);
+        ls('adsCache',ADS);
+      }
+      adsReady=true;applyAds();
+    },function(){adsReady=true;applyAds()});
+  }
+  (function(){var c=ls('adsCache');if(c&&typeof c==='object'){if(c.top)ADS.top=Object.assign({},ADS.top,c.top);if(c.bottom)ADS.bottom=Object.assign({},ADS.bottom,c.bottom)}})();
+
+  function syncManualTimestampsFromConfig(cfg){
+    var m=(cfg&&cfg.manual)||{};
+    var gTs=parseSourceTimestamp(m.goldUpdatedAt||m.goldAt||m.updatedAt||0,'Africa/Cairo');
+    var sTs=parseSourceTimestamp(m.silverUpdatedAt||m.silverAt||m.updatedAt||0,'Africa/Cairo');
+    var fTs=parseSourceTimestamp(m.fxUpdatedAt||m.usdUpdatedAt||m.updatedAt||0,'Africa/Cairo');
+    if(gTs>0){ls('manualGoldAt',gTs);if(!S.at||gTs>S.at)S.at=gTs}
+    if(sTs>0){ls('manualSilverAt',sTs);if(!S.silverAt||sTs>S.silverAt)S.silverAt=sTs}
+    if(fTs>0&&FX.data&&typeof FX.data==='object'){
+      var curMan=parseSourceTimestamp(FX.data.manualUpdatedAt||0,'Africa/Cairo');
+      if(fTs>curMan){FX.data.manualUpdatedAt=fTs;ls('fx',FX.data)}
+    }
+  }
+
+  function applyCache(c){
+    if(!c)return;
+    if(c.xau>0)S.xau=c.xau;if(c.xag>0)S.xag=c.xag;
+    if(c.rates)S.rates=c.rates;if(c.ratesAt)S.ratesAt=c.ratesAt;
+    if(c.at)S.at=c.at;if(c.silverAt)S.silverAt=c.silverAt;
+  }
+  function wire(){
+    bindSocial();
+    var so=ls('social');if(so)setSocial(so.fb,so.yt);
+    var savedCur=ls('cur');if(savedCur&&CUR_LABEL[savedCur])S.cur=savedCur;
+    renderCurDropdown();
+    applyCache(ls('cache'));
+    var t=ls('tab');if(t&&TABS.indexOf(t)>=0&&t!=='live')S.tab=t;
+    setTab(S.tab);render();
+    var p=refresh();loadAds();
+    setInterval(function(){if(!document.hidden)refresh()},(CFG.refreshSeconds||300)*1000);
+    return p;
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
+
+  window.addEventListener('popstate',function(e){
+    var drw=$('drawer');
+    if(drw&&drw.classList.contains('on')){closeDrawer();return}
+    var st=e.state;
+    if(st&&st.dahabiTab==='live'&&st.liveKind){
+      LIVE_STATE.kind=st.liveKind;
+      setTab('live',true);
+      return;
+    }
+    if(st&&st.dahabiTab&&TABS.indexOf(st.dahabiTab)>=0){
+      setTab(st.dahabiTab,true);
+      return;
+    }
+    var h=(location.hash||'').replace(/^#/,'');
+    if(h&&TABS.indexOf(h)>=0&&h!=='live'){setTab(h,true)}
+  });
+  (function(){
+    var toast=document.createElement('div');
+    toast.className='back-toast';
+    toast.id='backToast';
+    toast.textContent='اضغط رجوع مرة أخرى للخروج من التطبيق';
+    document.body.appendChild(toast);
+    var backArmedAt=0,toastTimer=null;
+    function showBackToast(){
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer=setTimeout(function(){toast.classList.remove('show')},2200);
+    }
+    document.addEventListener('backbutton',function(e){
+      var drw=$('drawer');
+      if(drw&&drw.classList.contains('on')){e.preventDefault();closeDrawer();return}
+      if(S.tab==='live'){e.preventDefault();setTab(LIVE_RETURN[LIVE_STATE.kind]||'gold');return}
+      if(S.tab!=='home'){e.preventDefault();setTab('home');return}
+      var now=Date.now();
+      if(now-backArmedAt<2200){
+        toast.classList.remove('show');
+        if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App&&Capacitor.Plugins.App.exitApp){
+          Capacitor.Plugins.App.exitApp();
+        }
+        return;
+      }
+      e.preventDefault();
+      backArmedAt=now;
+      showBackToast();
+    },false);
+  })();
+})();
+</script>
+
+<script>
+(function(){
+  var tbar=document.getElementById('tabbar');
+  if(tbar){
+    tbar.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-tab]');if(!b)return;
+      var tab=b.getAttribute('data-tab');
+      if(tab==='more'){var m=document.getElementById('menuBtn');if(m)m.click();return}
+      var nav=document.querySelector('#dNav [data-nav="'+tab+'"]');
+      if(nav){nav.click();return}
+      location.hash='#'+tab;
+    });
+  }
+  function syncHomeSocial(){
+    var dfb=document.getElementById('dfb'),dyt=document.getElementById('dyt');
+    var hfb=document.getElementById('hhFb'),hyt=document.getElementById('hhYt');
+    if(hfb&&dfb){
+      var u1=dfb.getAttribute('href');
+      if(u1&&u1!=='#'&&dfb.style.display!=='none'){hfb.style.display='';hfb.onclick=function(){dfb.click()}}
+      else hfb.style.display='none';
+    }
+    if(hyt&&dyt){
+      var u2=dyt.getAttribute('href');
+      if(u2&&u2!=='#'&&dyt.style.display!=='none'){hyt.style.display='';hyt.onclick=function(){dyt.click()}}
+      else hyt.style.display='none';
+    }
+  }
+  window.__homeSocial=syncHomeSocial;
+  setTimeout(syncHomeSocial,400);
+  var home=document.getElementById('p-home');
+  if(home){
+    home.addEventListener('click',function(e){
+      var go=e.target.closest('[data-go]');if(!go)return;
+      var target=go.getAttribute('data-go');
+      var nav=document.querySelector('#dNav [data-nav="'+target+'"]');
+      if(nav)nav.click();
+      else if(target==='news'){var n=document.getElementById('dmNews');if(n)n.click()}
+      else if(target==='contact'){var c=document.getElementById('dmContact');if(c)c.click()}
+    });
   }
 })();
 </script>
+
 </body>
 </html>
