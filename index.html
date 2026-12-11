@@ -253,11 +253,10 @@ html[data-theme="light"] .bcardx .brow.fee-box{background:#FFFBEB;border-color:#
 .hhero p,html[data-theme="light"] .hhero p{margin:2px 0 0;font-size:13px;color:#e6d9a8;font-weight:600}
 .hhero .hh-btn.alt,html[data-theme="light"] .hhero .hh-btn.alt{color:#fff6d8}
 .hhero .hh-cta{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;position:relative;z-index:1}
-.hh-btn{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:14px;padding:13px 16px;font:inherit;font-size:18px;font-weight:800;white-space:nowrap;cursor:pointer;color:#1a1405;background:linear-gradient(180deg,#ffd75a,#f2bf2a);box-shadow:0 6px 16px rgba(242,191,42,.28),inset 0 1px 0 #fff6;transition:transform .15s,box-shadow .15s}
+.hh-btn{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:14px;padding:11px 12px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;color:#1a1405;background:linear-gradient(180deg,#ffd75a,#f2bf2a);box-shadow:0 6px 16px rgba(242,191,42,.28),inset 0 1px 0 #fff6;transition:transform .15s,box-shadow .15s}
 .hh-btn:active{transform:scale(.97)}
-.hh-btn.alt{background:#ffffff12;color:#fff6d8;border:1px solid #ffffff2a;box-shadow:none;font-size:14px;padding:10px 12px;gap:7px}
-.hh-btn svg{width:26px;height:26px;flex:none}
-.hh-btn.alt svg{width:20px;height:20px;flex:none}
+.hh-btn.alt{background:#ffffff12;color:#fff6d8;border:1px solid #ffffff2a;box-shadow:none}
+.hh-btn svg{width:18px;height:18px}
 .hwide{position:relative;display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border-radius:22px;border:1px solid rgba(var(--a),.4);cursor:pointer;font:inherit;color:var(--ink);text-align:right;
   background:linear-gradient(135deg,rgba(var(--a),.2),rgba(var(--a),.05) 60%),var(--panel);box-shadow:0 8px 22px rgba(0,0,0,.22);transition:transform .15s,box-shadow .2s}
 .hwide:active{transform:scale(.985)}
@@ -294,6 +293,7 @@ html[data-theme="light"] .hico{background:none;border:0;box-shadow:none}
 @keyframes hup{to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.hanim{animation:none;opacity:1;transform:none}.htile,.hwide,.hh-btn,.hchip{transition:none}}
 
+/* الوضع الفاتح: بطاقات الرئيسية بدرجات الذهبي الدافئ الموحّدة (الأيقونات نفسها لا تتغير) */
 html[data-theme="light"] .tA,html[data-theme="light"] .tS,html[data-theme="light"] .tF,html[data-theme="light"] .tB,html[data-theme="light"] .tZ,html[data-theme="light"] .tC,html[data-theme="light"] .tV,html[data-theme="light"] .tN,html[data-theme="light"] .tK{--a:226,172,28;--ad:138,93,0}
 html[data-theme="light"] .htile{background:linear-gradient(165deg,#fff3c9,#fffaf0 65%);border-color:#ecd48a;box-shadow:0 6px 16px rgba(138,93,0,.10)}
 html[data-theme="light"] .hwide{background:linear-gradient(135deg,#ffe9ad,#fff7e0 70%);border-color:#e2bd55;box-shadow:0 6px 16px rgba(138,93,0,.12)}
@@ -385,7 +385,6 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 #dmTheme[aria-checked="true"] .tsw{background:var(--gold)}
 #dmTheme[aria-checked="true"] .tsw::after{background:#fff;transform:translateX(-18px)}
 #dmTheme:focus-visible{outline:2px solid var(--gold)}
-#dmPriv[hidden]{display:none!important}
 .dplink{display:block;text-align:center;margin-top:10px;font-size:13px;color:var(--muted)}
 
 .flagIc{display:inline-flex;align-items:center;justify-content:center;width:20px;height:14px;border-radius:3px;overflow:hidden;flex:0 0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.16);vertical-align:middle}
@@ -439,6 +438,7 @@ body.hasAd{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 body.hasAd .back-toast{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 78px)}
 button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:active{transform:scale(.985)}
 .drawer,.dov,.back-toast,#tabbar button{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+
 </style>
 </head>
 <body>
@@ -469,16 +469,19 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
 
     <div class="err" id="err"></div>
 
+    <!-- هيدر الذهب الثابت -->
     <div id="sh-gold" class="hide">
       <div class="status" style="margin-top:0"><span></span><span id="upd"></span></div>
       <h2 id="gTitle">متوسط أسعار الذهب الاسترشادي المصري</h2>
     </div>
 
+    <!-- هيدر الفضة الثابت -->
     <div id="sh-silver" class="hide">
       <div class="status" style="margin-top:0"><span></span><span id="supd"></span></div>
       <h2 id="sTitle">متوسط أسعار الفضة الاسترشادي المصري</h2>
     </div>
 
+    <!-- هيدر العملات الثابت -->
     <div id="sh-fx" class="hide">
       <div class="status" style="margin-top:0"><span></span><span id="fxNote"></span></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 2px 6px">
@@ -497,6 +500,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
       <div class="thead fx-grid"><span>البنك</span><span class="num"></span><span class="num">شراء</span><span class="num">بيع</span></div>
     </div>
 
+    <!-- هيدر حاسبة الزكاة الثابت -->
     <div id="sh-zakat" class="hide">
       <h2>حاسبة الزكاة</h2>
       <div class="seg" id="zTab" style="margin-bottom:6px">
@@ -506,11 +510,13 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
       <div class="zstate no" id="zState">أضف وزن ما تملكه لحساب الزكاة</div>
     </div>
 
+    <!-- هيدر مدخراتي الثابت -->
     <div id="sh-savings" class="hide">
       <h2>مدخراتي</h2>
       <div class="zstate no" id="savState">أضف مدخراتك لعرض الإجمالي والزكاة</div>
     </div>
 
+    <!-- هيدر حاسبة الذهب والعملات الثابت -->
     <div id="sh-calc" class="hide">
       <h2>حاسبة الذهب والعملات</h2>
       <div class="seg" id="calcMode" style="margin-bottom:6px">
@@ -519,24 +525,29 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
       </div>
     </div>
 
+    <!-- هيدر الأيام الماضية -->
     <div id="sh-hist" class="hide">
       <h2>أسعار الأيام الماضية</h2>
       <div class="seg" id="hMetal" style="margin-bottom:6px"><button data-m="gold" class="on">الذهب</button><button data-m="silver">الفضة</button></div>
     </div>
 
+    <!-- هيدر المؤشر -->
     <div id="sh-index" class="hide">
       <h2>مؤشر الأسعار</h2>
       <div class="seg" id="iMetal" style="margin-bottom:6px"><button data-m="gold" class="on">الذهب</button><button data-m="silver">الفضة</button></div>
     </div>
 
+    <!-- هيدر السبائك والجنيه الثابت -->
     <div id="sh-bars" class="hide">
       <h2>سبائك وجنيهات الشركات</h2>
     </div>
 
+    <!-- هيدر الأخبار الثابت -->
     <div id="sh-news" class="hide">
       <h2>آخر الأخبار</h2>
     </div>
 
+    <!-- هيدر الشارت المباشر الثابت -->
     <div id="sh-live" class="hide">
       <div class="chead">
         <h2 id="liveTitle">ذهب مباشر</h2>
@@ -544,6 +555,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
       </div>
     </div>
 
+    <!-- هيدر تواصل معنا الثابت -->
     <div id="sh-contact" class="hide">
       <h2>تواصل معنا</h2>
     </div>
@@ -551,6 +563,8 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
 
   <div class="adslot" id="adTop" hidden></div>
 
+  <!-- الذهب -->
+  <!-- الصفحة الرئيسية -->
   <section id="p-home">
     <div class="hhero hanim">
       <div class="hh-top">
@@ -558,9 +572,9 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
         <div><h1>أسعار الذهب والفضة <span style="display:block;font-size:15px;color:var(--gold);font-weight:700;margin-top:2px">لحظة بلحظة</span></h1><p>كل ما تحتاجه في مكان واحد</p></div>
       </div>
       <div class="hh-cta" id="hhCta">
-        <button class="hh-btn" type="button" data-go="gold" style="flex:1 1 100%"><svg viewBox="0 0 48 48" width="26" height="26" fill="none" stroke="#1a1405" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 22l3-7h14l3 7z" fill="#1a1405" fill-opacity=".25"/><path d="M4 36l3.5-8h15l3.5 8z" fill="#1a1405" fill-opacity=".25"/><path d="M22 36l3.5-8h15l3.5 8z" fill="#1a1405" fill-opacity=".25"/><path d="M19 18.5h10" opacity=".65"/></svg><span>أسعار الذهب الآن</span></button>
-        <button class="hh-btn alt" type="button" id="hhYt" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="2" y="4.5" width="20" height="15" rx="4" fill="#FF0000"/><polygon points="10,8.5 16,12 10,15.5" fill="#FFFFFF"/></svg><span>يوتيوب</span></button>
-        <button class="hh-btn alt" type="button" id="hhFb" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="2" y="2" width="20" height="20" rx="5" fill="#1877F2"/><path d="M15.2 12.6l.4-2.6h-2.5V8.3c0-.7.4-1.4 1.5-1.4h1.1V4.7s-1-.2-2-.2c-2 0-3.3 1.2-3.3 3.4V10H8.2v2.6h2.2V19h2.7v-6.4h2.1z" fill="#FFFFFF"/></svg><span>فيسبوك</span></button>
+        <button class="hh-btn" type="button" data-go="gold" style="flex:1 1 100%"><svg viewBox="0 0 48 48" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 22l3-7h14l3 7z" fill="currentColor" fill-opacity=".28"/><path d="M4 36l3.5-8h15l3.5 8z" fill="currentColor" fill-opacity=".28"/><path d="M22 36l3.5-8h15l3.5 8z" fill="currentColor" fill-opacity=".28"/><path d="M19 18.5h10" opacity=".6"/></svg>أسعار الذهب الآن</button>
+        <button class="hh-btn alt" type="button" id="hhYt" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#F2BF2A" stroke-width="1.8"/><polygon points="10,8.2 16,12 10,15.8" fill="#F2BF2A"/></svg>يوتيوب</button>
+        <button class="hh-btn alt" type="button" id="hhFb" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#F2BF2A" stroke-width="1.8"/><circle cx="9" cy="10" r="2.2" fill="#F2BF2A"/><circle cx="15.2" cy="10.6" r="1.8" fill="#F2BF2A"/><path d="M5.2 17c.4-2.4 1.9-3.6 3.8-3.6s3.4 1.2 3.8 3.6zM13 17c.3-1.6 1.2-2.5 2.4-2.5s2.1.9 2.4 2.5z" fill="#F2BF2A"/></svg>فيسبوك</button>
       </div>
     </div>
 
@@ -758,7 +772,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
       <button class="hchip" type="button" data-go="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>أسعار الأيام الماضية</button>
       <button class="hchip" type="button" data-go="index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>مؤشر الذهب والفضة</button>
     </div>
-    <div class="hfoot">الأسعار استرشادية وللمعلومات فقط وليست نصيحة استثمارية أو فتوى.<br><a href="privacy.html" style="color:var(--muted);text-decoration:underline;opacity:.85">سياسة الخصوصية</a></div>
+    <div class="hfoot">الأسعار استرشادية وللمعلومات فقط وليست نصيحة استثمارية أو فتوى.<br><span style="opacity:.8">مصادر الأسعار العالمية: <a href="https://twelvedata.com" target="_blank" rel="noopener" style="color:var(--muted)">Twelve Data</a> · gold-api.com</span><br><a href="privacy.html" style="color:var(--muted);text-decoration:underline;opacity:.85">سياسة الخصوصية</a></div>
   </section>
 
   <section id="p-gold" class="hide">
@@ -776,6 +790,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     </div>
   </section>
 
+  <!-- الفضة -->
   <section id="p-silver" class="hide">
     <div class="hero" id="sHero"><div class="h1"><span id="sHeroLbl">عيار ٩٩٩ · سعر البيع للجرام</span><span id="sHeroChg"></span></div><div class="hbig" id="sHeroVal">—</div><div class="hsub" id="sHeroSub"></div><div id="sHeroSpark"></div></div>
     <div class="thead"><span>العيار</span><span class="num">شراء</span><span class="num">بيع</span></div>
@@ -791,6 +806,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     </div>
   </section>
 
+  <!-- العملات (أسعار البنوك) -->
   <section id="p-fx" class="hide">
     <div id="fxRows"></div>
     <div class="wsec" id="fxLiveSec">
@@ -798,6 +814,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     </div>
   </section>
 
+  <!-- حاسبة الزكاة -->
   <section id="p-zakat" class="hide" style="padding-bottom:84px">
     <div id="zGoldBox">
       <div class="panel">
@@ -846,6 +863,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     </div>
   </section>
 
+  <!-- مدخراتي -->
   <section id="p-savings" class="hide" style="padding-bottom:84px">
     <div class="panel">
       <div class="lbl" style="margin-top:0">ذهب (جرام)</div>
@@ -887,6 +905,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     </div>
   </section>
 
+  <!-- حاسبة الذهب والعملات -->
   <section id="p-calc" class="hide" style="padding-bottom:84px">
     <div id="calcMetalBox" class="panel">
       <div class="lbl" style="margin-top:0">المعدن والعيار</div>
@@ -932,12 +951,14 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     </div>
   </section>
 
+  <!-- الأيام الماضية -->
   <section id="p-hist" class="hide" style="padding-bottom:84px">
     <div class="seg" id="hRange"><button data-r="7">٧ أيام</button><button data-r="14">١٤ يوم</button><button data-r="30">٣٠ يوم</button><button data-r="90">٩٠ يوم</button></div>
     <div id="hList"></div>
     <div class="hnote" id="hNote"></div>
   </section>
 
+  <!-- المؤشر -->
   <section id="p-index" class="hide" style="padding-bottom:84px">
     <div class="seg" id="iUnit"><button data-u="oz">الأونصة بالدولار</button><button data-u="g" id="iUnitG">الجرام</button></div>
     <div class="seg" id="iRange"><button data-r="7">٧ أيام</button><button data-r="30">شهر</button><button data-r="180">٦ أشهر</button><button data-r="365">سنة</button></div>
@@ -949,6 +970,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     <div class="hnote" id="iNote"></div>
   </section>
 
+  <!-- السبائك والجنيه -->
   <section id="p-bars" class="hide" style="padding-bottom:84px">
     <div class="seg" id="bKind"><button data-k="bars" class="on">سبائك الشركات (عيار ٢٤)</button><button data-k="coins">جنيهات الشركات (عيار ٢١)</button></div>
     <div class="panel">
@@ -963,17 +985,20 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     <div class="hnote" id="bNote"></div>
   </section>
 
+  <!-- الأخبار (صفحة منفصلة، بتفتح من القائمة ☰) -->
   <section id="p-news" class="hide">
     <div id="newsList"></div>
     <div class="zwarn">المحتوى للمعلومات والتحليل فقط وليس نصيحة استثمارية أو دعوة للشراء أو البيع. القرار قرارك وعلى مسؤوليتك.</div>
   </section>
 
+  <!-- صفحة الشارت المباشر المنفصلة (ذهب / فضة / دولار) -->
   <section id="p-live" class="hide">
     <div class="chartbox" id="liveChartBox"><div class="cnote" style="padding:20px">جاري تحميل الشارت المباشر…</div></div>
     <div class="tvcopy"><a id="liveTvLink" href="https://www.tradingview.com/symbols/XAUUSD/" rel="noopener nofollow" target="_blank">شارت XAUUSD من TradingView</a></div>
     <div class="zwarn" id="liveNote">الشارت للعرض فقط ومصدره TradingView، وقد يختلف لحظيًا عن الأسعار المحلية أو البنكية. وليس نصيحة استثمارية.</div>
   </section>
 
+  <!-- تواصل معنا (صفحة منفصلة) -->
   <section id="p-contact" class="hide">
     <div class="panel">
       <form class="cform" id="cForm" novalidate>
@@ -986,8 +1011,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
         <div class="cnote">رسالتك بتوصل لإدارة التطبيق مباشرة. لا تكتب فيها بيانات حساسة.</div>
       </form>
     </div>
-  </section>
-</div>
+  </section></div>
 
 <nav id="tabbar" aria-label="التنقل الرئيسي"><div class="tb">
   <button type="button" data-tab="home"><svg viewBox="0 0 32 32" fill="none"><defs><linearGradient id="tbHm" x1="6" y1="5" x2="26" y2="27" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFE57F"/><stop offset="55%" stop-color="#F2BF2A"/><stop offset="100%" stop-color="#9A6204"/></linearGradient></defs><ellipse cx="16" cy="28.5" rx="10" ry="2" fill="#000" fill-opacity=".22"/><path d="M5 14.5 16 5.5l11 9v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-11z" fill="url(#tbHm)" stroke="#7A5406" stroke-width="1"/><rect x="13" y="18" width="6" height="8.5" rx="1.2" fill="#7A5406"/></svg><span>الرئيسية</span></button>
@@ -1018,8 +1042,8 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
   <button class="dlink dbtn" id="dmContact" type="button"><svg viewBox="0 0 32 32" fill="none"><linearGradient id="drCt" x1="5" y1="6" x2="27" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#0369A1"/></linearGradient><path d="M6 8a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-8l-5 4v-4H9a3 3 0 0 1-3-3V8z" fill="url(#drCt)"/><circle cx="12" cy="13.5" r="1.5" fill="#fff"/><circle cx="16" cy="13.5" r="1.5" fill="#fff"/><circle cx="20" cy="13.5" r="1.5" fill="#fff"/></svg><span>تواصل معنا</span></button>
   <div style="padding-top:6px">
     <div style="font-weight:800;font-size:17px;margin:6px 2px 10px">تابعنا</div>
-    <a class="dlink" id="dfb" href="#" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="2" y="2" width="20" height="20" rx="5" fill="#1877F2"/><path d="M15.2 12.6l.4-2.6h-2.5V8.3c0-.7.4-1.4 1.5-1.4h1.1V4.7s-1-.2-2-.2c-2 0-3.3 1.2-3.3 3.4V10H8.2v2.6h2.2V19h2.7v-6.4h2.1z" fill="#FFFFFF"/></svg><span>فيسبوك</span></a>
-    <a class="dlink" id="dyt" href="#" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="2" y="4.5" width="20" height="15" rx="4" fill="#FF0000"/><polygon points="10,8.5 16,12 10,15.5" fill="#FFFFFF"/></svg><span>يوتيوب</span></a>
+    <a class="dlink" id="dfb" href="#" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#F2BF2A" stroke-width="1.8"/><circle cx="9" cy="10" r="2.2" fill="#F2BF2A"/><circle cx="15.2" cy="10.6" r="1.8" fill="#F2BF2A"/><path d="M5.2 17c.4-2.4 1.9-3.6 3.8-3.6s3.4 1.2 3.8 3.6zM13 17c.3-1.6 1.2-2.5 2.4-2.5s2.1.9 2.4 2.5z" fill="#F2BF2A"/></svg><span>فيسبوك</span></a>
+    <a class="dlink" id="dyt" href="#" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#F2BF2A" stroke-width="1.8"/><polygon points="10,8.2 16,12 10,15.8" fill="#F2BF2A"/></svg><span>يوتيوب</span></a>
   </div>
   <button class="dplink" id="dmPriv" type="button" hidden style="background:none;border:0;cursor:pointer;font:inherit">إعدادات الخصوصية والإعلانات</button>
   <a class="dplink" href="privacy.html">سياسة الخصوصية</a>
@@ -1031,6 +1055,8 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
   var OZ = 31.1035;
   var CFG = {defaultCurrency:'EGP',goldSellPremiumPct:0,goldSpreadPct:0.86,silverSellPremiumPct:0,silverSpreadPct:3.8,barFeePerGram:0,manual:{},refreshSeconds:300,liveWidgets:{gold:true,silver:true,fx:true}};
   var S = {cur:'EGP',tab:'gold',metal:'gold',kind:'bar',weight:1,xau:null,xag:null,rates:null,ratesAt:0,at:0,silverAt:0,live:false};
+  var GOLD_BARS=[1,2.5,5,10,20,31.1,50,100,116.65,250,500,1000];
+  var SILVER_BARS=[1,5,10,15.55,31.1,50,100,250,500,1000];
   var $=function(i){return document.getElementById(i)};
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   var CUR_LABEL={EGP:'جنيه',SAR:'ريال',AED:'درهم',USD:'دولار'};
@@ -1133,7 +1159,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
         });
       }
       var u=mp(M,'usdEgp'),pUsd;
-      if(u){
+      if(u){   // نستخدم آخر سعر معروف حتى لو آخر محاولة تحديث فشلت (زي الذهب)
         S.rates={EGP:u.price,SAR:3.75,AED:AED_PEG};
         S.ratesAt=Date.parse(u.at||u.checked)||ghUpdatedAt||Date.now();
         pUsd=Promise.resolve();
@@ -1401,6 +1427,12 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     if(!p)return '';
     return '<span class="ts-val"><span class="ts-dt">'+esc(p.date)+'</span>'+(p.time?'<span class="ts-sep">·</span><span class="ts-tm">'+esc(p.time)+'</span>':'')+'</span>';
   }
+  function fmtStamp(ts,sourceTz){
+    var ms=parseSourceTimestamp(ts,sourceTz);
+    if(!ms)return '';
+    var dt=new Date(ms);if(isNaN(dt.getTime()))return '';
+    return formatInTz(dt,countryTimeZone());
+  }
   function renderStatus(){
     var up=$('upd'),sup=$('supd');
     var sTs=S.silverAt||S.at;
@@ -1481,16 +1513,11 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     ls('tab',t==='live'?(LIVE_RETURN[LIVE_STATE.kind]||'gold'):t);
     if(!fromPop){
       try{
-        if(t==='live'&&prevTab!=='live'){history.pushState({dahabiTab:'live',liveKind:LIVE_STATE.kind,returnTab:LIVE_RETURN[LIVE_STATE.kind]||'gold'},'','#live')}
+        if(t==='live'&&prevTab!=='live'){history.pushState({dahabiTab:'live',liveKind:LIVE_STATE.kind},'','#live')}
         else{history.replaceState({dahabiTab:t},'','#'+t)}
       }catch(e){}
     }
   }
-  window.DahabiNav={
-    setTab:setTab,
-    getLiveReturnTab:function(){return LIVE_RETURN[LIVE_STATE.kind]||'gold';},
-    isLive:function(){return S.tab==='live';}
-  };
   function saveUi(){ls('ui',{m:S.metal,k:S.kind,w:S.weight,f:FX.cur})}
   function renderCurDropdown(){
     var menu=$('curMenu'),val=$('curBtnVal');
@@ -1648,11 +1675,13 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
       function bankIconHtml(key){
         var kl=String(key||'').toLowerCase();
         var T,G;
+        // ثلاثية الأبعاد: وجه متدرّج + سُمك سفلي + لمعة علوية + رمز بظل. الرموز عامة (هرم/منارة/أعمدة/قبة/عملات) وليست شعارات البنوك.
         if(kl.indexOf('banquemisr')>=0||kl.indexOf('misr')>=0||kl.indexOf('مصر')>=0&&kl.indexOf('اهلي')<0&&kl.indexOf('الأهلي')<0){T=['#EF4B5F','#B3162B','#6E0A18'];G='pyr'}
         else if(kl.indexOf('alex')>=0||kl.indexOf('الإسكندرية')>=0||kl.indexOf('اسكندرية')>=0){T=['#4C8DFF','#1D4ED8','#10286E'];G='lh'}
         else if(kl.indexOf('nbe')>=0||kl.indexOf('الأهلي المصري')>=0||kl.indexOf('اهلي مصر')>=0||kl.indexOf('ahly')>=0){T=['#34D399','#0F9D58','#064E2F'];G='col'}
         else if(kl.indexOf('cbe')>=0||kl.indexOf('المركزي')>=0){T=['#FBBF24','#D97706','#7A3B07'];G='dome'}
         else{
+          // بنوك أخرى: لون ورمز ثابتان لكل بنك (يُشتقّان من مفتاحه) عشان ما تتشابهش الأيقونات
           var PAL=[['#5EC8F5','#0A84C6','#064A73'],['#A78BFA','#6D28D9','#3B1580'],['#F472B6','#BE185D','#6B0F35'],['#2DD4BF','#0F766E','#073F3B'],['#FB923C','#C2410C','#6B2206'],['#94A3B8','#475569','#1E293B']];
           var GL=['coin','col','dome','lh','pyr'];
           var h=0,ks=String(key||kl);for(var q=0;q<ks.length;q++)h=(h*31+ks.charCodeAt(q))>>>0;
@@ -1678,6 +1707,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
           '<rect x="3.6" y="2.6" width="32.8" height="31.8" rx="9" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>'+
           '<g transform="translate(0 1.6)">'+gl('#000',true)+'</g>'+
           '<g>'+gl('url(#'+id+'g)',false)+'</g></svg>';
+        // شعار مخصّص من الإعدادات (bankLogos) لو موجود وسليم، وإلا تبقى الأيقونة 3D
         var lg=CFG.bankLogos&&(CFG.bankLogos[String(key||'').toLowerCase()]||CFG.bankLogos[key]);
         if(typeof lg==='string'&&(/^https:\/\/[^\s"'<>]+$/i.test(lg)||/^(?!.*\.\.)[\w\-\/]+\.(png|jpg|jpeg|webp|svg)$/i.test(lg))){
           return '<span class="bkIc" aria-hidden="true"><img class="bkLogo" src="'+esc(lg)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'inline-flex\'"><span style="display:none;width:36px;height:36px">'+svg+'</span></span>';
@@ -1842,7 +1872,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
   })();
 
   var SAV=ls('sav')||{gk:'21',gw:'',sk:'999',sw:'',cash:'',cc:'EGP'};
-  if(!SAV.cc)SAV.cc='EGP';
+  if(!SAV.cc)SAV.cc='EGP';   // بيانات قديمة محفوظة قبل إضافة عملة الرصيد
   function saveSav(){
     SAV={
       gk:$('savGoldK')?$('savGoldK').value:'21',
@@ -1862,6 +1892,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     if($('savCash'))$('savCash').value=SAV.cash||'';
     if($('savCashCur'))$('savCashCur').value=SAV.cc||'EGP';
   }
+  // عدد وحدات كل عملة مقابل دولار واحد (الريال والدرهم مربوطين بالدولار، فمايحتاجوش سعر الجنيه)
   function perUsd(c){
     if(c==='USD')return 1;
     if(c==='SAR')return 3.75;
@@ -1883,7 +1914,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
     var cashIn=zParse($('savCash')?$('savCash').value:SAV.cash);
     var cashCur=$('savCashCur')?$('savCashCur').value:(SAV.cc||'EGP');
     var cashC=cashIn>0?convCur(cashIn,cashCur,S.cur):0;
-    var gSell=gold24Buy(),sSell=silverBuy(),gBuy=gold24Buy();
+    var gSell=gold24Buy(),sSell=silverBuy(),gBuy=gold24Buy();   // نقيّم بسعر الشراء = ما ستستلمه لو بعت
     var missing=[];
     if(gw>0&&gSell===null)missing.push('الذهب');
     if(sw>0&&sSell===null)missing.push('الفضة');
@@ -1933,6 +1964,20 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
       sel.value=['999','925','800'].indexOf(prev)>=0?prev:'999';
     }
   }
+  function unitRateInDisplayCur(code){
+    return convCur(1,code,S.cur);
+    var usdEgp=(S.rates&&S.rates.EGP)||((CFG.manual&&CFG.manual.usdRate)||null);
+    var dispFx=fx();
+    var egpPerUnit=null;
+    if(code==='EGP')egpPerUnit=1;
+    else if(code==='USD')egpPerUnit=usdEgp;
+    else if(code==='SAR'&&usdEgp)egpPerUnit=usdEgp/3.75;
+    else if(code==='AED'&&usdEgp)egpPerUnit=usdEgp/AED_PEG;
+    if(!egpPerUnit||!dispFx)return null;
+    if(S.cur==='EGP')return egpPerUnit;
+    if(S.cur==='USD')return egpPerUnit/usdEgp;
+    return egpPerUnit/(usdEgp/dispFx);
+  }
   function renderCalc(){
     var u=CUR_LABEL[S.cur];
     setActive($('calcMode'),'data-cm',CALC_MODE);
@@ -1942,7 +1987,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
       var m=$('cmMetal')?$('cmMetal').value:'gold';
       var k=parseFloat($('cmKarat')?$('cmKarat').value:(m==='gold'?'21':'999'))||(m==='gold'?21:999);
       var un=$('cmUnit')?$('cmUnit').value:'g';
-      if(m==='silver'&&un==='pound'){un='g';$('cmUnit').value='g'}
+      if(m==='silver'&&un==='pound'){un='g';$('cmUnit').value='g'}   // جنيه الذهب للذهب فقط
       var w=zParse($('cmGrams')?$('cmGrams').value:'')*(un==='pound'?8:(un==='oz'?OZ:1));
       var sellUnit=(m==='gold')?gold24Sell():silverSell();
       var buyUnit=(m==='gold')?gold24Buy():silverBuy();
@@ -1959,7 +2004,7 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
       var toLbl=CUR_LABEL[toCode];
       var convTo=convCur(amt,fromCode,toCode);
       var conv=convCur(amt,fromCode,S.cur);
-      var g24s=gold24Buy();
+      var g24s=gold24Buy();   // كم جرام ذهب ٢٤ يعادل المبلغ (بسعر الشراء)
       var eqGold=(conv!==null&&g24s>0)?(conv/g24s):null;
       if($('cfRes'))$('cfRes').innerHTML=
         '<div class="card"><div class="l">القيمة ('+toLbl+')</div><div class="v">'+fmt(convTo,2)+' '+toLbl+'</div></div>'+
@@ -2198,476 +2243,596 @@ button:active,.cdd-btn:active,.cdd-opt:active,.dlink:active,.trow[data-karat]:ac
           f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
           f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.title='فيديو';w.appendChild(f);
         }else if(v){
-          var vd=mk('video','nvmp4');vd.src=v.src;vd.controls=true;vd.playsInline=true;vd.preload='metadata';
+          var vd=mk('video','nvmp4');vd.src=v.src;vd.controls=true;vd.preload='metadata';
         }else{
-          var a=mk('a','nvlink');a.href=m[1];a.target='_blank';a.rel='noopener noreferrer';a.textContent='مشاهدة الفيديو';
+          var a=mk('a','nvlink');a.href=m[1];a.target='_blank';a.rel='noopener noreferrer';a.textContent='شاهد الفيديو';
         }
         i++;continue;
       }
       if(RL.test(L)){
         var ul=mk('ul');
-        while(i<lines.length&&RL.test(lines[i])){richInline(lines[i].replace(RL,''),document.createElement('li'));ul.appendChild(ul.lastChild);i++}
+        while(i<lines.length&&RL.test(lines[i])){richInline(lines[i].replace(RL,''),ul.appendChild(document.createElement('li')));i++}
         continue;
       }
       if(RQ.test(L)){
-        var bq=mk('blockquote'),qs=[];
-        while(i<lines.length&&RQ.test(lines[i])){qs.push(lines[i].replace(RQ,''));i++}
-        richInline(qs.join('\n'),bq);continue;
+        var q=[];while(i<lines.length&&RQ.test(lines[i])){q.push(lines[i].replace(RQ,''));i++}
+        richInline(q.join('\n'),mk('blockquote'));continue;
       }
-      var ps=[];
-      while(i<lines.length&&!isBlock(lines[i])){ps.push(lines[i]);i++}
+      var ps=[];while(i<lines.length&&!isBlock(lines[i])){ps.push(lines[i]);i++}
       richInline(ps.join('\n'),mk('p'));
     }
   }
+  var CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   function renderNews(){
-    var box=$('newsList');if(!box)return;
-    if(!NEWS.items){box.innerHTML='<div class="nempty">جاري التحميل…</div>';return}
-    if(!NEWS.items.length){box.innerHTML='<div class="nempty">مفيش أخبار حاليًا</div>';return}
-    box.textContent='';
-    NEWS.items.forEach(function(it){
-      var d=document.createElement('details');d.className='news';
-      var s=document.createElement('summary');
-      var ch=document.createElement('span');ch.className='nchev';ch.setAttribute('aria-hidden','true');
-      ch.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
-      var t=document.createElement('span');t.className='nt';t.textContent=it.title||'';
-      var tm=document.createElement('span');tm.className='ntime';tm.textContent=newsDT(it.at);
-      s.appendChild(ch);s.appendChild(t);s.appendChild(tm);
-      var b=document.createElement('div');b.className='nb';
-      richRender(it.body||'',b);
-      if(it.url&&/^https?:\/\//i.test(it.url)){var a=document.createElement('a');a.href=it.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='المصدر / متابعة';b.appendChild(a)}
-      var cl=document.createElement('button');cl.type='button';cl.className='nclose';cl.textContent='إغلاق ↑';
-      cl.addEventListener('click',function(){d.open=false;d.scrollIntoView({behavior:'smooth',block:'nearest'})});
-      b.appendChild(cl);
-      d.appendChild(s);d.appendChild(b);
-      d.addEventListener('toggle',function(){if(d.open)ls('newsSeen',Math.max(ls('newsSeen')||0,Date.parse(it.at)||0))});
-      box.appendChild(d);
+    var box=$('newsList');box.innerHTML='';
+    var it=NEWS.items;
+    if(!it){var l=document.createElement('div');l.className='cnote';l.textContent='جاري التحميل…';box.appendChild(l);return}
+    if(!it.length){var e=document.createElement('div');e.className='cnote';e.textContent='مفيش أخبار لسه. تابعنا قريبًا.';box.appendChild(e);return}
+    it.forEach(function(n,i){
+      var c=document.createElement('details');c.className='news';if(i===0)c.open=true;
+      var h=document.createElement('summary');
+      var ch=document.createElement('span');ch.className='nchev';ch.setAttribute('aria-hidden','true');ch.innerHTML=CHEV;h.appendChild(ch);
+      var t=document.createElement('span');t.className='nt';t.textContent=String(n.title||'(بدون عنوان)');h.appendChild(t);
+      var d=document.createElement('span');d.className='ntime';d.textContent=newsDT(n.date);h.appendChild(d);
+      c.appendChild(h);
+      if(n.text){var b=document.createElement('div');b.className='nb';richRender(n.text,b);c.appendChild(b)}
+      if(n.link&&/^https?:\/\//i.test(String(n.link))){
+        var a=document.createElement('a');a.href=String(n.link);a.target='_blank';a.rel='noopener noreferrer';a.textContent='شاهد التفاصيل';c.appendChild(a);
+      }
+      var x=document.createElement('button');x.type='button';x.className='nclose';x.textContent='إغلاق الخبر ✕';
+      x.addEventListener('click',function(){c.open=false;if(h.scrollIntoView)h.scrollIntoView({block:'nearest',behavior:'smooth'})});
+      c.appendChild(x);
+      box.appendChild(c);
     });
   }
-  function newsLatest(){return NEWS.items&&NEWS.items.length?Math.max.apply(null,NEWS.items.map(function(x){return Date.parse(x.at)||0})):0}
+  function newsLatest(){var it=NEWS.items;return(it&&it.length)?String(it[0].id||it[0].date||''):''}
   function updDot(){
-    var latest=newsLatest(),seen=ls('newsSeen')||0;
-    var on=!NEWS.view&&latest>seen;
-    $('newsDot').classList.toggle('on',on);
-    $('menuDot').classList.toggle('on',on);
-    var hd=$('hNewsDot');if(hd)hd.classList.toggle('on',on);
+    var l=newsLatest(),on=!!l&&l!==String(ls('newsSeen')||'');
+    $('menuDot').classList.toggle('on',on);$('newsDot').classList.toggle('on',on);
+    if($('hNewsDot'))$('hNewsDot').classList.toggle('on',on);
   }
   function loadNews(){
-    getData('news.json').then(function(d){
-      NEWS.items=Array.isArray(d)?d:(d&&Array.isArray(d.items)?d.items:[]);
-      renderNews();updDot();
-    },function(){if(!NEWS.items){NEWS.items=[];renderNews()}});
+    if(NEWS.items===null){var old=ls('news');if(Array.isArray(old))NEWS.items=old}
+    renderNews();updDot();
+    return getData('news.json').then(function(d){
+      NEWS.items=(d&&Array.isArray(d.items))?d.items.slice(0,30):[];
+      ls('news',NEWS.items);renderNews();updDot();
+      if(NEWS.view){ls('newsSeen',newsLatest());updDot()}
+    },function(){if(NEWS.items===null)NEWS.items=[];renderNews();updDot()});
   }
-
-  function openDrawer(){$('drawer').classList.add('on');$('drawer').setAttribute('aria-hidden','false');$('dOv').classList.add('on');$('menuBtn').setAttribute('aria-expanded','true')}
-  function closeDrawer(){var d=$('drawer');d.classList.remove('drag');d.style.transform='';d.classList.remove('on');d.setAttribute('aria-hidden','true');var o=$('dOv');o.classList.remove('drag');o.style.opacity='';o.classList.remove('on');$('menuBtn').setAttribute('aria-expanded','false')}
-  $('menuBtn').addEventListener('click',openDrawer);
+  function openDrawer(){
+    $('drawer').classList.add('on');$('dOv').classList.add('on');
+    $('drawer').setAttribute('aria-hidden','false');$('menuBtn').setAttribute('aria-expanded','true');
+    document.body.style.overflow='hidden';
+    loadNews();
+  }
+  function closeDrawer(){
+    $('drawer').classList.remove('on');$('dOv').classList.remove('on');
+    $('drawer').setAttribute('aria-hidden','true');$('menuBtn').setAttribute('aria-expanded','false');
+    document.body.style.overflow='';
+  }
+  $('menuBtn').addEventListener('click',function(){$('drawer').classList.contains('on')?closeDrawer():openDrawer()});
   $('dClose').addEventListener('click',closeDrawer);
-  $('dOv').addEventListener('click',closeDrawer);
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer()});
-  (function(){
-    var d=$('drawer'),ov=$('dOv'),sx=0,sy=0,dx=0,dragging=false,locked=false;
-    function w(){return d.getBoundingClientRect().width||320}
-    d.addEventListener('touchstart',function(e){if(!d.classList.contains('on')||e.touches.length!==1)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;dragging=true;locked=false},{passive:true});
-    d.addEventListener('touchmove',function(e){
-      if(!dragging)return;var cx=e.touches[0].clientX-sx,cy=e.touches[0].clientY-sy;
-      if(!locked){if(Math.abs(cx)<8&&Math.abs(cy)<8)return;if(Math.abs(cy)>Math.abs(cx)){dragging=false;return}locked=true;d.classList.add('drag');ov.classList.add('drag')}
-      dx=Math.max(0,cx);d.style.transform='translateX('+dx+'px)';ov.style.opacity=String(Math.max(0,1-dx/w())*0.6);
-    },{passive:true});
-    function end(){if(!dragging)return;dragging=false;if(!locked)return;d.classList.remove('drag');ov.classList.remove('drag');if(dx>w()*0.35){d.style.transform='';ov.style.opacity='';closeDrawer()}else{d.style.transform='';ov.style.opacity=''}}
-    d.addEventListener('touchend',end);d.addEventListener('touchcancel',end);
-  })();
-  (function(){
-    var box=$('dNav');if(!box)return;
-    box.addEventListener('click',function(e){
-      var b=e.target.closest('[data-nav]');if(!b)return;
-      var t=b.getAttribute('data-nav');if(!t)return;
-      closeDrawer();setTab(t);
-    });
-  })();
+  if($('tabbar'))$('tabbar').addEventListener('click',function(e){
+    var b=e.target.closest('[data-tab]');if(!b)return;
+    var k=b.getAttribute('data-tab');
+    if(k==='more'){$('drawer').classList.contains('on')?closeDrawer():openDrawer();return}
+    closeDrawer();setTab(k);
+  });
+  if($('dNav'))$('dNav').addEventListener('click',function(e){
+    var b=e.target.closest('[data-nav]');
+    if(!b)return;
+    var target=b.getAttribute('data-nav');
+    closeDrawer();
+    setTab(target);
+  });
   $('dmNews').addEventListener('click',function(){closeDrawer();setTab('news')});
-  $('dmContact').addEventListener('click',function(){closeDrawer();setTab('contact')});
+  function returnFromLive(){if(S.tab==='live')setTab(LIVE_RETURN[LIVE_STATE.kind]||'gold')}
+  if($('liveBack'))$('liveBack').addEventListener('click',returnFromLive);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-live]'),function(btn){
+    btn.addEventListener('click',function(){
+      var k=btn.getAttribute('data-live');
+      if(!WIDGET_META[k]||!liveWidgetEnabled(k))return;
+      LIVE_STATE.kind=k;
+      setTab('live');
+    });
+  });
+  window.__homeSocial=homeSocial;
 
-  function applyTheme(light){
-    document.documentElement.setAttribute('data-theme',light?'light':'dark');
-    var m=$('metaTheme');if(m)m.setAttribute('content',light?'#f7f2e3':'#12100a');
-    var b=$('dmTheme');if(b)b.setAttribute('aria-checked',light?'true':'false');
-    if(S.tab==='live')renderLivePage(true);
+  // ===== الصفحة الرئيسية: فتح الأقسام وأزرار التواصل =====
+  if($('p-home'))$('p-home').addEventListener('click',function(e){
+    var b=e.target.closest('[data-go]');
+    if(b){setTab(b.getAttribute('data-go'));return}
+    var a=e.target.closest('#hhYt,#hhFb');
+    if(a){var link=$(a.id==='hhYt'?'dyt':'dfb');if(link&&link.style.display!=='none')link.click()}
+  });
+  function homeSocial(){
+    var y=$('dyt'),f=$('dfb');
+    if($('hhYt'))$('hhYt').style.display=(y&&y.style.display!=='none')?'':'none';
+    if($('hhFb'))$('hhFb').style.display=(f&&f.style.display!=='none')?'':'none';
   }
-  applyTheme(ls('theme')===true);
-  $('dmTheme').addEventListener('click',function(){
-    var next=!(ls('theme')===true);ls('theme',next);applyTheme(next);
+  homeSocial();
+  var navStack = [];
+  var backExitArmedAt = 0;
+  var toastTimer = null;
+
+  function showBackToast(msg){
+    var el = $('backToast');
+    if(!el){
+      el = document.createElement('div');
+      el.id = 'backToast';
+      el.className = 'back-toast';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2000);
+  }
+
+  function holdMs(){var m=Number(CFG&&CFG.resumeMinutes);return(isFinite(m)&&m>=0&&m<=1440?m:10)*60*1000}
+  var hDepth = 0; var leaving = false;
+  var HOME_HOLD_MS = 10 * 60 * 1000; // 10 دقائق للاحتفاظ بالصفحة عند الضغط على زر الدائرة / الخروج المؤقت
+
+  function persistCurrentPage(){
+    var activeTab = (S.tab === 'live') ? (LIVE_RETURN[LIVE_STATE.kind] || 'gold') : S.tab;
+    var now = Date.now();
+    try{ sessionStorage.setItem('dahabi_session_tab', activeTab); }catch(e){}
+    ls('tab', 'gold');
+    ls('dahabi_last_page', 'gold');
+    ls('dahabi_home_hold', { tab: activeTab, savedAt: now });
+  }
+
+  var _baseSetTab = setTab;
+  setTab = function(t, fromPop){
+    if(TABS.indexOf(t) < 0) t = 'gold';
+    var prevTab = S.tab;
+    _baseSetTab(t, fromPop);
+    persistCurrentPage();
+    if(!fromPop){
+      if(t === 'home'){ navStack = ['home']; }
+      else{
+        var ix = navStack.lastIndexOf(t);
+        if(ix >= 0){ navStack.length = ix + 1; }
+        else{ navStack.push(t); }
+      }
+      try{
+        history.pushState({ dahabiApp: true, tab: t, liveKind: LIVE_STATE.kind, depth: navStack.length }, '', '#' + t);
+        hDepth++;
+      }catch(e){}
+    }
+  };
+
+  function pushGuardState(){
+    try{
+      var curT = S.tab || 'home';
+      history.pushState({ dahabiApp: true, tab: curT, liveKind: LIVE_STATE.kind, depth: navStack.length }, '', '#' + curT);
+      hDepth++;
+    }catch(e){}
+  }
+
+  function executeAppBack(fromPopstate){
+    if($('drawer') && $('drawer').classList.contains('on')){
+      closeDrawer();
+      if(fromPopstate) pushGuardState();
+      return 'drawer';
+    }
+    if(S.tab === 'live'){
+      var ret = LIVE_RETURN[LIVE_STATE.kind] || 'gold';
+      if(navStack.length > 1 && navStack[navStack.length - 1] === 'live') navStack.pop();
+      _baseSetTab(ret, true);
+      persistCurrentPage();
+      if(fromPopstate) pushGuardState();
+      return 'live';
+    }
+    if(navStack.length > 1){
+      navStack.pop();
+      var prev = navStack[navStack.length - 1] || 'home';
+      _baseSetTab(prev, true);
+      persistCurrentPage();
+      if(fromPopstate) pushGuardState();
+      return 'stack';
+    }
+    if(S.tab !== 'home'){
+      navStack = ['home'];
+      _baseSetTab('home', true);
+      persistCurrentPage();
+      if(fromPopstate) pushGuardState();
+      return 'home';
+    }
+    if(fromPopstate) pushGuardState();
+    return 'exit';
+  }
+
+  window.addEventListener('popstate', function(e){
+    if(leaving) return;
+    hDepth = Math.max(0, hDepth - 1);
+    var res = executeAppBack(true);
+    if(res === 'exit'){
+      var now = Date.now();
+      if(now - backExitArmedAt < 2000){
+        if(NATIVE && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App && Capacitor.Plugins.App.exitApp){
+          Capacitor.Plugins.App.exitApp();
+        }else if(!NATIVE){
+          leaving = true;
+          try{ history.go(-(hDepth + 1)); }catch(e){}
+          setTimeout(function(){ leaving = false; }, 1500);
+        }
+      }else{
+        backExitArmedAt = now;
+        try{ if(navigator.vibrate) navigator.vibrate(18); }catch(e){}
+        showBackToast('اضغط رجوع مرة أخرى للخروج من التطبيق');
+      }
+    }
   });
 
-  var LIVE_STATE={kind:'gold'};
-  var LIVE_CFG={
-    gold:{title:'ذهب مباشر',symbol:'OANDA:XAUUSD',tvUrl:'https://www.tradingview.com/symbols/OANDA-XAUUSD/',tvText:'شارت XAUUSD من TradingView'},
-    silver:{title:'فضة مباشر',symbol:'OANDA:XAGUSD',tvUrl:'https://www.tradingview.com/symbols/OANDA-XAGUSD/',tvText:'شارت XAGUSD من TradingView'},
-    fx:{title:'دولار مباشر',symbol:'FX_IDC:USD',tvUrl:'https://www.tradingview.com/symbols/USD/',tvText:'شارت USD من TradingView'}
-  };
-  function renderLivePage(force){
-    var box=$('liveChartBox'),link=$('liveTvLink'),titleEl=$('liveTitle');
-    if(!box)return;
-    var k=LIVE_STATE.kind;
-    if(!LIVE_CFG[k])k='gold';
-    LIVE_STATE.kind=k;
-    var cfg=LIVE_CFG[k];
-    if(titleEl)titleEl.textContent=cfg.title;
-    if(link){link.href=cfg.tvUrl;link.textContent=cfg.tvText}
-    if(!force&&box.dataset.loadedKind===k&&box.querySelector('iframe'))return;
-    box.dataset.loadedKind=k;
-    var isLight=document.documentElement.getAttribute('data-theme')==='light';
-    var wcfg={
-      autosize:true,
-      symbol:cfg.symbol,
-      interval:'60',
-      timezone:countryTimeZone(),
-      theme:isLight?'light':'dark',
-      style:'1',
-      locale:'ar_AE',
-      enable_publishing:false,
-      allow_symbol_change:false,
-      hide_side_toolbar:true,
-      hide_top_toolbar:false,
-      save_image:false,
-      calendar:false,
-      support_host:'https://www.tradingview.com'
-    };
-    box.innerHTML='';
-    var wrap=document.createElement('div');
-    wrap.className='tradingview-widget-container';
-    var inner=document.createElement('div');
-    inner.className='tradingview-widget-container__widget';
-    var sc=document.createElement('script');
-    sc.type='text/javascript';
-    sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-    sc.async=true;
-    sc.textContent=JSON.stringify(wcfg);
-    wrap.appendChild(inner);
-    wrap.appendChild(sc);
-    box.appendChild(wrap);
+  if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App && Capacitor.Plugins.App.addListener){
+    try{
+      if(Capacitor.Plugins.App.removeAllListeners) Capacitor.Plugins.App.removeAllListeners();
+    }catch(e){}
+    Capacitor.Plugins.App.addListener('backButton', function(){
+      var res = executeAppBack(false);
+      if(res === 'exit'){
+        var now = Date.now();
+        if(now - backExitArmedAt < 2000){
+          if(Capacitor.Plugins.App.exitApp) Capacitor.Plugins.App.exitApp();
+        }else{
+          backExitArmedAt = now;
+          showBackToast('اضغط رجوع مرة أخرى للخروج من التطبيق');
+        }
+      }
+    });
   }
-  function openLive(kind){
-    var targetKind=LIVE_CFG[kind]?kind:'gold';
-    LIVE_STATE.kind=targetKind;
-    setTab('live');
-  }
-  function returnFromLive(){
-    var ret=LIVE_RETURN[LIVE_STATE.kind]||'gold';
-    setTab(ret);
+
+  window.addEventListener('pagehide', persistCurrentPage);
+  window.addEventListener('beforeunload', persistCurrentPage);
+  $('dmContact').addEventListener('click',function(){closeDrawer();setTab('contact')});
+  $('dOv').addEventListener('click',closeDrawer);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer();closeAllDropdowns()}});
+  (function(){
+    var d=$('drawer'),ov=$('dOv'),x0=0,y0=0,t0=0,dx=0,mode=0,w=1;
+    d.addEventListener('touchstart',function(e){
+      if(!d.classList.contains('on')||e.touches.length!==1)return;
+      var t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();dx=0;mode=0;w=d.offsetWidth||1;
+    },{passive:true});
+    d.addEventListener('touchmove',function(e){
+      if(!d.classList.contains('on')||e.touches.length!==1||mode===2)return;
+      var t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
+      if(mode===0){
+        if(Math.abs(mx)<8&&Math.abs(my)<8)return;
+        if(Math.abs(my)>Math.abs(mx)||mx<0){mode=2;return}
+        mode=1;d.classList.add('drag');ov.classList.add('drag');
+      }
+      dx=Math.max(0,mx);
+      d.style.transform='translateX('+dx+'px)';
+      ov.style.opacity=String(Math.max(0,1-dx/w));
+    },{passive:true});
+    function end(){
+      if(mode!==1){mode=0;return}
+      mode=0;
+      var v=dx/Math.max(1,Date.now()-t0);
+      var shut=dx>w*0.3||(v>0.5&&dx>30);
+      d.classList.remove('drag');ov.classList.remove('drag');
+      d.style.transform='';ov.style.opacity='';
+      if(shut)closeDrawer();
+    }
+    d.addEventListener('touchend',end,{passive:true});
+    d.addEventListener('touchcancel',end,{passive:true});
+  })();
+
+  function liveWidgetEnabled(k){
+    var lw=CFG&&CFG.liveWidgets;
+    if(!lw||typeof lw!=='object')return true;
+    return lw[k]!==false;
   }
   function applyLiveWidgets(){
-    var lw=CFG.liveWidgets||{};
-    var gOk=lw.gold!==false,sOk=lw.silver!==false,fOk=lw.fx!==false;
-    if($('goldLiveSec'))$('goldLiveSec').classList.toggle('hide',!gOk);
-    if($('silverLiveSec'))$('silverLiveSec').classList.toggle('hide',!sOk);
-    if($('fxLiveSec'))$('fxLiveSec').classList.toggle('hide',!fOk);
-    if(S.tab==='live'){
-      if(LIVE_STATE.kind==='gold'&&!gOk)returnFromLive();
-      else if(LIVE_STATE.kind==='silver'&&!sOk)returnFromLive();
-      else if(LIVE_STATE.kind==='fx'&&!fOk)returnFromLive();
-      else renderLivePage(true);
-    }
-  }
-  ['openGoldLive','openSilverLive','openUsdLive'].forEach(function(id){
-    var b=$(id);if(!b)return;
-    b.addEventListener('click',function(){
-      openLive(b.getAttribute('data-live')||'gold');
+    var map={gold:'goldLiveSec',silver:'silverLiveSec',fx:'fxLiveSec'};
+    Object.keys(map).forEach(function(k){
+      var sec=$(map[k]);
+      if(sec)sec.classList.toggle('hide',!liveWidgetEnabled(k));
     });
-  });
-  if($('liveBack'))$('liveBack').addEventListener('click',returnFromLive);
-  applyLiveWidgets();
+    if(S.tab==='live'&&!liveWidgetEnabled(LIVE_STATE.kind))returnFromLive();
+  }
+  var WIDGET_META={
+    gold:{title:'ذهب مباشر',symbol:'OANDA:XAUUSD',tvUrl:'https://www.tradingview.com/symbols/XAUUSD/',tvLabel:'شارت XAUUSD من TradingView',note:'الشارت للعرض فقط ومصدره TradingView، وسعره بالدولار للأونصة العالمية، فممكن يختلف عن أسعار الذهب المصري في التطبيق. وليس نصيحة استثمارية.'},
+    silver:{title:'فضة مباشر',symbol:'OANDA:XAGUSD',tvUrl:'https://www.tradingview.com/symbols/XAGUSD/',tvLabel:'شارت XAGUSD من TradingView',note:'الشارت للعرض فقط ومصدره TradingView، وسعره بالدولار للأونصة العالمية، فممكن يختلف عن أسعار الفضة المحلية. وليس نصيحة استثمارية.'},
+    fx:{title:'دولار مباشر',symbol:'FX_IDC:USDEGP',tvUrl:'https://www.tradingview.com/symbols/USDEGP/',tvLabel:'شارت USDEGP من TradingView',note:'الشارت للعرض فقط ومصدره TradingView، وقد يختلف لحظيًا عن أسعار الصرف المحلية أو البنكية. وليس نصيحة استثمارية.'}
+  };
+  var LIVE_STATE={kind:'gold',loadedKind:null};
+  function renderLivePage(force){
+    var cfg=WIDGET_META[LIVE_STATE.kind]||WIDGET_META.gold;
+    if($('liveTitle'))$('liveTitle').textContent=cfg.title;
+    var tv=$('liveTvLink');
+    if(tv){tv.href=cfg.tvUrl;tv.textContent=cfg.tvLabel}
+    if($('liveNote'))$('liveNote').textContent=cfg.note;
+    var box=$('liveChartBox');if(!box)return;
+    if(LIVE_STATE.loadedKind===LIVE_STATE.kind&&!force)return;
+    LIVE_STATE.loadedKind=LIVE_STATE.kind;
+    box.innerHTML='';
+    var w=document.createElement('div');w.className='tradingview-widget-container';
+    var inner=document.createElement('div');inner.className='tradingview-widget-container__widget';w.appendChild(inner);
+    var sc=document.createElement('script');
+    sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';sc.async=true;
+    sc.text=JSON.stringify({
+      autosize:true,symbol:cfg.symbol,interval:'D',timezone:'Africa/Cairo',
+      theme:(document.documentElement.getAttribute('data-theme')==='light'?'light':'dark'),
+      style:'1',locale:'ar_AE',allow_symbol_change:false,hide_side_toolbar:true,calendar:false,
+      support_host:'https://www.tradingview.com'
+    });
+    sc.onerror=function(){
+      LIVE_STATE.loadedKind=null;
+      box.innerHTML='';
+      var m=document.createElement('div');m.className='cnote';m.style.padding='20px';
+      m.textContent='تعذّر تحميل '+cfg.title+'. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.';
+      box.appendChild(m);
+    };
+    w.appendChild(sc);box.appendChild(w);
+  }
+  function reloadVisibleWidgets(){LIVE_STATE.loadedKind=null;if(S.tab==='live')renderLivePage(true)}
 
-  var ADS={top:false,bottom:false};
-  function hasBanner(slot){
-    var b=CFG.ads&&CFG.ads[slot];
-    return !!(b&&b.enabled&&String(b.code||'').trim());
-  }
-  function hasAnyAd(){return hasBanner('top')||hasBanner('bottom')}
-  function showConsentLink(){
-    var el=$('dmPriv');if(!el)return;
-    var gdpr=!!(window.__umpGdprApplies||window.__cmpGdprApplies);
-    el.hidden=!(gdpr&&hasAnyAd());
-  }
-  function bannerHtml(slot){
-    var b=CFG.ads[slot],raw=String(b.code||'').trim();
-    var m=raw.match(/^(?:(ca-pub-\d+)\s+)?(\d{6,})(?:[xX*](\d{2,4}))?$/);
-    if(m){
-      var pub=m[1]||'',unit=m[2],w=m[3]||'320',h=m[4]||'50';
-      return '<div class="adbox"><i>إعلان</i><b>AdMob Banner'+(pub?' · '+esc(pub):'')+'</b><bdi>Unit ID: '+esc(unit)+' · '+esc(w)+'×'+esc(h)+'</bdi></div>';
-    }
-    var src=raw.replace(/^\s*<iframe[^>]*\bsrc=["']([^"']+)["'][^>]*>[\s\S]*<\/iframe>\s*$/i,'$1');
-    if(!/^https:\/\//i.test(src))return '';
-    return '<iframe src="'+esc(src)+'" width="468" height="60" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups" referrerpolicy="no-referrer-when-downgrade"></iframe>';
-  }
-  function paintSlot(slot,id,on){
-    var el=$(id);if(!el)return;
-    if(!on){el.innerHTML='';el.hidden=true;return}
-    var html=bannerHtml(slot);
-    if(!html){el.innerHTML='';el.hidden=true;return}
-    el.innerHTML=html;el.hidden=false;
-  }
-  function applyAds(){
-    ADS.top=hasBanner('top');ADS.bottom=hasBanner('bottom');
-    paintSlot('top','adTop',ADS.top);
-    paintSlot('bottom','adBar',ADS.bottom);
-    document.body.classList.toggle('hasAd',ADS.bottom);
-    showConsentLink();
-  }
-  window.__refreshAds=applyAds;
-  window.__onConsentState=showConsentLink;
-
-  var cBusy=false;
-  $('cForm').addEventListener('submit',function(e){
-    e.preventDefault();if(cBusy)return;
+  function sendContact(e){
+    e.preventDefault();
+    var st=$('cState'),btn=$('cSend');
+    function say(t,ok){st.textContent=t;st.className='cstate '+(ok?'ok':'bad')}
     if($('cBot').checked)return;
-    var msg=$('cMsg').value.trim(),st=$('cState');
-    st.className='cstate';
-    if(msg.length<3){st.className='cstate bad';st.textContent='اكتب رسالتك الأول.';return}
-    var key=ls('ckey')||'';
-    if(!key){st.className='cstate bad';st.textContent='الخدمة غير مهيأة حالياً، جرّب تاني بعد شوية.';return}
-    cBusy=true;$('cSend').disabled=true;st.textContent='جاري الإرسال…';
-    Promise.race([
-      fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body:JSON.stringify({access_key:key,subject:'رسالة من تطبيق ذهبي',from_name:$('cName').value.trim()||'مجهول',replyto:$('cMail').value.trim()||undefined,message:msg,botcheck:false})}),
-      timeout(10000)
-    ]).then(function(r){return r.json()}).then(function(j){
-      if(j&&j.success){st.className='cstate ok';st.textContent='تم الإرسال، شكراً لتواصلك.';$('cMsg').value=''}
-      else{st.className='cstate bad';st.textContent='تعذّر الإرسال، جرّب تاني.'}
-    }).catch(function(){st.className='cstate bad';st.textContent='تعذّر الإرسال، تأكد من الاتصال.'})
-    .then(function(){cBusy=false;$('cSend').disabled=false});
-  });
-
-  function syncManualTimestampsFromConfig(c){
-    var m=(c&&c.manual)||{};
-    var gKey='manualGoldSig',sKey='manualSilverSig';
-    var gSig=JSON.stringify({s:m.gold24SellPerGram||'',b:m.gold24BuyPerGram||'',x:m.xauUsd||'',u:m.usdRate||''});
-    var sSig=JSON.stringify({s:m.silver999SellPerGram||'',b:m.silver999BuyPerGram||'',x:m.xagUsd||'',u:m.usdRate||''});
-    var hasGoldManual=!!((parseFloat(m.gold24SellPerGram)>0)||(parseFloat(m.gold24BuyPerGram)>0)||(parseFloat(m.xauUsd)>0));
-    var hasSilverManual=!!((parseFloat(m.silver999SellPerGram)>0)||(parseFloat(m.silver999BuyPerGram)>0)||(parseFloat(m.xagUsd)>0));
-    if(hasGoldManual&&ls(gKey)!==gSig){ls(gKey,gSig);ls('manualGoldAt',Date.now())}
-    if(hasSilverManual&&ls(sKey)!==sSig){ls(sKey,sSig);ls('manualSilverAt',Date.now())}
+    var msg=$('cMsg').value.trim(),mail=$('cMail').value.trim(),nm=$('cName').value.trim();
+    if(msg.length<5){say('اكتب رسالتك الأول (٥ حروف على الأقل).',false);return}
+    if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){say('البريد غير صحيح، صححه أو سيبه فاضي.',false);return}
+    var key=CFG.contactKey||ls('ckey');
+    if(!key){say('خدمة الرسائل غير مفعّلة حاليًا. تواصل معنا من فيسبوك أو يوتيوب.',false);return}
+    if(Date.now()-(+ls('cLast')||0)<60000){say('استنى دقيقة قبل ما تبعت رسالة تانية.',false);return}
+    var dayKey=new Date().toISOString().slice(0,10),dc=ls('cDay')||{};
+    if(dc.d!==dayKey)dc={d:dayKey,n:0};
+    if(dc.n>=5){say('وصلت للحد اليومي للرسائل (٥). جرّب بكرة.',false);return}
+    btn.disabled=true;say('جاري الإرسال…',true);
+    var body={access_key:key,subject:'رسالة جديدة من تطبيق ذهبي'+(nm?' - '+nm:''),from_name:'تطبيق ذهبي',name:nm||'زائر',message:msg,botcheck:''};
+    if(mail){body.email=mail;body.replyto=mail}
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return{ok:r.ok,j:j}})})
+      .then(function(x){
+        if(x.ok&&x.j&&x.j.success){ls('cLast',Date.now());dc.n++;ls('cDay',dc);$('cMsg').value='';say('وصلت رسالتك، شكرًا لك.',true)}
+        else say('تعذّر الإرسال، حاول بعد شوية.',false);
+      })
+      .catch(function(){say('تعذّر الاتصال بالإنترنت.',false)})
+      .then(function(){btn.disabled=false});
   }
+  $('cForm').addEventListener('submit',sendContact);
 
-  var cached=ls('cache');
-  if(cached){
-    S.xau=cached.xau;S.xag=cached.xag;S.rates=cached.rates;S.ratesAt=cached.ratesAt||0;
-    S.at=cached.at||0;S.silverAt=cached.silverAt||cached.at||0;
+  function applyTheme(t,fromUser){
+    var light=t==='light',root=document.documentElement;
+    if(light)root.setAttribute('data-theme','light');else root.removeAttribute('data-theme');
+    var mt=$('metaTheme');if(mt)mt.setAttribute('content',light?'#f7f2e3':'#12100a');
+    $('dmTheme').setAttribute('aria-checked',light?'true':'false');
+    if(fromUser){ls('theme',light?'light':'dark');reloadVisibleWidgets()}
   }
-  var soc=ls('social');if(soc)setSocial(soc.fb,soc.yt);
-  var savedCur=ls('cur');
-  if(savedCur&&['EGP','SAR','AED','USD'].indexOf(savedCur)>=0)S.cur=savedCur;
-  renderCurDropdown();
-  syncFxControls();
-  render();
-  bindSocial();
+  $('dmTheme').addEventListener('click',function(){applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light',true)});
+  applyTheme(ls('theme')==='light'?'light':'dark',false);
 
-  var savedTab=ls('tab');
-  var initTab=(savedTab&&TABS.indexOf(savedTab)>=0&&savedTab!=='live')?savedTab:'home';
-  setTab(initTab);
-
-  refresh();loadNews();loadBullion();loadHistory();
-  setInterval(refresh,(CFG.refreshSeconds||300)*1000);
-  setInterval(loadNews,10*60*1000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden){refresh();loadNews();updDot()}});
-  if('serviceWorker' in navigator&&!NATIVE){
-    navigator.serviceWorker.register('sw.js').then(function(reg){
-      if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});
-      reg.addEventListener('updatefound',function(){
-        var nw=reg.installing;if(!nw)return;
-        nw.addEventListener('statechange',function(){if(nw.state==='installed'&&navigator.serviceWorker.controller)nw.postMessage({type:'SKIP_WAITING'})});
-      });
-    }).catch(function(){});
-    navigator.serviceWorker.addEventListener('controllerchange',function(){if(!window.__reloaded){window.__reloaded=true;location.reload()}});
-  }
-})();
-</script>
-<script>
-(function(){
-  'use strict';
-  var TABS=['home','gold','silver','bars','fx','zakat','savings','calc','hist','index','news','contact','live'];
-  var LIVE_RETURN={gold:'gold',silver:'silver',fx:'fx'};
-  var exitArmed=false,exitTimer=null,toastEl=null;
-
-  function currentTab(){
-    for(var i=0;i<TABS.length;i++){
-      var el=document.getElementById('p-'+TABS[i]);
-      if(el&&!el.classList.contains('hide'))return TABS[i];
+  function manualSignature(obj){try{return JSON.stringify(obj||{})}catch(e){return ''}}
+  function syncManualTimestampsFromConfig(cfg){
+    var mt=(cfg&&cfg.manualTimestamps)||{};
+    var cfgGoldTs=mt.gold?Date.parse(mt.gold):0;
+    var cfgSilverTs=mt.silver?Date.parse(mt.silver):0;
+    var cfgBanksTs=mt.banks?Date.parse(mt.banks):0;
+    if(cfgGoldTs>0&&cfgGoldTs>(ls('manualGoldAt')||0)){S.at=cfgGoldTs;ls('manualGoldAt',cfgGoldTs)}
+    if(cfgSilverTs>0&&cfgSilverTs>(ls('manualSilverAt')||0)){S.silverAt=cfgSilverTs;ls('manualSilverAt',cfgSilverTs)}
+    if(cfgBanksTs>0){
+      var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
+      var next=(base&&typeof base==='object')?Object.assign({},base):{};
+      if(cfgBanksTs>(next.manualUpdatedAt||0)){next.manualUpdatedAt=cfgBanksTs;FX.data=next;ls('fx',next)}
     }
-    return 'home';
-  }
-  function liveReturnTab(){
-    if(window.DahabiNav&&typeof window.DahabiNav.getLiveReturnTab==='function'){
-      return window.DahabiNav.getLiveReturnTab();
+    var m=cfg&&cfg.manual?cfg.manual:{},bm=cfg&&cfg.bankManual?cfg.bankManual:{};
+    var sigG=manualSignature({g24s:m.gold24SellPerGram,g24b:m.gold24BuyPerGram,xau:m.xauUsd,usd:m.usdRate,pE:cfg.goldSellPremiumPct,sE:cfg.goldSpreadPct,pS:cfg.goldSellPremiumPctSAR,pA:cfg.goldSellPremiumPctAED,fee:cfg.barFeePerGram});
+    var sigS=manualSignature({s999s:m.silver999SellPerGram,s999b:m.silver999BuyPerGram,xag:m.xagUsd,usd:m.usdRate,pE:cfg.silverSellPremiumPct,sE:cfg.silverSpreadPct,pS:cfg.silverSellPremiumPctSAR,pA:cfg.silverSellPremiumPctAED});
+    var sigB=manualSignature(bm),prev=ls('manualSig')||{},now=Date.now();
+    if(prev.g!==undefined&&prev.g!==sigG){S.at=now;ls('manualGoldAt',now)}
+    if(prev.s!==undefined&&prev.s!==sigS){S.silverAt=now;ls('manualSilverAt',now)}
+    if(prev.b!==undefined&&prev.b!==sigB){
+      var base2=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
+      var next2=(base2&&typeof base2==='object')?Object.assign({},base2):{};
+      next2.manualUpdatedAt=now;FX.data=next2;ls('fx',next2);
     }
-    return 'gold';
+    ls('manualSig',{g:sigG,s:sigS,b:sigB});
   }
-  function showToast(msg){
-    if(!toastEl){
-      toastEl=document.createElement('div');
-      toastEl.className='back-toast';
-      toastEl.setAttribute('role','status');
-      toastEl.setAttribute('aria-live','polite');
-      document.body.appendChild(toastEl);
+  window.__DAHABI_MARK_MANUAL__=function(section){
+    var now=Date.now();
+    if(!section||section==='gold'||section==='all'||section==='market'){S.at=now;ls('manualGoldAt',now)}
+    if(!section||section==='silver'||section==='all'||section==='market'){S.silverAt=now;ls('manualSilverAt',now)}
+    if(!section||section==='fx'||section==='banks'||section==='all'){
+      var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');
+      var next=(base&&typeof base==='object')?Object.assign({},base):{};
+      next.manualUpdatedAt=now;FX.data=next;ls('fx',next);renderFx();
     }
-    toastEl.textContent=msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastEl._t);
-    toastEl._t=setTimeout(function(){toastEl.classList.remove('show')},2200);
-  }
-  function armExit(){
-    exitArmed=true;
-    clearTimeout(exitTimer);
-    exitTimer=setTimeout(function(){exitArmed=false},2500);
-  }
-  function goTab(t){
-    if(window.DahabiNav&&typeof window.DahabiNav.setTab==='function'){
-      window.DahabiNav.setTab(t,true);
+    renderStatus();
+  };
+  window.__DAHABI_SYNC__=function(kind){
+    var syncTs=Date.now();
+    if(kind==='fx'||kind==='banks'){
+      try{var base=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');var next=(base&&typeof base==='object')?Object.assign({},base):{};next.manualUpdatedAt=syncTs;FX.data=next;ls('fx',next)}catch(e){}
+      renderFx();
+      getData('bank-rates.json').then(function(d){
+        if(!d||typeof d!=='object'){renderFx();return}
+        var cur=FX.data&&typeof FX.data==='object'?FX.data:{};
+        FX.data=Object.assign({},d,{manualUpdatedAt:Math.max(cur.manualUpdatedAt||0,syncTs)});
+        ls('fx',FX.data);renderFx();
+      },function(){renderFx()});
       return;
     }
-    var cur=currentTab();
-    if(cur===t)return;
-    TABS.forEach(function(x){
-      var p=document.getElementById('p-'+x),sh=document.getElementById('sh-'+x);
-      if(p)p.classList.toggle('hide',x!==t);
-      if(sh)sh.classList.toggle('hide',x!==t);
+    if(kind==='silver'||kind==='gold'){refresh(true).then(function(){renderStatus()});return}
+    S.at=syncTs;S.silverAt=syncTs;ls('manualGoldAt',syncTs);ls('manualSilverAt',syncTs);
+    try{var b0=FX.data&&typeof FX.data==='object'?FX.data:ls('fx');var n0=(b0&&typeof b0==='object')?Object.assign({},b0):{};n0.manualUpdatedAt=syncTs;FX.data=n0;ls('fx',n0)}catch(e){}
+    renderStatus();renderFx();
+    Promise.all([refresh(),getData('bank-rates.json').then(function(d){
+      if(!d||typeof d!=='object')return;
+      var cur=FX.data&&typeof FX.data==='object'?FX.data:{};
+      FX.data=Object.assign({},d,{manualUpdatedAt:Math.max(cur.manualUpdatedAt||0,syncTs)});
+      ls('fx',FX.data);
+    }).catch(function(){})]).then(function(){
+      if(S.at<syncTs){S.at=syncTs;ls('manualGoldAt',syncTs)}
+      if(S.silverAt<syncTs){S.silverAt=syncTs;ls('manualSilverAt',syncTs)}
+      renderStatus();renderFx();
     });
-    var tb=document.getElementById('tabbar');
-    if(tb){
-      var main=['home','gold','silver','fx'];
-      Array.prototype.forEach.call(tb.querySelectorAll('[data-tab]'),function(b){
-        var k=b.getAttribute('data-tab');
-        b.classList.toggle('on',main.indexOf(t)>=0?k===t:k==='more');
-      });
-    }
-    try{localStorage.setItem('tab',JSON.stringify(t))}catch(e){}
-    window.scrollTo(0,0);
-  }
-  function pushGuard(){try{history.pushState({dahabiExitGuard:true,t:currentTab()},'')}catch(e){}}
-
-  document.addEventListener('DOMContentLoaded',function(){
-    var tb=document.getElementById('tabbar');
-    if(tb){
-      tb.addEventListener('click',function(e){
-        var b=e.target.closest('[data-tab]');if(!b)return;
-        var k=b.getAttribute('data-tab');
-        if(k==='more'){
-          var m=document.getElementById('menuBtn');if(m)m.click();
-          return;
-        }
-        goTab(k);
-        pushGuard();
-      },true);
-    }
-    document.addEventListener('click',function(e){
-      var go=e.target.closest('[data-go]');
-      if(go){
-        var target=go.getAttribute('data-go');
-        if(target&&TABS.indexOf(target)>=0){
-          goTab(target);
-          pushGuard();
-        }
-      }
-    },true);
-
-    var cur=currentTab();
-    if(cur==='live'){
-      var ret=liveReturnTab();
-      goTab(ret);
-      cur=ret;
-    }
-    try{history.replaceState({dahabiExitGuard:true,t:cur},'','#'+cur)}catch(e){}
-    pushGuard();
+  };
+  window.addEventListener('storage',function(e){
+    if(!e||!e.key)return;
+    if(e.key==='fx'||e.key==='bankRatesUpdatedAt')loadFx();
+    if(e.key==='goldUpdatedAt'||e.key==='manualGoldAt'){var ts=+ls('manualGoldAt')||Date.now();S.at=ts;renderStatus();refresh(true)}
+    else if(e.key==='silverUpdatedAt'||e.key==='manualSilverAt'){var sts=+ls('manualSilverAt')||Date.now();S.silverAt=sts;renderStatus();refresh(true)}
+    else if(e.key==='market'||e.key==='marketUpdatedAt'||e.key==='configUpdatedAt')refresh(true);
+  });
+  window.addEventListener('message',function(e){
+    var d=e&&e.data;if(!d||typeof d!=='object')return;
+    if(d.type==='dahabi:manual'||d.action==='manual')window.__DAHABI_MARK_MANUAL__(d.target||d.kind||d.section||'');
+    else if(d.type==='dahabi:sync'||d.action==='sync')window.__DAHABI_SYNC__(d.target||d.kind||'');
   });
 
-  window.addEventListener('popstate',function(){
-    var dr=document.getElementById('drawer');
-    if(dr&&dr.classList.contains('on')){
-      var cl=document.getElementById('dClose');if(cl)cl.click();
-      pushGuard();return;
+  var c=ls('cache');
+  if(c){S.xau=c.xau;S.xag=c.xag;S.rates=c.rates;S.ratesAt=c.ratesAt||0;S.at=c.at||0;S.silverAt=c.silverAt||c.at||0}
+  bindSocial();
+  var so=ls('social');if(so)setSocial(so.fb,so.yt)
+  var cc=ls('cur');
+  if(cc&&CUR_LABEL[cc])S.cur=cc;
+  renderCurDropdown();
+  var ui=ls('ui');
+  if(ui){if(ui.m==='gold'||ui.m==='silver')S.metal=ui.m;if(ui.k==='bar'||ui.k==='pound')S.kind=ui.k;if(ui.w>0)S.weight=ui.w;if(ui.f&&FXN[ui.f])FX.cur=ui.f}
+  render();
+  // عند التحديث (Refresh): ابقَ في نفس الصفحة؛ وعند حذف التطبيق من المربع (Recent Apps): ابدأ من أسعار الذهب (gold)
+  var sessTab = '';
+  try{ sessTab = sessionStorage.getItem('dahabi_session_tab') || ''; }catch(e){}
+  var hashTab = (location.hash||'').replace('#','');
+  if(hashTab === 'chart') hashTab = 'gold';
+  var isReload = false;
+  try{
+    var navEntries = performance && performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
+    if(navEntries && navEntries.length && navEntries[0].type === 'reload') isReload = true;
+    else if(performance && performance.navigation && performance.navigation.type === 1) isReload = true;
+  }catch(e){}
+  var initTab = 'home';
+  if(isReload && sessTab && TABS.indexOf(sessTab) >= 0){
+    initTab = sessTab;
+  }else if(isReload && hashTab && TABS.indexOf(hashTab) >= 0 && hashTab !== 'live'){
+    initTab = hashTab;
+  }else{
+    try{ sessionStorage.removeItem('dahabi_session_tab'); }catch(e){}
+    if(hashTab && hashTab !== 'home'){
+      try{ history.replaceState(null, '', '#home'); }catch(e){}
     }
-    var t=currentTab();
-    if(t==='live'){
-      goTab(liveReturnTab());
-      pushGuard();
+  }
+  setTab(initTab);
+  navStack = [S.tab || 'home'];
+  try{
+    history.replaceState({ dahabiApp: true, tab: S.tab || 'home', liveKind: LIVE_STATE.kind, depth: 1 }, '', '#' + (S.tab || 'home'));
+    history.pushState({ dahabiApp: true, tab: S.tab || 'home', liveKind: LIVE_STATE.kind, depth: 2 }, '', '#' + (S.tab || 'home'));
+  }catch(e){}
+
+  var TEST_BANNER='ca-app-pub-3940256099942544/9214589741';
+  var adsStarted=false;
+  function adsCfg(){
+    var a=CFG.ads||{},id=String(a.bannerId||'').trim();
+    return {enabled:a.enabled===true,test:a.test!==false,bannerId:/^ca-app-pub-\d{16}\/\d{10}$/.test(id)?id:''};
+  }
+  function slotCfg(name){
+    var sl=(CFG.ads&&CFG.ads.slots&&CFG.ads.slots[name])||{};
+    var on=(sl.on===undefined)?(name==='bottom'):(sl.on===true);
+    return {on:on,code:String(sl.code||'').slice(0,6000)};
+  }
+  function fillAd(el,sc,label,h){
+    el.innerHTML='';
+    if(sc.code.trim()){
+      var f=document.createElement('iframe');
+      f.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
+      f.setAttribute('scrolling','no');f.setAttribute('title','إعلان');f.style.height=h+'px';
+      f.srcdoc='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;display:flex;justify-content:center;background:transparent">'+sc.code;
+      el.appendChild(f);
+    }else{
+      var bx=document.createElement('div');bx.className='adbox';bx.style.minHeight=h+'px';
+      bx.innerHTML='<i>إعلان</i><b>إعلان تجريبي</b><span></span>';
+      bx.lastChild.textContent=label;
+      el.appendChild(bx);
+    }
+  }
+  var adSig='';
+  function applyAds(){
+    var a=adsCfg(),bar=$('adBar'),sig=JSON.stringify(CFG.ads||null);
+    var useId=(a.test||!a.bannerId)?TEST_BANNER:a.bannerId;
+    var bottom=slotCfg('bottom');
+    if(NATIVE){
+      var A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;
+      var want=a.enabled&&bottom.on;
+      if(want&&!adsStarted){adsStarted=true;initAds(a,useId)}
+      else if(!want&&adsStarted&&A&&A.removeBanner){adsStarted=false;A.removeBanner().catch(function(){});document.body.style.paddingBottom=''}
       return;
     }
-    if(t!=='home'){
-      goTab('home');
-      armExit();
-      pushGuard();
-      return;
+    if(sig===adSig)return;
+    adSig=sig;
+    var top=slotCfg('top'),inl=slotCfg('inline'),topEl=$('adTop');
+    if(a.enabled&&top.on){fillAd(topEl,top,'بانر أعلى الصفحة (320×50)',50);topEl.hidden=false}else{topEl.hidden=true;topEl.innerHTML=''}
+    ['p-gold','p-silver','p-fx','p-bars','p-news'].forEach(function(id){
+      var sec=$(id);if(!sec)return;
+      var el=sec.querySelector('.adslot[data-inl]');
+      if(!(a.enabled&&inl.on)){if(el)el.remove();return}
+      if(!el){el=document.createElement('div');el.className='adslot';el.setAttribute('data-inl','1');sec.appendChild(el)}
+      fillAd(el,inl,'مستطيل داخل الصفحة (300×250)',250);
+    });
+    if(a.enabled&&bottom.on){
+      var tag=(a.test||!a.bannerId)?'معرّف اختبار جوجل: ':'معرّفك: ';
+      fillAd(bar,bottom,'بانر أسفل الشاشة (320×50) · '+tag+useId,50);
+      bar.hidden=false;document.body.classList.add('hasAd');
+    }else{bar.hidden=true;bar.innerHTML='';document.body.classList.remove('hasAd')}
+  }
+  function initAds(a,useId){
+    var A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!A)return;
+    var testing=(a.test||!a.bannerId);
+    A.initialize({initializeForTesting:testing}).then(function(){
+      return A.requestConsentInfo().then(function(i){
+        if(i&&i.privacyOptionsRequirementStatus==='REQUIRED'&&A.showPrivacyOptionsForm&&$('dmPriv')){var pb=$('dmPriv');pb.hidden=false;pb.onclick=function(){closeDrawer();A.showPrivacyOptionsForm().catch(function(){})}}
+        if(i&&i.isConsentFormAvailable&&i.status==='REQUIRED')return A.showConsentForm();
+      }).catch(function(){});
+    }).then(function(){
+      A.addListener('bannerAdSizeChanged',function(sz){document.body.style.paddingBottom=((sz&&sz.height?sz.height:0)+68)+'px'});
+      return A.showBanner({adId:useId,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:68,isTesting:testing});
+    }).catch(function(){adsStarted=false});
+  }
+  applyLiveWidgets();loadNews();setInterval(loadNews,10*60*1000);
+  loadHistory();setInterval(loadHistory,15*60*1000);
+  refresh();
+  setInterval(function(){refresh()},Math.max(30,CFG.refreshSeconds)*1000);
+  function checkResume(){
+    var h = ls('dahabi_home_hold');
+    if(h && h.savedAt && (Date.now() - Number(h.savedAt)) > holdMs()){
+      try{ sessionStorage.removeItem('dahabi_session_tab'); }catch(e){}
+      ls('tab', 'gold');
+      ls('dahabi_last_page', 'gold');
+      ls('dahabi_home_hold', null);
+      if($('drawer') && $('drawer').classList.contains('on')) closeDrawer();
+      navStack = ['home'];
+      if(S.tab !== 'home') _baseSetTab('home', true);
+      return true;
     }
-    if(exitArmed){
-      if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App&&typeof window.Capacitor.Plugins.App.exitApp==='function'){
-        window.Capacitor.Plugins.App.exitApp();
-      }
-      return;
+    return false;
+  }
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){
+      persistCurrentPage();
+    }else{
+      checkResume();
+      refresh();
     }
-    armExit();
-    pushGuard();
-    showToast('اضغط رجوع مرة أخرى للخروج');
   });
-})();
-</script>
-<script>
-(function(){
-  'use strict';
-  var $=function(id){return document.getElementById(id)};
-  var cta=$('hhCta');if(!cta)return;
-  var homeSec=$('p-home');
-  if(homeSec){
-    var chips=homeSec.querySelector('.hchips');
-    if(chips&&chips.parentNode){
-      var liveRow=document.createElement('div');
-      liveRow.className='hchips';
-      liveRow.style.marginTop='10px';
-      liveRow.innerHTML='<button class="hchip" type="button" data-live-home="gold">ذهب مباشر</button>'+
-        '<button class="hchip" type="button" data-live-home="silver">فضة مباشر</button>'+
-        '<button class="hchip" type="button" data-live-home="fx">دولار مباشر</button>';
-      chips.parentNode.insertBefore(liveRow,chips.nextSibling);
-      liveRow.addEventListener('click',function(e){
-        var b=e.target.closest('[data-live-home]');if(!b)return;
-        var k=b.getAttribute('data-live-home')||'gold';
-        if(window.DahabiNav&&typeof window.DahabiNav.setTab==='function'){
-          try{window.DahabiNav.setTab('gold')}catch(_){}
-          var btnId=k==='silver'?'openSilverLive':(k==='fx'?'openUsdLive':'openGoldLive');
-          var liveBtn=$(btnId);
-          if(liveBtn&&!liveBtn.closest('.hide')){liveBtn.click();return}
-        }
-        location.hash='#live';
+  try{
+    var CApp = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App;
+    if(CApp && CApp.addListener){
+      CApp.addListener('appStateChange', function(st){
+        if(st && st.isActive === false) persistCurrentPage();
+        else if(st && st.isActive === true){ checkResume(); }
       });
     }
+  }catch(e){}
+
+  if(!NATIVE&&'serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
   }
-  function syncSocialButtons(){
-    var fb=$('dfb'),yt=$('dyt'),hFb=$('hhFb'),hYt=$('hhYt');
-    var showFb=!!(fb&&fb.href&&fb.style.display!=='none'&&!/#$/.test(fb.href));
-    var showYt=!!(yt&&yt.href&&yt.style.display!=='none'&&!/#$/.test(yt.href));
-    if(hFb){hFb.style.display=showFb?'':'none';if(showFb)hFb.dataset.url=fb.href}
-    if(hYt){hYt.style.display=showYt?'':'none';if(showYt)hYt.dataset.url=yt.href}
-    if(cta){
-      var vis=[hFb,hYt].filter(function(x){return x&&x.style.display!=='none'}).length;
-      cta.style.gap=vis?'8px':'';
-    }
-  }
-  window.__homeSocial=syncSocialButtons;
-  syncSocialButtons();
-  function openExt(u){
-    if(!u)return;
-    try{
-      if(/Android/i.test(navigator.userAgent)){
-        var m=u.match(/^https?:\/\/(?:www\.|m\.)?([^\/]+)(\/.*)?$/i);
-        var pkg=m&&{'facebook.com':'com.facebook.katana','youtube.com':'com.google.android.youtube'}[m[1].toLowerCase()];
-        if(pkg){
-          location.href='intent://www.'+m[1].toLowerCase()+(m[2]||'/')+'#Intent;scheme=https;package='+pkg+';S.browser_fallback_url='+encodeURIComponent(u)+';end';
-          setTimeout(function(){if(!document.hidden)window.open(u,'_blank','noopener')},1800);
-          return;
-        }
-      }
-    }catch(_){}
-    window.open(u,'_blank','noopener');
-  }
-  if($('hhFb'))$('hhFb').addEventListener('click',function(){openExt(this.dataset.url)});
-  if($('hhYt'))$('hhYt').addEventListener('click',function(){openExt(this.dataset.url)});
 })();
 </script>
 </body>
