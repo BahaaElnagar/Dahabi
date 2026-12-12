@@ -1052,17 +1052,17 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
   <!-- تنبيهات الأسعار -->
   <section id="p-alerts" class="hide" style="padding-bottom:84px">
     <div class="panel">
-      <div class="lbl" style="margin-top:0">نبّهني لما</div>
+      <div class="lbl" id="alLbl" style="margin-top:0">نبّهني لما</div>
       <select class="bsel" id="alKind" aria-label="النوع"></select>
       <div class="seg" id="alDir" style="margin:10px 0 0"><button data-d="above" class="on">يرتفع لـ</button><button data-d="below">ينخفض لـ</button></div>
       <div class="lbl">السعر المطلوب</div>
       <input class="zin" id="alTarget" type="number" inputmode="decimal" step="any" placeholder="مثال: 6800" style="width:100%">
       <div class="hnote" id="alNow" style="margin-top:8px"></div>
       <button type="button" class="hh-btn" id="alAdd" style="width:100%;margin-top:12px;flex:none">إضافة التنبيه</button>
-      <button type="button" class="hchip" id="alTest" style="width:100%;margin-top:10px">جرّب الإشعار الآن</button>
+      <button type="button" class="hchip" id="alTest" style="width:100%;margin-top:10px;display:none">جرّب الإشعار الآن</button>
     </div>
     <div id="alList"></div>
-    <div class="hnote" id="alNote">التنبيه بيتفحص كل ما التطبيق يحدّث الأسعار وهو مفتوح أو في الخلفية القريبة. لو التطبيق اتقفل تمامًا ممكن ما يوصلش التنبيه إلا لما تفتحه. الأسعار استرشادية وليست نصيحة استثمارية. التنبيهات محفوظة على جهازك فقط.</div>
+    <div class="hnote" id="alNote">أسعار الذهب والفضة في التنبيهات هي «بيع لك» (سعر المحل، اللي بتدفعه لو اشتريت). التنبيه بيتفحص كل ما التطبيق يحدّث الأسعار وهو مفتوح أو في الخلفية القريبة. لو التطبيق اتقفل تمامًا ممكن ما يوصلش التنبيه إلا لما تفتحه. الأسعار استرشادية وليست نصيحة استثمارية. التنبيهات محفوظة على جهازك فقط.</div>
   </section>
 
   <!-- مقارنة الشركات -->
@@ -1733,15 +1733,15 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
     var t=e.target&&e.target.closest&&e.target.closest('.htile,.hwide,.hh-btn,.hchip,.seg button,.dlink,#tabbar button');
     if(t)buzz();
   },{passive:true});
-  var AL_KINDS=[['g24','ذهب عيار ٢٤ (جنيه للجرام)'],['g21','ذهب عيار ٢١ (جنيه للجرام)'],['ag','فضة ٩٩٩ (جنيه للجرام)'],['usd','الدولار (جنيه)'],['xau','أونصة الذهب العالمية (دولار)']];
+  var AL_KINDS=[['g24','ذهب عيار ٢٤ - بيع لك (سعر المحل)، جنيه للجرام'],['g21','ذهب عيار ٢١ - بيع لك (سعر المحل)، جنيه للجرام'],['ag','فضة ٩٩٩ - بيع لك (سعر المحل)، جنيه للجرام'],['usd','الدولار (جنيه)'],['xau','أونصة الذهب العالمية (دولار)']];
   function alLabel(k){for(var i=0;i<AL_KINDS.length;i++)if(AL_KINDS[i][0]===k)return AL_KINDS[i][1];return k}
   function alPrice(k){
     var old=S.cur,v=null;
     try{
       S.cur='EGP';
-      if(k==='g24')v=gold24Buy();
-      else if(k==='g21'){v=gold24Buy();v=v===null?null:v*21/24}
-      else if(k==='ag')v=silverBuy();
+      if(k==='g24')v=gold24Sell();
+      else if(k==='g21'){v=gold24Sell();v=v===null?null:v*21/24}
+      else if(k==='ag')v=silverSell();
       else if(k==='usd')v=(S.rates&&S.rates.EGP)||((CFG.manual&&CFG.manual.usdRate)||null);
       else if(k==='xau')v=(CFG.manual&&CFG.manual.xauUsd)||S.xau||null;
     }catch(e){v=null}
@@ -1750,7 +1750,7 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
   }
   function alGet(){var a=ls('alerts');return Array.isArray(a)?a.filter(function(x){return x&&x.id&&x.kind&&x.dir&&typeof x.target==='number'}):[]}
   function alSave(a){ls('alerts',a.slice(0,30))}
-  var AL={dir:'above'};
+  var AL={dir:'above',manual:false};
   function sysNotify(title,body){
     // يرجع Promise<true> لو الإشعار اتبعت فعلًا، وإلا false
     return new Promise(function(resolve){
@@ -1816,6 +1816,7 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
     try{var L=CAP('LocalNotifications');if(L&&L.requestPermissions)L.requestPermissions();
       else if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
   }
+  var alTaps=0;$('alLbl').addEventListener('click',function(){alTaps++;if(alTaps>=5){$('alTest').style.display='';alTaps=0}});
   $('alTest').addEventListener('click',function(){
     var b=$('alTest');b.disabled=true;
     sysNotify('اختبار - ذهبي','لو شفت الإشعار ده يبقى التنبيهات شغالة ✅').then(function(ok){
@@ -1823,14 +1824,24 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
       showBackToast(ok?'اتبعت إشعار تجريبي. شوفه في شريط الإشعارات.':'الإشعار ما اتبعتش. فعّل إشعارات التطبيق من إعدادات الموبايل ← التطبيقات ← ذهبي ← الإشعارات.');
     });
   });
-  $('alKind').addEventListener('change',renderAlerts);
-  $('alDir').addEventListener('click',function(e){var d=e.target.getAttribute('data-d');if(!d)return;AL.dir=d;renderAlerts()});
+  $('alKind').addEventListener('change',function(){AL.manual=false;renderAlerts();autoDir()});
+  function autoDir(){
+    var v=parseFloat(String($('alTarget').value).replace(/,/g,'.')),p=alPrice($('alKind').value);
+    if(AL.manual||!(v>0)||p===null)return;
+    AL.dir=v>=p?'above':'below';setActive($('alDir'),'data-d',AL.dir);
+  }
+  $('alTarget').addEventListener('input',autoDir);
+  $('alDir').addEventListener('click',function(e){var d=e.target.getAttribute('data-d');if(!d)return;AL.dir=d;AL.manual=true;renderAlerts()});
   $('alAdd').addEventListener('click',function(){
     var v=parseFloat(String($('alTarget').value).replace(/,/g,'.'));
     if(!(v>0)){showBackToast('اكتب السعر المطلوب الأول');return}
     var a=alGet();if(a.length>=30){showBackToast('وصلت للحد الأقصى للتنبيهات');return}
+    var cp=alPrice($('alKind').value);
+    if(cp!==null&&((AL.dir==='above'&&cp>=v)||(AL.dir==='below'&&cp<=v))){
+      if(!confirm('السعر الحالي ('+fmt(cp,2)+') '+(AL.dir==='above'?'أعلى من':'أقل من')+' الرقم اللي كتبته ('+fmt(v,2)+')، فالتنبيه هيتنفّذ فورًا. غالبًا الاتجاه غلط. تكمّل برضه؟'))return;
+    }
     a.unshift({id:'a'+Date.now().toString(36),kind:$('alKind').value,dir:AL.dir,target:v,on:true,created:Date.now()});
-    alSave(a);$('alTarget').value='';alAsk();renderAlerts();showBackToast('اتضاف التنبيه');checkAlerts();
+    alSave(a);$('alTarget').value='';AL.manual=false;alAsk();renderAlerts();showBackToast('اتضاف التنبيه');checkAlerts();
   });
   $('alList').addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-al]');if(!b)return;
