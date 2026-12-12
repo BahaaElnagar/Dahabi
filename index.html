@@ -541,7 +541,7 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
           <div class="cdd-menu" id="fxMenu" role="listbox" aria-label="اختر العملة"></div>
         </div>
       </div>
-      <div class="thead fx-grid"><span>البنك</span><span class="num"></span><span class="num">شراء</span><span class="num">بيع</span></div>
+      <div class="thead fx-grid"><span>البنك</span><span class="num"></span><span class="num">شراء منك</span><span class="num">بيع لك</span></div>
     </div>
 
     <!-- هيدر حاسبة الزكاة الثابت -->
@@ -830,7 +830,7 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
 
   <section id="p-gold" class="hide">
     <div class="hero" id="gHero"><div class="h1"><span id="gHeroLbl">عيار ٢١ · سعر البيع للجرام</span><span id="gHeroChg"></span></div><div class="hbig" id="gHeroVal">—</div><div class="hsub" id="gHeroSub"></div><div id="gHeroSpark"></div></div>
-    <div class="thead"><span>العيار</span><span class="num">شراء</span><span class="num">بيع</span></div>
+    <div class="thead"><span>العيار</span><span class="num">شراء منك</span><span class="num">بيع لك</span></div>
     <div id="goldRows"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     <div class="cards" style="margin-top:6px">
       <div class="card"><div class="l">جنيه الذهب (٨ جم عيار ٢١)</div><div class="v" id="gPound">—</div></div>
@@ -846,7 +846,7 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
   <!-- الفضة -->
   <section id="p-silver" class="hide">
     <div class="hero" id="sHero"><div class="h1"><span id="sHeroLbl">عيار ٩٩٩ · سعر البيع للجرام</span><span id="sHeroChg"></span></div><div class="hbig" id="sHeroVal">—</div><div class="hsub" id="sHeroSub"></div><div id="sHeroSpark"></div></div>
-    <div class="thead"><span>العيار</span><span class="num">شراء</span><span class="num">بيع</span></div>
+    <div class="thead"><span>العيار</span><span class="num">شراء منك</span><span class="num">بيع لك</span></div>
     <div id="silverRows"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     <div class="cards" style="margin-top:6px">
       <div class="card"><div class="l">جنيه الفضة (٨ جم عيار ٩٩٩)</div><div class="v" id="sPound">—</div></div>
@@ -1448,18 +1448,18 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
     var key=BL.sort,dir=key==='recv'?-1:1;
     rows.sort(function(a,b){var x=a[key],y=b[key];if(x===null&&y===null)return 0;if(x===null)return 1;if(y===null)return -1;return dir*(x-y)});
     function f0(x){return x===null?'<span style="font-size:12px;opacity:.7">لم تُدخل</span>':fmt(Math.round(x),0)+' '+u}
-    var h='<div class="cmpSort"><button type="button" data-sort="pay"'+(key==='pay'?' class="on"':'')+'>الأرخص شراءً</button><button type="button" data-sort="recv"'+(key==='recv'?' class="on"':'')+'>الأعلى بيعًا</button><button type="button" data-sort="loss"'+(key==='loss'?' class="on"':'')+'>الأقل فرقًا</button></div>';
+    var h='<div class="cmpSort"><button type="button" data-sort="pay"'+(key==='pay'?' class="on"':'')+'>أرخص بيع لك</button><button type="button" data-sort="recv"'+(key==='recv'?' class="on"':'')+'>أعلى شراء منك</button><button type="button" data-sort="loss"'+(key==='loss'?' class="on"':'')+'>الأقل فرقًا</button></div>';
     if(!rows.length)h+='<div class="card" style="text-align:center">لا توجد بيانات مصنعية وكاش باك لهذا الوزن بعد.</div>';
     rows.forEach(function(r,i){
       var bd='';
-      if(r.pay!==null&&r.pay===bp)bd+='<span class="cmpBadge">أرخص شراء</span>';
-      if(r.recv!==null&&r.recv===br)bd+='<span class="cmpBadge">أعلى بيع</span>';
+      if(r.pay!==null&&r.pay===bp)bd+='<span class="cmpBadge">أرخص بيع لك</span>';
+      if(r.recv!==null&&r.recv===br)bd+='<span class="cmpBadge">أعلى شراء منك</span>';
       if(r.loss!==null&&r.loss===bl2)bd+='<span class="cmpBadge">أقل فرق</span>';
       h+='<div class="cmpRow'+(i===0?' best':'')+'"><div class="cmpHd"><span>'+esc(r.name)+'</span><span class="cmpBadges">'+bd+'</span></div>'+
-        '<div class="cmpGrid"><div><small>تدفع</small><b>'+f0(r.pay)+'</b></div><div><small>تستلم</small><b>'+f0(r.recv)+'</b></div><div><small>الفرق</small><b>'+(r.loss===null?'<span style="font-size:12px;opacity:.7">—</span>':fmt(Math.round(r.loss),0)+' '+u)+'</b>'+(r.pct===null?'':'<small>'+fmt(r.pct,1)+'٪</small>')+'</div></div></div>';
+        '<div class="cmpGrid"><div><small>بيع لك</small><b>'+f0(r.pay)+'</b></div><div><small>شراء منك</small><b>'+f0(r.recv)+'</b></div><div><small>الفرق</small><b>'+(r.loss===null?'<span style="font-size:12px;opacity:.7">—</span>':fmt(Math.round(r.loss),0)+' '+u)+'</b>'+(r.pct===null?'':'<small>'+fmt(r.pct,1)+'٪</small>')+'</div></div></div>';
     });
     box.innerHTML=h;
-    $(ids.note).textContent='«تدفع» هو سعر الشراء من الشركة، و«تستلم» هو ما تحصل عليه لو بعت لها، و«الفرق» هو الخسارة لو اشتريت وبعت في نفس اللحظة، فكلما قلّ كان أفضل لمن يشتري للاحتفاظ. المقارنة على الشركات اللي أُدخلت بياناتها فقط'+(nodata.length?' (بدون بيانات: '+nodata.join('، ')+')':'')+'. الأسعار استرشادية وتتغير، وليست نصيحة استثمارية.';
+    $(ids.note).textContent='«بيع لك» هو ما تدفعه لو اشتريت من الشركة، و«شراء منك» هو ما تستلمه لو بعت لها، و«الفرق» هو الخسارة لو اشتريت وبعت في نفس اللحظة، فكلما قلّ كان أفضل لمن يشتري للاحتفاظ. المقارنة على الشركات اللي أُدخلت بياناتها فقط'+(nodata.length?' (بدون بيانات: '+nodata.join('، ')+')':'')+'. الأسعار استرشادية وتتغير، وليست نصيحة استثمارية.';
     $(ids.stamp).textContent='مصنعية الشركات: '+blStamp(BL.data&&BL.data.updatedAt)+' · '+base.name+': '+(S.at?blStamp(S.at):'—');
   }
   function renderBars(){
@@ -1487,12 +1487,12 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
       box.innerHTML='<div class="bcardx">'+
         srw('سعر جرام الفضة ٩٩٩',sn1(ss)+' '+su)+
         srw('المصنعية للجرام',sl.m===null?'—':sn1(sl.m)+' '+su,'fee-box')+
-        srw('سعر السبيكة',fmt(Math.round(spay),0)+' '+su,'key')+
+        srw('بيع السبيكة لك',fmt(Math.round(spay),0)+' '+su,'key')+
         srw('كاش باك الجرام',sl.c===null?'—':sn1(sl.c)+' '+su)+
-        srw('بيع السبيكة',fmt(Math.round(srecv),0)+' '+su,'key')+'</div>';
+        srw('شراء السبيكة منك',fmt(Math.round(srecv),0)+' '+su,'key')+'</div>';
       var smiss=(sl.m===null||sl.c===null);
       $('bNote').textContent=(smiss?'المصنعية أو الكاش باك لهذه الشركة لم تُدخل بعد، فالحساب هنا على سعر الفضة فقط. ':'')+
-        'سعر السبيكة = الوزن × (سعر جرام الفضة عند البيع + المصنعية)، وهو ما تدفعه عند الشراء من الشركة. بيع السبيكة = الوزن × (سعر جرام الفضة عند الشراء + الكاش باك)، وهو ما تستلمه عند البيع لها. الأسعار استرشادية وقد تختلف من شركة لأخرى، وليست نصيحة استثمارية.';
+        'بيع السبيكة لك = الوزن × (سعر جرام الفضة + المصنعية)، وهو ما تدفعه لو اشتريت من الشركة. شراء السبيكة منك = الوزن × (سعر جرام الفضة عند الشراء منك + الكاش باك)، وهو ما تستلمه لو بعتها لها. الأسعار استرشادية وقد تختلف من شركة لأخرى، وليست نصيحة استثمارية.';
       $('bStamp').textContent='مصنعية الشركات: '+blStamp(BL.data&&BL.data.updatedAt)+' · سعر الفضة: '+(S.silverAt||S.at?blStamp(S.silverAt||S.at):'—');
       return;
     }
@@ -1503,18 +1503,18 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
     var pur=BL.kind==='coins'?21/24:1,gB=b24*pur,gS=(gold24Buy()!==null?gold24Buy():g24s)*pur,lk=blLookup(BL.co,BL.kind,cw)||{m:null,c:null};
     var m=lk.m===null?0:lk.m,c=lk.c===null?0:lk.c,u=CUR_LABEL.EGP;
     var pay=cw*(gB+m),recv=cw*(gS+c);
-    var kl=BL.kind==='coins'?'العملة':'السبيكة',kar=BL.kind==='coins'?21:24;
+    var kl=BL.kind==='coins'?'الجنيه':'السبيكة',kar=BL.kind==='coins'?21:24;
     function n1(x){return fmt(x,Math.abs(x-Math.round(x))<0.005?0:1)}
     function rw(l,v,cls){return '<div class="brow'+(cls?' '+cls:'')+'"><span>'+l+'</span><b>'+v+'</b></div>'}
     box.innerHTML='<div class="bcardx">'+
       rw('سعر عيار '+kar,fmt(Math.round(gB),0)+' '+u)+
       rw('المصنعية للجرام',lk.m===null?'—':n1(lk.m)+' '+u,'fee-box')+
-      rw('سعر '+kl,fmt(Math.round(pay),0)+' '+u,'key')+
+      rw('بيع '+kl+' لك',fmt(Math.round(pay),0)+' '+u,'key')+
       rw('كاش باك الجرام',lk.c===null?'—':n1(lk.c)+' '+u)+
-      rw('بيع '+kl,fmt(Math.round(recv),0)+' '+u,'key')+'</div>';
+      rw('شراء '+kl+' منك',fmt(Math.round(recv),0)+' '+u,'key')+'</div>';
     var missing=(lk.m===null||lk.c===null);
     $('bNote').textContent=(missing?'المصنعية أو الكاش باك لهذه الشركة لم تُدخل بعد، فالحساب هنا على سعر الذهب فقط. ':'')+
-      'سعر '+kl+' = الوزن × (سعر جرام البيع + المصنعية) وهو ما تدفعه عند الشراء من الشركة. بيع '+kl+' = الوزن × (سعر جرام البيع + الكاش باك) وهو ما تستلمه عند البيع لها. الأسعار استرشادية وقد تختلف عن سعر الشركة وقت المعاملة، فتأكد منها قبلها.';
+      'بيع '+kl+' لك = الوزن × (سعر جرام البيع + المصنعية)، وهو ما تدفعه لو اشتريت من الشركة. شراء '+kl+' منك = الوزن × (سعر جرام الشراء + الكاش باك)، وهو ما تستلمه لو بعت لها. الأسعار استرشادية وقد تختلف عن سعر الشركة وقت المعاملة، فتأكد منها قبلها.';
     $('bStamp').textContent='مصنعية الشركات: '+blStamp(BL.data&&BL.data.updatedAt)+' · سعر الذهب: '+(S.at?blStamp(S.at):'—');
   }
   document.addEventListener('click',function(e){if(e.target&&e.target.id==='bToEgp'){S.cur='EGP';ls('cur','EGP');renderCurDropdown();render()}});
