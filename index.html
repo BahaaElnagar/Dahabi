@@ -1059,6 +1059,7 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
       <input class="zin" id="alTarget" type="number" inputmode="decimal" step="any" placeholder="مثال: 6800" style="width:100%">
       <div class="hnote" id="alNow" style="margin-top:8px"></div>
       <button type="button" class="hh-btn" id="alAdd" style="width:100%;margin-top:12px;flex:none">إضافة التنبيه</button>
+      <button type="button" class="hchip" id="alTest" style="width:100%;margin-top:10px">جرّب الإشعار الآن</button>
     </div>
     <div id="alList"></div>
     <div class="hnote" id="alNote">التنبيه بيتفحص كل ما التطبيق يحدّث الأسعار وهو مفتوح أو في الخلفية القريبة. لو التطبيق اتقفل تمامًا ممكن ما يوصلش التنبيه إلا لما تفتحه. الأسعار استرشادية وليست نصيحة استثمارية. التنبيهات محفوظة على جهازك فقط.</div>
@@ -1750,13 +1751,40 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
   function alGet(){var a=ls('alerts');return Array.isArray(a)?a.filter(function(x){return x&&x.id&&x.kind&&x.dir&&typeof x.target==='number'}):[]}
   function alSave(a){ls('alerts',a.slice(0,30))}
   var AL={dir:'above'};
+  function sysNotify(title,body){
+    // يرجع Promise<true> لو الإشعار اتبعت فعلًا، وإلا false
+    return new Promise(function(resolve){
+      try{
+        var L=CAP('LocalNotifications');
+        if(L&&L.schedule){
+          Promise.resolve(L.checkPermissions?L.checkPermissions():{display:'granted'}).then(function(pm){
+            if(pm&&pm.display&&pm.display!=='granted'){return L.requestPermissions?L.requestPermissions():pm}
+            return pm;
+          }).then(function(pm){
+            if(pm&&pm.display&&pm.display!=='granted'){resolve(false);return}
+            return L.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title:title,body:body}]}).then(function(){resolve(true)});
+          }).catch(function(){resolve(false)});
+          return;
+        }
+        if(window.Notification&&Notification.permission==='granted'){
+          if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){
+            navigator.serviceWorker.getRegistration().then(function(r){
+              if(r&&r.showNotification){r.showNotification(title,{body:body,icon:'icon-192.png',badge:'icon-192.png',tag:'dahabi-alert'}).then(function(){resolve(true)},function(){resolve(false)})}
+              else{try{new Notification(title,{body:body});resolve(true)}catch(e){resolve(false)}}
+            },function(){resolve(false)});
+            return;
+          }
+          try{new Notification(title,{body:body});resolve(true)}catch(e){resolve(false)}
+          return;
+        }
+      }catch(e){}
+      resolve(false);
+    });
+  }
   function alNotify(a,price){
     var body=alLabel(a.kind)+' '+(a.dir==='above'?'وصل':'نزل')+' إلى '+fmt(price,2)+' (المطلوب '+fmt(a.target,2)+')';
     try{showBackToast('🔔 '+body)}catch(e){}
-    try{var L=CAP('LocalNotifications');
-      if(L&&L.schedule){L.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title:'تنبيه سعر - ذهبي',body:body}]})}
-      else if(window.Notification&&Notification.permission==='granted'){new Notification('تنبيه سعر - ذهبي',{body:body})}
-    }catch(e){}
+    sysNotify('تنبيه سعر - ذهبي',body).then(function(ok){if(!ok)try{showBackToast('الإشعارات مقفولة. فعّلها من إعدادات الموبايل ← التطبيقات ← ذهبي ← الإشعارات')}catch(e){}});
     try{var H=CAP('Haptics');if(H&&H.vibrate)H.vibrate({duration:300});else if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}
   }
   function checkAlerts(){
@@ -1788,6 +1816,13 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
     try{var L=CAP('LocalNotifications');if(L&&L.requestPermissions)L.requestPermissions();
       else if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
   }
+  $('alTest').addEventListener('click',function(){
+    var b=$('alTest');b.disabled=true;
+    sysNotify('اختبار - ذهبي','لو شفت الإشعار ده يبقى التنبيهات شغالة ✅').then(function(ok){
+      b.disabled=false;
+      showBackToast(ok?'اتبعت إشعار تجريبي. شوفه في شريط الإشعارات.':'الإشعار ما اتبعتش. فعّل إشعارات التطبيق من إعدادات الموبايل ← التطبيقات ← ذهبي ← الإشعارات.');
+    });
+  });
   $('alKind').addEventListener('change',renderAlerts);
   $('alDir').addEventListener('click',function(e){var d=e.target.getAttribute('data-d');if(!d)return;AL.dir=d;renderAlerts()});
   $('alAdd').addEventListener('click',function(){
