@@ -1149,6 +1149,7 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
     <a class="dlink" id="dfb" href="#" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#1877F2"/><path d="M13.5 19.5v-6.8h2.3l.35-2.7h-2.65V8.3c0-.78.22-1.32 1.34-1.32h1.43V4.56c-.25-.03-1.1-.11-2.1-.11-2.08 0-3.5 1.27-3.5 3.6v2H8.9v2.7h2.35v6.8h2.25z" fill="#FFFFFF"/></svg><span>فيسبوك</span></a>
     <a class="dlink" id="dyt" href="#" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="4.5" fill="#FF0000"/><polygon points="10,8.5 16,12 10,15.5" fill="#FFFFFF"/></svg><span>يوتيوب</span></a>
   </div>
+  <button class="dlink dbtn" id="dHap" type="button" style="margin-top:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8M1.5 10.5v3M22.5 10.5v3"/></svg> <span id="dHapT">الاهتزاز: مفعّل</span></button>
   <button class="dlink dbtn" id="dShare" type="button" style="margin-top:6px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> شارك التطبيق</button>
   <a class="dplink" href="privacy.html">سياسة الخصوصية</a>
 </aside>
@@ -1737,7 +1738,7 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
   /* ===== تنبيهات الأسعار + الاهتزاز ===== */
   var CAP=function(n){try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins[n]||null}catch(e){return null}};
   function buzz(){
-    if(CFG.haptics===false)return;
+    if(CFG.haptics===false||ls('hapticsOff')===1)return;
     try{var H=CAP('Haptics');if(H&&H.impact){H.impact({style:'LIGHT'});return}}catch(e){}
     try{if(navigator.vibrate)navigator.vibrate(8)}catch(e){}
   }
@@ -2789,6 +2790,14 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
   }
   homeSocial();
   if(!ls('social'))setSocial('','');
+  // ===== تشغيل/إيقاف الاهتزاز (يتحفظ على الجهاز) =====
+  function hapSync(){var off=ls('hapticsOff')===1,t=$('dHapT');if(t)t.textContent=off?'الاهتزاز: متوقف':'الاهتزاز: مفعّل'}
+  if($('dHap'))$('dHap').addEventListener('click',function(){
+    var off=ls('hapticsOff')===1;ls('hapticsOff',off?0:1);hapSync();
+    if(off)buzz();
+    showBackToast(off?'تم تشغيل الاهتزاز':'تم إيقاف الاهتزاز');
+  });
+  hapSync();
   // ===== مشاركة التطبيق (الرابط والنص من الأدمن: shareUrl / shareText) =====
   function shareApp(){
     var url=String(CFG.shareUrl||'').trim();if(!/^https?:\/\//i.test(url))url='https://bahaaelnagar.github.io/Dahabi/';
