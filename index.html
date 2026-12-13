@@ -368,6 +368,16 @@ details.news[open]>summary .nchev{transform:rotate(180deg);background:var(--gold
 .news .nb .nh2{font-size:16.5px;font-weight:800;color:var(--gold);margin:1em 0 .3em;line-height:1.5}
 .news .nb ul{margin:0 0 .8em;padding-inline-start:22px}
 .news .nb blockquote{margin:0 0 .8em;padding:6px 12px;border-inline-start:3px solid var(--gold);background:rgba(242,191,42,.08);border-radius:6px;white-space:pre-wrap}
+.news .nb.nhtml p{white-space:normal;margin:0 0 .8em}
+.news .nb.nhtml h2,.news .nb.nhtml h3,.news .nb.nhtml h4{color:var(--gold);font-weight:800;margin:1em 0 .4em;line-height:1.5}
+.news .nb.nhtml h2{font-size:19px}.news .nb.nhtml h3{font-size:17px}.news .nb.nhtml h4{font-size:15.5px}
+.news .nb.nhtml ol,.news .nb.nhtml ul{margin:0 0 .8em;padding-inline-start:24px}
+.news .nb.nhtml blockquote{white-space:normal}
+.news .nb.nhtml img{display:block;max-width:100%;height:auto;border-radius:10px;margin:.7em auto}
+.news .nb.nhtml img.nw75{width:75%}.news .nb.nhtml img.nw50{width:50%}.news .nb.nhtml img.nw33{width:33%}
+.news .nb.nhtml table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:.7em 0}
+.news .nb.nhtml td,.news .nb.nhtml th{border:1px solid var(--line);padding:6px 10px;min-width:60px}
+.news .nb.nhtml th{background:rgba(242,191,42,.12);font-weight:800}
 .news .nb hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .news .nb .nvid{position:relative;aspect-ratio:16/9;margin:0 0 .9em;border-radius:10px;overflow:hidden;background:#000}
 .news .nb .nvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -628,6 +638,7 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
         <button class="hh-btn" type="button" data-go="gold" style="flex:1 1 100%"><svg viewBox="0 0 48 48" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 22l3-7h14l3 7z" fill="currentColor" fill-opacity=".28"/><path d="M4 36l3.5-8h15l3.5 8z" fill="currentColor" fill-opacity=".28"/><path d="M22 36l3.5-8h15l3.5 8z" fill="currentColor" fill-opacity=".28"/><path d="M19 18.5h10" opacity=".6"/></svg>أسعار الذهب الآن</button>
         <button class="hh-btn alt" type="button" id="hhYt" style="display:none"><svg viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="4.5" fill="#FF0000"/><polygon points="10,8.5 16,12 10,15.5" fill="#FFFFFF"/></svg>يوتيوب</button>
         <button class="hh-btn alt" type="button" id="hhFb" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#1877F2"/><path d="M13.5 19.5v-6.8h2.3l.35-2.7h-2.65V8.3c0-.78.22-1.32 1.34-1.32h1.43V4.56c-.25-.03-1.1-.11-2.1-.11-2.08 0-3.5 1.27-3.5 3.6v2H8.9v2.7h2.35v6.8h2.25z" fill="#FFFFFF"/></svg>فيسبوك</button>
+        <button class="hh-btn alt" type="button" id="hhShare" style="flex:1 1 100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> شارك التطبيق</button>
       </div>
     </div>
 
@@ -1138,6 +1149,7 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
     <a class="dlink" id="dfb" href="#" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#1877F2"/><path d="M13.5 19.5v-6.8h2.3l.35-2.7h-2.65V8.3c0-.78.22-1.32 1.34-1.32h1.43V4.56c-.25-.03-1.1-.11-2.1-.11-2.08 0-3.5 1.27-3.5 3.6v2H8.9v2.7h2.35v6.8h2.25z" fill="#FFFFFF"/></svg><span>فيسبوك</span></a>
     <a class="dlink" id="dyt" href="#" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="4.5" fill="#FF0000"/><polygon points="10,8.5 16,12 10,15.5" fill="#FFFFFF"/></svg><span>يوتيوب</span></a>
   </div>
+  <button class="dlink dbtn" id="dShare" type="button" style="margin-top:6px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> شارك التطبيق</button>
   <a class="dplink" href="privacy.html">سياسة الخصوصية</a>
 </aside>
 
@@ -2585,6 +2597,107 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
       richInline(ps.join('\n'),mk('p'));
     }
   }
+  // ===== منظّف HTML للأخبار (قائمة بيضاء) =====
+  var NSOK={P:1,BR:1,H2:1,H3:1,H4:1,STRONG:1,B:1,EM:1,I:1,U:1,S:1,STRIKE:1,DEL:1,UL:1,OL:1,LI:1,BLOCKQUOTE:1,HR:1,A:1,IMG:1,SPAN:1,DIV:1,TABLE:1,THEAD:1,TBODY:1,TR:1,TD:1,TH:1,FIGURE:1,FONT:1,SUB:1,SUP:1};
+  var NSDROP={SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,SVG:1,MATH:1,FORM:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1,VIDEO:1,AUDIO:1,TEMPLATE:1,NOSCRIPT:1,HEAD:1,TITLE:1};
+  var NSSZ={1:'x-small',2:'small',3:'medium',4:'large',5:'x-large',6:'xx-large',7:'xxx-large'};
+  var NSRENAME={B:'STRONG',I:'EM',STRIKE:'S',DEL:'S'};
+  function nsColor(v){
+    v=String(v).trim().toLowerCase();
+    return (/^#[0-9a-f]{3,8}$/.test(v)||/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*[\d.]+\s*)?\)$/.test(v))?v:'';
+  }
+  function nsStyle(s){
+    var out=[];
+    String(s||'').split(';').forEach(function(p){
+      var i=p.indexOf(':');if(i<0)return;
+      var k=p.slice(0,i).trim().toLowerCase(),v=p.slice(i+1).trim().toLowerCase(),c;
+      if(k==='color'||k==='background-color'){c=nsColor(v);if(c)out.push(k+':'+c)}
+      else if(k==='text-align'&&/^(right|left|center|justify)$/.test(v))out.push(k+':'+v);
+      else if(k==='font-size'&&(/^(x-small|small|medium|large|x-large|xx-large|xxx-large)$/.test(v)||/^(1\d|2\d|3\d|40)px$/.test(v)))out.push(k+':'+v);
+      else if(k==='font-weight'&&/^(bold|700|800|900)$/.test(v))out.push('font-weight:bold');
+      else if(k==='font-style'&&v==='italic')out.push('font-style:italic');
+      else if(k==='text-decoration'&&/^(underline|line-through)$/.test(v))out.push('text-decoration:'+v);
+    });
+    return out.join(';');
+  }
+  function nsClean(html,editing){
+    var d=document.implementation.createHTMLDocument(''),src=d.createElement('div'),dst=d.createElement('div');
+    src.innerHTML=String(html||'');
+    function walk(from,to,depth){
+      if(depth>25)return;
+      for(var n=from.firstChild;n;n=n.nextSibling){
+        if(n.nodeType===3){to.appendChild(d.createTextNode(n.nodeValue));continue}
+        if(n.nodeType!==1)continue;
+        var t=n.tagName;
+        if(NSDROP[t])continue;
+        if(t==='FIGURE'){
+          var vu=n.getAttribute('data-video')||'';
+          if(/^https?:\/\//i.test(vu)&&vu.length<600){
+            var f=d.createElement('figure');f.setAttribute('data-video',vu);
+            if(editing)f.setAttribute('contenteditable','false');
+            to.appendChild(f);
+          }
+          continue;
+        }
+        if(!NSOK[t]){walk(n,to,depth+1);continue}
+        var el=d.createElement(NSRENAME[t]||(t==='FONT'?'SPAN':t)),st='';
+        if(t==='FONT'){
+          var fc=n.getAttribute('color'),fs=n.getAttribute('size');
+          if(fc&&nsColor(fc))st+='color:'+nsColor(fc)+';';
+          if(fs&&NSSZ[fs])st+='font-size:'+NSSZ[fs]+';';
+        }
+        if(n.getAttribute('style'))st+=n.getAttribute('style');
+        st=nsStyle(st);
+        if(st&&t!=='IMG'&&t!=='BR'&&t!=='HR')el.setAttribute('style',st);
+        if(t==='A'){
+          var h=(n.getAttribute('href')||'').trim();
+          if(!/^(https?:\/\/|mailto:|tel:)/i.test(h)){walk(n,to,depth+1);continue}
+          el.setAttribute('href',h);el.setAttribute('target','_blank');el.setAttribute('rel','noopener noreferrer');
+        }else if(t==='IMG'){
+          var s=(n.getAttribute('src')||'').trim();
+          var okSrc=/^https:\/\//i.test(s)||(editing&&/^data:image\/(jpeg|png|webp|gif);base64,/i.test(s));
+          if(!okSrc)continue;
+          el.setAttribute('src',s);
+          el.setAttribute('alt',String(n.getAttribute('alt')||'').slice(0,200));
+          var cl=n.getAttribute('class')||'';
+          var m=cl.match(/\bnw(100|75|50|33)\b/);
+          if(m)el.setAttribute('class','nw'+m[1]);
+          var fin=n.getAttribute('data-final')||'';
+          if(editing&&/^https:\/\//i.test(fin))el.setAttribute('data-final',fin);
+        }else if(t==='TD'||t==='TH'){
+          var cs=parseInt(n.getAttribute('colspan'),10);if(cs>1&&cs<20)el.setAttribute('colspan',String(cs));
+        }
+        if(t!=='IMG'&&t!=='BR'&&t!=='HR')walk(n,el,depth+1);
+        to.appendChild(el);
+      }
+    }
+    walk(src,dst,0);
+    return dst.innerHTML;
+  }
+  function nsPlain(html){
+    var d=document.implementation.createHTMLDocument(''),x=d.createElement('div');
+    x.innerHTML=String(html||'').replace(/<\/(p|h[2-4]|li|div|blockquote|tr)>|<br\s*\/?>/gi,'\n');
+    return (x.textContent||'').replace(/\n{3,}/g,'\n\n').trim();
+  }
+  function nvNode(u){
+    var v=nvVideo(u),w;
+    if(v&&v.t==='f'){
+      w=document.createElement('div');w.className='nvid';
+      var f=document.createElement('iframe');f.src=v.src;f.loading='lazy';f.allowFullscreen=true;
+      f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
+      f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.title='فيديو';w.appendChild(f);return w;
+    }
+    if(v){w=document.createElement('video');w.className='nvmp4';w.src=v.src;w.controls=true;w.preload='metadata';return w}
+    w=document.createElement('a');w.className='nvlink';w.href=u;w.target='_blank';w.rel='noopener noreferrer';w.textContent='شاهد الفيديو';return w;
+  }
+  function nsRender(html,box){
+    box.classList.add('nhtml');
+    box.innerHTML=nsClean(html,false);
+    Array.prototype.forEach.call(box.querySelectorAll('figure[data-video]'),function(f){
+      f.parentNode.replaceChild(nvNode(f.getAttribute('data-video')),f);
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('img'),function(im){im.loading='lazy';im.setAttribute('referrerpolicy','no-referrer')});
+  }
   var CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   function renderNews(){
     var box=$('newsList');box.innerHTML='';
@@ -2598,7 +2711,7 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
       var t=document.createElement('span');t.className='nt';t.textContent=String(n.title||'(بدون عنوان)');h.appendChild(t);
       var d=document.createElement('span');d.className='ntime';d.textContent=newsDT(n.date);h.appendChild(d);
       c.appendChild(h);
-      if(n.text){var b=document.createElement('div');b.className='nb';richRender(n.text,b);c.appendChild(b)}
+      if(n.html||n.text){var b=document.createElement('div');b.className='nb';if(n.html)nsRender(String(n.html),b);else richRender(n.text,b);c.appendChild(b)}
       if(n.link&&/^https?:\/\//i.test(String(n.link))){
         var a=document.createElement('a');a.href=String(n.link);a.target='_blank';a.rel='noopener noreferrer';a.textContent='شاهد التفاصيل';c.appendChild(a);
       }
@@ -2676,6 +2789,22 @@ html[data-theme="light"] .hh-btn.alt{box-shadow:0 4px 0 #d9bb62,0 10px 14px rgba
   }
   homeSocial();
   if(!ls('social'))setSocial('','');
+  // ===== مشاركة التطبيق (الرابط والنص من الأدمن: shareUrl / shareText) =====
+  function shareApp(){
+    var url=String(CFG.shareUrl||'').trim();if(!/^https?:\/\//i.test(url))url='https://bahaaelnagar.github.io/Dahabi/';
+    var text=String(CFG.shareText||'').trim()||'جرّب تطبيق ذهبي لمتابعة أسعار الذهب والفضة والدولار لحظة بلحظة.';
+    var sh=CAP('Share');
+    var fallback=function(){
+      var full=text+'\n'+url;
+      if(navigator.share){navigator.share({title:'ذهبي',text:text,url:url}).catch(function(){});return}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(full).then(function(){showBackToast('تم نسخ رابط التطبيق')},function(){showBackToast(url)});return}
+      showBackToast(url);
+    };
+    if(sh&&sh.share){sh.share({title:'ذهبي',text:text,url:url,dialogTitle:'شارك التطبيق'}).catch(function(e){if(!/cancel/i.test(String(e&&e.message)))fallback()})}
+    else fallback();
+  }
+  ['hhShare','dShare'].forEach(function(id){var b=$(id);if(b)b.addEventListener('click',shareApp)});
+
   var navStack = [];
   var backExitArmedAt = 0;
   var toastTimer = null;

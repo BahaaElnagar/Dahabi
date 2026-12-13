@@ -54,6 +54,29 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:480px){.grid{grid-template-columns:1fr}}
 .cur{font-size:12px;color:var(--muted);margin-top:3px}
+.tpanel#nPanel{position:fixed;inset-inline:8px;bottom:8px;z-index:60;background:var(--panel);max-height:75vh;overflow:auto;box-shadow:0 -6px 24px rgba(0,0,0,.55)}
+.tb select{width:auto;padding:6px 8px;font-size:14px;border-radius:9px;background:var(--bg);color:var(--gold);border:1px solid var(--line)}
+.nsticky{position:sticky;top:58px;z-index:30;background:var(--panel);padding:6px 0}
+.tbc{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:7px 9px;margin:0;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--gold);font-size:14px;font-weight:700;cursor:pointer}
+.tbc input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
+.ned{min-height:260px;max-height:70vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;line-height:1.9;word-break:break-word;outline:none}
+.ned:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,191,42,.35)}
+.ned:empty::before{content:attr(data-ph);color:var(--muted)}
+.nhtml p{margin:0 0 .8em}
+.nhtml h2,.nhtml h3,.nhtml h4{color:var(--gold);font-weight:800;margin:1em 0 .4em;line-height:1.5}
+.nhtml h2{font-size:21px}.nhtml h3{font-size:18px}.nhtml h4{font-size:16px}
+.nhtml ol,.nhtml ul{margin:0 0 .8em;padding-inline-start:24px}
+.nhtml blockquote{margin:0 0 .8em;padding:6px 12px;border-inline-start:3px solid var(--gold);background:rgba(242,191,42,.08);border-radius:6px}
+.nhtml img{display:block;max-width:100%;height:auto;border-radius:10px;margin:.7em auto}
+.nhtml img.nw75{width:75%}.nhtml img.nw50{width:50%}.nhtml img.nw33{width:33%}
+.nhtml table{border-collapse:collapse;max-width:100%;margin:.7em 0}
+.nhtml td,.nhtml th{border:1px solid var(--line);padding:6px 10px;min-width:50px}
+.nhtml th{background:rgba(242,191,42,.12)}
+.nhtml hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.nhtml a{color:var(--gold)}
+.ned figure[data-video]{margin:.7em 0;padding:14px;border:1px dashed var(--gold);border-radius:10px;text-align:center;color:var(--muted);direction:ltr;font-size:13px;word-break:break-all}
+.ned figure[data-video]::before{content:"🎬 فيديو: " attr(data-video)}
+.pv.nhtml p{white-space:normal}
 .tb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .tb button{width:auto;margin:0;padding:7px 11px;font-size:14px;font-weight:700;background:var(--bg);color:var(--gold);border:1px solid var(--line);border-radius:9px}
 .tb button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
@@ -205,6 +228,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <input id="facebookUrl" type="url" inputmode="url" placeholder="https://facebook.com/...">
       <label>رابط قناة يوتيوب</label>
       <input id="youtubeUrl" type="url" inputmode="url" placeholder="https://youtube.com/@...">
+      <label>رابط مشاركة التطبيق (بعد النشر حط رابط Google Play)</label>
+      <input id="shareUrl" type="url" inputmode="url" dir="ltr" placeholder="https://play.google.com/store/apps/details?id=com.bahaa.dahabi">
+      <label>نص رسالة المشاركة</label>
+      <input id="shareText" type="text" maxlength="200" placeholder="جرّب تطبيق ذهبي لمتابعة أسعار الذهب والفضة والدولار">
       <label>مفتاح نموذج "تواصل معنا" (Web3Forms)</label>
       <input id="contactKey" type="text" dir="ltr" autocomplete="off" placeholder="الصق المفتاح اللي وصلك على الإيميل">
       <div class="hint">من web3forms.com اكتب إيميلك واضغط Create Access Key، هيوصلك المفتاح على الإيميل. المفتاح ده ليس سرّي، وبيخلّي رسائل الزوار توصل لإيميلك من غير ما الإيميل يظهر في التطبيق. سيبه فاضي لو عايز توقف النموذج.</div>
@@ -218,29 +245,63 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <label>العنوان</label>
       <input id="nTitle" type="text" maxlength="120" placeholder="مثال: الذهب يرتفع مع هبوط الدولار">
       <label>النص</label>
-      <div class="tb" id="nTb">
-        <button type="button" data-f="undo" id="tbUndo" title="تراجع (Ctrl+Z)" disabled>↶ تراجع</button>
-        <button type="button" data-f="b" title="غامق"><b>B</b></button>
-        <button type="button" data-f="i" title="مائل"><i>I</i></button>
-        <button type="button" data-f="h2">عنوان كبير</button>
-        <button type="button" data-f="h3">عنوان فرعي</button>
-        <button type="button" data-f="ul">• قائمة</button>
-        <button type="button" data-f="q">اقتباس</button>
-        <button type="button" data-f="hr">فاصل</button>
-        <button type="button" data-f="link">رابط</button>
+      <div class="tb nsticky" id="nTb">
+        <button type="button" data-f="undo" title="تراجع (Ctrl+Z)">↶</button>
+        <button type="button" data-f="redo" title="إعادة (Ctrl+Y)">↷</button>
+        <select id="tbBlock" title="نوع الفقرة"><option value="P">فقرة عادية</option><option value="H2">عنوان كبير</option><option value="H3">عنوان متوسط</option><option value="H4">عنوان صغير</option><option value="BLOCKQUOTE">اقتباس</option></select>
+        <select id="tbSize" title="حجم الخط"><option value="">حجم الخط</option><option value="2">صغير</option><option value="3">عادي</option><option value="4">كبير</option><option value="5">كبير جدًا</option><option value="6">ضخم</option></select>
+        <button type="button" data-f="bold" title="غامق (Ctrl+B)"><b>B</b></button>
+        <button type="button" data-f="italic" title="مائل (Ctrl+I)"><i>I</i></button>
+        <button type="button" data-f="underline" title="تسطير (Ctrl+U)"><u>U</u></button>
+        <button type="button" data-f="strikeThrough" title="شطب"><s>S</s></button>
+        <label class="tbc" title="لون الخط"><span style="border-bottom:3px solid #f2bf2a" id="tbForeIc">A</span><input type="color" id="tbFore" value="#f2bf2a"></label>
+        <label class="tbc" title="تظليل"><span style="background:#f2bf2a;color:#1a1405;padding:0 4px;border-radius:3px" id="tbBackIc">ab</span><input type="color" id="tbBack" value="#f2bf2a"></label>
+        <button type="button" data-f="insertUnorderedList" title="قائمة نقطية">• ≡</button>
+        <button type="button" data-f="insertOrderedList" title="قائمة مرقمة">1. ≡</button>
+        <button type="button" data-f="justifyRight" title="يمين">⇥</button>
+        <button type="button" data-f="justifyCenter" title="وسط">↔</button>
+        <button type="button" data-f="justifyLeft" title="يسار">⇤</button>
+        <button type="button" data-f="justifyFull" title="ضبط">☰</button>
+        <button type="button" data-f="link" title="إدراج رابط (Ctrl+K)">رابط</button>
+        <button type="button" data-f="unlink" title="إزالة الرابط">فك رابط</button>
+        <button type="button" data-f="image">صورة</button>
         <button type="button" data-f="video">فيديو</button>
+        <button type="button" data-f="table">جدول</button>
+        <button type="button" data-f="hr" title="خط فاصل">فاصل</button>
+        <button type="button" data-f="clear" title="مسح التنسيق">مسح التنسيق</button>
+        <button type="button" data-f="src" title="عرض/تعديل كود HTML">&lt;/&gt;</button>
         <button type="button" data-f="prev">معاينة</button>
       </div>
       <div class="tpanel" id="nPanel" style="display:none">
         <div id="pTextRow"><label for="pText">النص اللي هيظهر على الرابط</label>
         <input id="pText" type="text" placeholder="مثال: اضغط هنا لمشاهدة التفاصيل"></div>
-        <label for="pUrl" id="pUrlLbl">الرابط</label>
-        <input id="pUrl" type="url" inputmode="url" dir="ltr" placeholder="https://...">
+        <div id="pImgRow" style="display:none">
+          <label for="pFile">اختار صورة من جهازك (هتترفع على GitHub)</label>
+          <input id="pFile" type="file" accept="image/*">
+          <label for="pImgUrl">أو رابط صورة جاهز (https)</label>
+          <input id="pImgUrl" type="url" inputmode="url" dir="ltr" placeholder="https://...">
+          <label for="pAlt">وصف الصورة (اختياري)</label>
+          <input id="pAlt" type="text" maxlength="200">
+          <label for="pW">العرض</label>
+          <select id="pW"><option value="100">كامل</option><option value="75">٧٥٪</option><option value="50">٥٠٪</option><option value="33">٣٣٪</option></select>
+          <div id="pPatBox">
+            <label for="pPat">مفتاح GitHub (Fine-grained token، صلاحية Contents: Read and write على مستودع Dahabi بس)</label>
+            <input id="pPat" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_...">
+            <div class="hint">بيتحفظ على الجهاز ده بس ومش بيتبعت لأي مكان غير GitHub.</div>
+          </div>
+        </div>
+        <div id="pTblRow" style="display:none">
+          <label for="pRows">عدد الصفوف</label><input id="pRows" type="number" min="1" max="30" value="3">
+          <label for="pCols">عدد الأعمدة</label><input id="pCols" type="number" min="1" max="8" value="3">
+        </div>
+        <div id="pUrlRow"><label for="pUrl" id="pUrlLbl">الرابط</label>
+        <input id="pUrl" type="url" inputmode="url" dir="ltr" placeholder="https://..."></div>
         <div class="hint" id="pHint"></div>
         <div class="tpb"><button type="button" id="pOk">إضافة</button><button type="button" class="sec" id="pNo">إلغاء</button></div>
       </div>
-      <textarea id="nText" rows="10" maxlength="8000" placeholder="اكتب الخبر أو التحليل هنا. حدّد كلمة واضغط على زر التنسيق."></textarea>
-      <div class="pv" id="nPrev" style="display:none"></div>
+      <div class="ned nhtml" id="nEd" contenteditable="true" dir="rtl" spellcheck="false" data-ph="اكتب الخبر أو التحليل هنا..."></div>
+      <textarea id="nSrc" rows="12" dir="ltr" style="display:none;font-family:monospace;font-size:14px"></textarea>
+      <div class="pv nhtml" id="nPrev" style="display:none"></div>
       <label>رابط (اختياري، مثلًا فيديو على يوتيوب)</label>
       <input id="nLink" type="url" inputmode="url" placeholder="https://youtube.com/...">
       <button id="nPub" type="button">نشر الخبر</button>
@@ -458,7 +519,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     });
   }
   rebuildBkMap();
-  var URLS={bankLogos:'شعارات البنوك',facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب',contactKey:'مفتاح نموذج التواصل'};
+  var URLS={bankLogos:'شعارات البنوك',facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب',shareUrl:'رابط مشاركة التطبيق',shareText:'نص المشاركة',contactKey:'مفتاح نموذج التواصل'};
   var touched={};
 
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -772,6 +833,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
       var sl=(ad.slots&&ad.slots[k])||{},on=(sl.on===undefined)?(k==='bottom'):(sl.on===true);
       $('adsOn_'+k).value=on?'1':'0';$('adsCode_'+k).value=sl.code||'';
     });
+    $('shareUrl').placeholder=cfg.shareUrl?'الحالي: '+cfg.shareUrl:'https://play.google.com/store/apps/details?id=com.bahaa.dahabi';
+    $('shareText').placeholder=cfg.shareText?'الحالي: '+cfg.shareText:'جرّب تطبيق ذهبي لمتابعة أسعار الذهب والفضة والدولار';
     $('youtubeUrl').placeholder=cfg.youtubeUrl?'الحالي: '+cfg.youtubeUrl:'https://youtube.com/@...';
     syncLiveWidgetsUi(cfg.liveWidgets);
   }
@@ -919,7 +982,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
         else if(id==='bankLogos')edits[id]=parseLogos($(id).value);
         else edits[id]=$(id).value.trim();
       });
-      ['facebookUrl','youtubeUrl'].forEach(function(k){
+      ['facebookUrl','youtubeUrl','shareUrl'].forEach(function(k){
         if(edits[k]&&!/^https?:\/\//i.test(edits[k]))throw new Error('الرابط لازم يبدأ بـ https://');
       });
       if(edits.contactKey&&!/^[\w-]{16,64}$/.test(edits.contactKey))throw new Error('مفتاح التواصل غير صحيح. انسخه كامل من إيميل Web3Forms.');
@@ -1114,14 +1177,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
   }
   function nEdit(n){
     nEditId=n.id;
-    $('nTitle').value=n.title||'';$('nText').value=n.text||'';$('nLink').value=n.link||'';
-    $('nPub').textContent='حفظ التعديل';$('nCancel').style.display='block';panelClose();hReset();refreshPrev();
+    $('nTitle').value=n.title||'';$('nLink').value=n.link||'';
+    tbReset();setEditorHtml(n.html?n.html:mdToHtml(n.text||''));
+    $('nPub').textContent='حفظ التعديل';$('nCancel').style.display='block';
     nmsg('بتعدّل منشور. عدّل واضغط "حفظ التعديل" (التاريخ والوقت بيفضلوا زي ما هم).',true);
     if($('nTitle').scrollIntoView)$('nTitle').scrollIntoView({behavior:'smooth',block:'center'});
   }
   function nReset(){
-    nEditId=null;$('nTitle').value='';$('nText').value='';$('nLink').value='';
-    $('nPub').textContent='نشر الخبر';$('nCancel').style.display='none';tbReset();hReset();
+    nEditId=null;$('nTitle').value='';$('nLink').value='';
+    tbReset();setEditorHtml('');
+    $('nPub').textContent='نشر الخبر';$('nCancel').style.display='none';
   }
   function nLoad(silent){
     consumeTokInput();
@@ -1132,21 +1197,26 @@ button:disabled{opacity:.5;cursor:not-allowed}
   }
   function nPublish(){
     consumeTokInput();
-    var title=$('nTitle').value.trim(),text=$('nText').value.trim(),link=$('nLink').value.trim();
-    if(!title&&!text){nmsg('اكتب عنوان أو نص الأول.',false);return}
+    var title=$('nTitle').value.trim(),link=$('nLink').value.trim();
     if(link&&!/^https?:\/\//i.test(link)){nmsg('الرابط لازم يبدأ بـ https://',false);return}
     var editing=nEditId!==null,eid=nEditId;
-    $('nPub').disabled=true;nmsg(editing?'جاري حفظ التعديل…':'جاري النشر…',true);
-    nFetch().then(function(x){
-      if(editing){
-        var idx=-1;x.items.forEach(function(it,i){if(String(it.id)===String(eid))idx=i});
-        if(idx<0)throw new Error('المنشور ده اتحذف أو مش موجود. اضغط "إلغاء التعديل".');
-        var items=x.items.slice();
-        items[idx]=Object.assign({},items[idx],{title:title,text:text,link:link,edited:new Date().toISOString()});
-        return nPut(x,items,'تعديل خبر: '+(title||text).slice(0,40));
-      }
-      var item={id:Date.now(),date:new Date().toISOString(),title:title,text:text,link:link};
-      return nPut(x,nAdd(x.items,item),'نشر خبر: '+(title||text).slice(0,40));
+    $('nPub').disabled=true;nmsg('جاري تجهيز الخبر (ورفع الصور لو فيه)…',true);
+    nFinalHtml().then(function(html){
+      var text=nsPlain(html).slice(0,8000);
+      if(!title&&!text&&!html)throw new Error('اكتب عنوان أو نص الأول.');
+      if(html.length>60000)throw new Error('الخبر كبير أوي. قسّمه لخبرين أو قلّل الجداول والتنسيقات.');
+      nmsg(editing?'جاري حفظ التعديل…':'جاري النشر…',true);
+      return nFetch().then(function(x){
+        if(editing){
+          var idx=-1;x.items.forEach(function(it,i){if(String(it.id)===String(eid))idx=i});
+          if(idx<0)throw new Error('المنشور ده اتحذف أو مش موجود. اضغط "إلغاء التعديل".');
+          var items=x.items.slice();
+          items[idx]=Object.assign({},items[idx],{title:title,text:text,html:html,link:link,edited:new Date().toISOString()});
+          return nPut(x,items,'تعديل خبر: '+(title||text).slice(0,40));
+        }
+        var item={id:Date.now(),date:new Date().toISOString(),title:title,text:text,html:html,link:link};
+        return nPut(x,nAdd(x.items,item),'نشر خبر: '+(title||text).slice(0,40));
+      });
     }).then(function(items){
       nReset();
       nRender(items);nmsg(editing?'تم حفظ التعديل. هيظهر في التطبيق خلال دقائق.':'تم النشر. هيظهر في التطبيق خلال دقائق (بعد تحديث الصفحة).',true);
@@ -1161,114 +1231,346 @@ button:disabled{opacity:.5;cursor:not-allowed}
       .catch(function(e){nmsg(e.message||'تعذّر الاتصال',false)});
   }
 
-  var ta=$('nText'),pMode=null,pRange=[0,0],prevOn=false;
+  // ===== منظّف HTML للأخبار (قائمة بيضاء) =====
+  var NSOK={P:1,BR:1,H2:1,H3:1,H4:1,STRONG:1,B:1,EM:1,I:1,U:1,S:1,STRIKE:1,DEL:1,UL:1,OL:1,LI:1,BLOCKQUOTE:1,HR:1,A:1,IMG:1,SPAN:1,DIV:1,TABLE:1,THEAD:1,TBODY:1,TR:1,TD:1,TH:1,FIGURE:1,FONT:1,SUB:1,SUP:1};
+  var NSDROP={SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,SVG:1,MATH:1,FORM:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1,VIDEO:1,AUDIO:1,TEMPLATE:1,NOSCRIPT:1,HEAD:1,TITLE:1};
+  var NSSZ={1:'x-small',2:'small',3:'medium',4:'large',5:'x-large',6:'xx-large',7:'xxx-large'};
+  var NSRENAME={B:'STRONG',I:'EM',STRIKE:'S',DEL:'S'};
+  function nsColor(v){
+    v=String(v).trim().toLowerCase();
+    return (/^#[0-9a-f]{3,8}$/.test(v)||/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*[\d.]+\s*)?\)$/.test(v))?v:'';
+  }
+  function nsStyle(s){
+    var out=[];
+    String(s||'').split(';').forEach(function(p){
+      var i=p.indexOf(':');if(i<0)return;
+      var k=p.slice(0,i).trim().toLowerCase(),v=p.slice(i+1).trim().toLowerCase(),c;
+      if(k==='color'||k==='background-color'){c=nsColor(v);if(c)out.push(k+':'+c)}
+      else if(k==='text-align'&&/^(right|left|center|justify)$/.test(v))out.push(k+':'+v);
+      else if(k==='font-size'&&(/^(x-small|small|medium|large|x-large|xx-large|xxx-large)$/.test(v)||/^(1\d|2\d|3\d|40)px$/.test(v)))out.push(k+':'+v);
+      else if(k==='font-weight'&&/^(bold|700|800|900)$/.test(v))out.push('font-weight:bold');
+      else if(k==='font-style'&&v==='italic')out.push('font-style:italic');
+      else if(k==='text-decoration'&&/^(underline|line-through)$/.test(v))out.push('text-decoration:'+v);
+    });
+    return out.join(';');
+  }
+  function nsClean(html,editing){
+    var d=document.implementation.createHTMLDocument(''),src=d.createElement('div'),dst=d.createElement('div');
+    src.innerHTML=String(html||'');
+    function walk(from,to,depth){
+      if(depth>25)return;
+      for(var n=from.firstChild;n;n=n.nextSibling){
+        if(n.nodeType===3){to.appendChild(d.createTextNode(n.nodeValue));continue}
+        if(n.nodeType!==1)continue;
+        var t=n.tagName;
+        if(NSDROP[t])continue;
+        if(t==='FIGURE'){
+          var vu=n.getAttribute('data-video')||'';
+          if(/^https?:\/\//i.test(vu)&&vu.length<600){
+            var f=d.createElement('figure');f.setAttribute('data-video',vu);
+            if(editing)f.setAttribute('contenteditable','false');
+            to.appendChild(f);
+          }
+          continue;
+        }
+        if(!NSOK[t]){walk(n,to,depth+1);continue}
+        var el=d.createElement(NSRENAME[t]||(t==='FONT'?'SPAN':t)),st='';
+        if(t==='FONT'){
+          var fc=n.getAttribute('color'),fs=n.getAttribute('size');
+          if(fc&&nsColor(fc))st+='color:'+nsColor(fc)+';';
+          if(fs&&NSSZ[fs])st+='font-size:'+NSSZ[fs]+';';
+        }
+        if(n.getAttribute('style'))st+=n.getAttribute('style');
+        st=nsStyle(st);
+        if(st&&t!=='IMG'&&t!=='BR'&&t!=='HR')el.setAttribute('style',st);
+        if(t==='A'){
+          var h=(n.getAttribute('href')||'').trim();
+          if(!/^(https?:\/\/|mailto:|tel:)/i.test(h)){walk(n,to,depth+1);continue}
+          el.setAttribute('href',h);el.setAttribute('target','_blank');el.setAttribute('rel','noopener noreferrer');
+        }else if(t==='IMG'){
+          var s=(n.getAttribute('src')||'').trim();
+          var okSrc=/^https:\/\//i.test(s)||(editing&&/^data:image\/(jpeg|png|webp|gif);base64,/i.test(s));
+          if(!okSrc)continue;
+          el.setAttribute('src',s);
+          el.setAttribute('alt',String(n.getAttribute('alt')||'').slice(0,200));
+          var cl=n.getAttribute('class')||'';
+          var m=cl.match(/\bnw(100|75|50|33)\b/);
+          if(m)el.setAttribute('class','nw'+m[1]);
+          var fin=n.getAttribute('data-final')||'';
+          if(editing&&/^https:\/\//i.test(fin))el.setAttribute('data-final',fin);
+        }else if(t==='TD'||t==='TH'){
+          var cs=parseInt(n.getAttribute('colspan'),10);if(cs>1&&cs<20)el.setAttribute('colspan',String(cs));
+        }
+        if(t!=='IMG'&&t!=='BR'&&t!=='HR')walk(n,el,depth+1);
+        to.appendChild(el);
+      }
+    }
+    walk(src,dst,0);
+    return dst.innerHTML;
+  }
+  function nsPlain(html){
+    var d=document.implementation.createHTMLDocument(''),x=d.createElement('div');
+    x.innerHTML=String(html||'').replace(/<\/(p|h[2-4]|li|div|blockquote|tr)>|<br\s*\/?>/gi,'\n');
+    return (x.textContent||'').replace(/\n{3,}/g,'\n\n').trim();
+  }
+  function nvNode(u){
+    var v=nvVideo(u),w;
+    if(v&&v.t==='f'){
+      w=document.createElement('div');w.className='nvid';
+      var f=document.createElement('iframe');f.src=v.src;f.loading='lazy';f.allowFullscreen=true;
+      f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
+      f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.title='فيديو';w.appendChild(f);return w;
+    }
+    if(v){w=document.createElement('video');w.className='nvmp4';w.src=v.src;w.controls=true;w.preload='metadata';return w}
+    w=document.createElement('a');w.className='nvlink';w.href=u;w.target='_blank';w.rel='noopener noreferrer';w.textContent='شاهد الفيديو';return w;
+  }
+  function nsRender(html,box,edit){
+    box.classList.add('nhtml');
+    box.innerHTML=nsClean(html,!!edit);
+    Array.prototype.forEach.call(box.querySelectorAll('figure[data-video]'),function(f){
+      f.parentNode.replaceChild(nvNode(f.getAttribute('data-video')),f);
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('img'),function(im){im.loading='lazy';im.setAttribute('referrerpolicy','no-referrer')});
+  }
+  // ===== محرر الأخبار (WYSIWYG) =====
+  var ed=$('nEd'),srcTa=$('nSrc'),pMode=null,pSaved=null,saved=null,prevOn=false,srcOn=false;
+  var UPF={},GH_KEY='dahabi_gh_pat',PAGES='https://'+OWNER.toLowerCase()+'.github.io/'+REPO+'/';
+  try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+  function nEsc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function getPat(){try{return localStorage.getItem(GH_KEY)||''}catch(e){return ''}}
+  function setPat(v){try{localStorage.setItem(GH_KEY,v)}catch(e){}}
+  function getEditorHtml(){return srcOn?srcTa.value:ed.innerHTML}
+  function setEditorHtml(h){
+    var c=nsClean(h,true);ed.innerHTML=c;srcTa.value=c;saved=null;
+    if(!nsPlain(c)&&!/<(img|figure|hr|table)/i.test(c))ed.innerHTML='';
+  }
   function refreshPrev(){
     if(!prevOn)return;
     var b=$('nPrev');b.innerHTML='';
-    if(!ta.value.trim()){b.textContent='المعاينة هتظهر هنا.';return}
-    richRender(ta.value,b);
+    var h=getEditorHtml();
+    if(!nsPlain(h)&&!/<(img|figure|table)/i.test(h)){b.textContent='المعاينة هتظهر هنا.';return}
+    nsRender(h,b,true);
   }
-  var hist=[],lastVal='',typeTimer=0;
-  function undoBtn(){$('tbUndo').disabled=!hist.length}
-  function hPush(v,a,b){
-    if(hist.length&&hist[hist.length-1].v===v)return;
-    hist.push({v:v,a:a,b:b});if(hist.length>100)hist.shift();undoBtn();
+  function inEd(r){return r&&ed.contains(r.commonAncestorContainer)}
+  var TB_ST=['bold','italic','underline','strikeThrough','insertUnorderedList','insertOrderedList','justifyRight','justifyCenter','justifyLeft','justifyFull'];
+  function syncTb(){
+    if(srcOn)return;
+    TB_ST.forEach(function(c){
+      var b=$('nTb').querySelector('button[data-f="'+c+'"]');if(!b)return;
+      var on=false;try{on=document.queryCommandState(c)}catch(e){}
+      b.classList.toggle('on',on);
+    });
+    var v='P';try{v=String(document.queryCommandValue('formatBlock')||'').toUpperCase()}catch(e){}
+    $('tbBlock').value=/^(H2|H3|H4|BLOCKQUOTE)$/.test(v)?v:'P';
   }
-  function hReset(){hist=[];lastVal=ta.value;clearTimeout(typeTimer);typeTimer=0;undoBtn()}
-  function tbUndo(){
-    if(!hist.length)return;
-    var h=hist.pop();clearTimeout(typeTimer);typeTimer=0;
-    ta.value=h.v;lastVal=h.v;ta.focus();ta.setSelectionRange(h.a,h.b);refreshPrev();undoBtn();
+  document.addEventListener('selectionchange',function(){
+    var s=window.getSelection();
+    if(s&&s.rangeCount&&inEd(s.getRangeAt(0))){saved=s.getRangeAt(0).cloneRange();syncTb()}
+  });
+  function restore(){
+    ed.focus({preventScroll:true});
+    var s=window.getSelection();
+    if(!saved||!ed.contains(saved.commonAncestorContainer)){saved=document.createRange();saved.selectNodeContents(ed);saved.collapse(false)}
+    s.removeAllRanges();s.addRange(saved);
   }
-  function tbRep(a,b,str,sa,sb){
-    hPush(ta.value,ta.selectionStart,ta.selectionEnd);clearTimeout(typeTimer);typeTimer=0;
-    ta.value=ta.value.slice(0,a)+str+ta.value.slice(b);
-    lastVal=ta.value;
-    ta.focus();ta.setSelectionRange(sa,sb);refreshPrev();undoBtn();
-  }
-  function tbWrap(l,r,ph){
-    var a=ta.selectionStart,b=ta.selectionEnd,t=ta.value.slice(a,b)||ph;
-    tbRep(a,b,l+t+r,a+l.length,a+l.length+t.length);
-  }
-  function tbLines(prefix,ph){
-    var v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
-    var ls=v.lastIndexOf('\n',a-1)+1,le=v.indexOf('\n',b);if(le<0)le=v.length;
-    var strip=/^(#{2,3}\s+|[-•]\s+|>\s?)/;
-    var out=v.slice(ls,le).split('\n').map(function(l){
-      if(l.indexOf(prefix)===0)return l.slice(prefix.length);
-      l=l.replace(strip,'');
-      if(!l.trim()&&ph)l=ph;
-      return l.trim()?prefix+l:l;
-    }).join('\n');
-    tbRep(ls,le,out,ls,ls+out.length);
-  }
-  function tbBlock(str){
-    var v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
-    var before=v.slice(0,a),after=v.slice(b);
-    var pre=!before?'':/\n\n$/.test(before)?'':/\n$/.test(before)?'\n':'\n\n';
-    var post=!after?'\n':/^\n\n/.test(after)?'':/^\n/.test(after)?'':'\n\n';
-    var ins=pre+str+post,p=a+ins.length;
-    tbRep(a,b,ins,p,p);
-  }
-  function panelOpen(mode){
-    pMode=mode;pRange=[ta.selectionStart,ta.selectionEnd];
-    var sel=ta.value.slice(pRange[0],pRange[1]).replace(/\n/g,' ');
-    $('nPanel').style.display='block';
-    $('pTextRow').style.display=mode==='link'?'block':'none';
-    $('pUrlLbl').textContent=mode==='link'?'الرابط':'رابط الفيديو';
-    $('pText').value=mode==='link'?sel:'';$('pUrl').value='';
-    $('pHint').textContent=mode==='link'?'اكتب الكلمة اللي عايزها تظهر للقارئ، والرابط اللي هتفتحه.':'يدعم يوتيوب وفيسبوك وروابط mp4. أي رابط تاني هيظهر كزر "شاهد الفيديو".';
-    setTimeout(function(){(mode==='link'&&!sel?$('pText'):$('pUrl')).focus()},0);
+  function ex(cmd,val,css){
+    if(srcOn){nmsg('اقفل وضع الكود (</>) الأول.',false);return false}
+    var sy=window.scrollY,sx=window.scrollX,et=ed.scrollTop;
+    restore();
+    try{document.execCommand('styleWithCSS',false,!!css)}catch(e){}
+    var ok=false;try{ok=document.execCommand(cmd,false,val==null?null:val)}catch(e){}
+    refreshPrev();syncTb();
+    if(cmd!=='insertHTML'){
+      var pin=function(){window.scrollTo(sx,sy);ed.scrollTop=et};
+      pin();requestAnimationFrame(pin);setTimeout(pin,30);setTimeout(pin,120);
+    }
+    return ok;
   }
   function panelClose(){pMode=null;$('nPanel').style.display='none'}
+  function panelOpen(mode){
+    if(srcOn){nmsg('اقفل وضع الكود (</>) الأول.',false);return}
+    var s=window.getSelection();
+    pSaved=(s&&s.rangeCount&&inEd(s.getRangeAt(0)))?s.getRangeAt(0).cloneRange():(saved?saved.cloneRange():null);
+    var selTxt=pSaved?pSaved.toString().replace(/\s+/g,' ').trim():'';
+    pMode=mode;$('nPanel').style.display='block';
+    $('pTextRow').style.display=mode==='link'&&!selTxt?'block':'none';
+    $('pImgRow').style.display=mode==='image'?'block':'none';
+    $('pTblRow').style.display=mode==='table'?'block':'none';
+    $('pUrlRow').style.display=mode==='link'||mode==='video'?'block':'none';
+    $('pUrlLbl').textContent=mode==='link'?'الرابط':'رابط الفيديو';
+    $('pText').value='';$('pUrl').value='';$('pImgUrl').value='';$('pAlt').value='';$('pFile').value='';
+    $('pPatBox').style.display=getPat()?'none':'block';
+    $('pOk').textContent=mode==='image'?'إدراج الصورة':mode==='table'?'إدراج الجدول':'إضافة';
+    $('pHint').textContent=mode==='link'?(selTxt?'هيتحوّل النص المحدد لرابط.':'اكتب الكلمة اللي هتظهر للقارئ، والرابط.'):
+      mode==='video'?'يدعم يوتيوب وفيسبوك وروابط mp4. أي رابط تاني هيظهر كزر "شاهد الفيديو".':
+      mode==='image'?'الصورة بتتضغط تلقائيًا وبتترفع في مجلد news-img على GitHub وبتظهر في التطبيق بعد دقيقة أو اتنين.':'';
+    setTimeout(function(){var t=mode==='link'&&!selTxt?$('pText'):mode==='image'?$('pFile'):mode==='table'?$('pRows'):$('pUrl');t.focus({preventScroll:true})},0);
+  }
+  function usePanelSel(){saved=pSaved;}
+  function compressImg(file){
+    return new Promise(function(res,rej){
+      if(!/^image\//.test(file.type)){rej(new Error('الملف مش صورة.'));return}
+      var u=URL.createObjectURL(file),im=new Image();
+      im.onload=function(){
+        var w=im.naturalWidth,h=im.naturalHeight,m=1280,k=Math.min(1,m/Math.max(w,h));
+        var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+        var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+        URL.revokeObjectURL(u);
+        try{res(c.toDataURL('image/jpeg',0.82))}catch(e){rej(new Error('تعذّر معالجة الصورة.'))}
+      };
+      im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('تعذّر قراءة الصورة.'))};
+      im.src=u;
+    });
+  }
+  function ghPut(name,b64,pat){
+    return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/news-img/'+name,{
+      method:'PUT',
+      headers:{'Authorization':'Bearer '+pat,'Accept':'application/vnd.github+json','Content-Type':'application/json'},
+      body:JSON.stringify({message:'news image '+name,content:b64,branch:'main'})
+    }).then(function(r){
+      if(r.status===201||r.status===200)return true;
+      if(r.status===401)throw new Error('مفتاح GitHub غلط أو منتهي.');
+      if(r.status===403||r.status===404)throw new Error('مفتاح GitHub ملوش صلاحية Contents: Read and write على مستودع '+REPO+'.');
+      throw new Error('فشل رفع الصورة (خطأ '+r.status+').');
+    });
+  }
+  function addImageFile(file,alt,w){
+    var pat=$('pPat').value.trim()||getPat();
+    if(!pat){nmsg('اكتب مفتاح GitHub الأول عشان ترفع الصورة.',false);return Promise.resolve(false)}
+    if($('pPat').value.trim())setPat($('pPat').value.trim());
+    nmsg('جاري معالجة الصورة…',true);
+    return compressImg(file).then(function(dataUrl){
+      var name=Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'.jpg';
+      var fin=PAGES+'news-img/'+name;
+      var rec=UPF[fin]={err:null,done:false};
+      rec.p=ghPut(name,dataUrl.split(',')[1],pat).then(function(){rec.done=true;nmsg('تم رفع الصورة. هتظهر في التطبيق بعد دقيقة أو اتنين من النشر.',true)},function(e){rec.err=e;rec.done=true;nmsg(e.message,false)});
+      restore();
+      ex('insertHTML','<img src="'+dataUrl+'" data-final="'+fin+'" alt="'+nEsc(alt||'')+'" class="nw'+(w||100)+'">',false);
+      nmsg('الصورة اتضافت وبتترفع على GitHub…',true);
+      return true;
+    }).catch(function(e){nmsg(e.message||'تعذّر إضافة الصورة',false);return false});
+  }
   function panelOk(){
     var url=$('pUrl').value.trim();
-    if(!/^https?:\/\//i.test(url)){nmsg('الرابط لازم يبدأ بـ https://',false);$('pUrl').focus();return}
-    url=url.replace(/\s/g,'%20').replace(/\)/g,'%29').replace(/\}/g,'%7D');
     if(pMode==='link'){
-      var t=$('pText').value.trim().replace(/[\[\]\n]/g,' ')||url;
-      var ins='['+t+']('+url+')',a=pRange[0],b=pRange[1],p=a+ins.length;
-      tbRep(a,b,ins,p,p);
-    }else{
-      ta.setSelectionRange(pRange[1],pRange[1]);
-      tbBlock('{{video:'+url+'}}');
+      if(!/^(https?:\/\/|mailto:|tel:)/i.test(url)){nmsg('الرابط لازم يبدأ بـ https://',false);$('pUrl').focus();return}
+      usePanelSel();var txt=pSaved?pSaved.toString():'';
+      if(txt.trim())ex('createLink',url,false);
+      else{var t=$('pText').value.trim()||url;ex('insertHTML','<a href="'+nEsc(url)+'">'+nEsc(t)+'</a>&nbsp;',false)}
+    }else if(pMode==='video'){
+      if(!/^https?:\/\//i.test(url)){nmsg('الرابط لازم يبدأ بـ https://',false);$('pUrl').focus();return}
+      usePanelSel();ex('insertHTML','<figure data-video="'+nEsc(url)+'" contenteditable="false"></figure><p><br></p>',false);
+    }else if(pMode==='table'){
+      var r=Math.min(30,Math.max(1,parseInt($('pRows').value,10)||3)),c=Math.min(8,Math.max(1,parseInt($('pCols').value,10)||3)),h='<table><tbody>';
+      for(var i=0;i<r;i++){h+='<tr>';for(var j=0;j<c;j++)h+=(i===0?'<th>عنوان</th>':'<td><br></td>');h+='</tr>'}
+      usePanelSel();ex('insertHTML',h+'</tbody></table><p><br></p>',false);
+    }else if(pMode==='image'){
+      var f=$('pFile').files&&$('pFile').files[0],iu=$('pImgUrl').value.trim(),alt=$('pAlt').value.trim(),w=$('pW').value;
+      usePanelSel();
+      if(f){addImageFile(f,alt,w).then(function(ok){if(ok)panelClose()});return}
+      if(!/^https:\/\//i.test(iu)){nmsg('اختار صورة أو اكتب رابط يبدأ بـ https://',false);return}
+      ex('insertHTML','<img src="'+nEsc(iu)+'" alt="'+nEsc(alt)+'" class="nw'+w+'">',false);
     }
     panelClose();$('nmsg').className='msg';
   }
-  function tbReset(){panelClose();prevOn=false;$('nPrev').style.display='none';
-    Array.prototype.forEach.call($('nTb').querySelectorAll('button'),function(x){x.classList.remove('on')})}
+  function tbReset(){
+    panelClose();prevOn=false;srcOn=false;$('nPrev').style.display='none';srcTa.style.display='none';ed.style.display='block';
+    Array.prototype.forEach.call($('nTb').querySelectorAll('button'),function(x){x.classList.remove('on')});
+  }
+  // منع سحب التركيز من المحرر لما تضغط زر في الشريط (ده اللي كان بيعمل القفزة لتحت)
+  $('nTb').addEventListener('mousedown',function(e){
+    if(e.target.closest&&e.target.closest('button'))e.preventDefault();
+  });
   $('nTb').addEventListener('click',function(e){
     var bt=e.target.closest?e.target.closest('button[data-f]'):null;if(!bt)return;
     var f=bt.getAttribute('data-f');
-    if(f==='b')tbWrap('**','**','نص غامق');
-    else if(f==='i')tbWrap('*','*','نص مائل');
-    else if(f==='h2')tbLines('## ','عنوان');
-    else if(f==='h3')tbLines('### ','عنوان فرعي');
-    else if(f==='ul')tbLines('- ','');
-    else if(f==='q')tbLines('> ','');
-    else if(f==='hr')tbBlock('---');
-    else if(f==='link')panelOpen('link');
-    else if(f==='video')panelOpen('video');
-    else if(f==='undo')tbUndo();
+    if(f==='undo'||f==='redo')ex(f,null,false);
+    else if(f==='bold'||f==='italic'||f==='underline'||f==='strikeThrough'||f==='insertUnorderedList'||f==='insertOrderedList')ex(f,null,false);
+    else if(/^justify/.test(f))ex(f,null,true);
+    else if(f==='link'||f==='image'||f==='video'||f==='table')panelOpen(f);
+    else if(f==='unlink')ex('unlink',null,false);
+    else if(f==='hr')ex('insertHTML','<hr><p><br></p>',false);
+    else if(f==='clear'){ex('removeFormat',null,false);ex('unlink',null,false)}
+    else if(f==='src'){
+      if(!srcOn){srcTa.value=nsClean(ed.innerHTML,true);ed.style.display='none';srcTa.style.display='block';srcOn=true;bt.classList.add('on');panelClose()}
+      else{setEditorHtml(srcTa.value);srcTa.style.display='none';ed.style.display='block';srcOn=false;bt.classList.remove('on')}
+      refreshPrev();
+    }
     else if(f==='prev'){prevOn=!prevOn;bt.classList.toggle('on',prevOn);$('nPrev').style.display=prevOn?'block':'none';refreshPrev()}
   });
+  $('tbBlock').addEventListener('change',function(){
+    var v=this.value,cur='';try{cur=String(document.queryCommandValue('formatBlock')).toUpperCase()}catch(e){}
+    var inList=false;try{inList=document.queryCommandState('insertUnorderedList')||document.queryCommandState('insertOrderedList')}catch(e){}
+    if(inList){nmsg('الغي القائمة الأول (اضغط زر القائمة تاني) قبل تغيير نوع الفقرة.',false);syncTb();return}
+    if(v==='P'&&cur==='BLOCKQUOTE'){ex('outdent',null,false);ex('formatBlock','P',false)}
+    else ex('formatBlock',v,false);
+    ed.focus({preventScroll:true});
+  });
+  $('tbSize').addEventListener('change',function(){var v=this.value;if(v)ex('fontSize',v,true);this.value=''});
+  $('tbFore').addEventListener('input',function(){ex('foreColor',this.value,true);$('tbForeIc').style.borderBottomColor=this.value});
+  $('tbBack').addEventListener('input',function(){ex('hiliteColor',this.value,true);$('tbBackIc').style.background=this.value});
   $('pOk').onclick=panelOk;$('pNo').onclick=panelClose;
-  $('pUrl').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();panelOk()}});
-  $('pText').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('pUrl').focus()}});
-  ta.addEventListener('input',function(){
-    if(!typeTimer)hPush(lastVal,lastVal.length,lastVal.length);
-    clearTimeout(typeTimer);typeTimer=setTimeout(function(){typeTimer=0},700);
-    lastVal=ta.value;refreshPrev();
+  ['pUrl','pText','pImgUrl','pAlt'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();panelOk()}})});
+  ed.addEventListener('input',function(){refreshPrev()});
+  srcTa.addEventListener('input',function(){refreshPrev()});
+  ed.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='k'){e.preventDefault();panelOpen('link')}
   });
-  ta.addEventListener('keydown',function(e){
-    if((e.ctrlKey||e.metaKey)&&!e.shiftKey){
-      var k=e.key.toLowerCase();
-      if(k==='z'){e.preventDefault();tbUndo()}
-      else if(k==='b'){e.preventDefault();tbWrap('**','**','نص غامق')}
-      else if(k==='i'){e.preventDefault();tbWrap('*','*','نص مائل')}
-      else if(k==='k'){e.preventDefault();panelOpen('link')}
+  ed.addEventListener('paste',function(e){
+    var cd=e.clipboardData;if(!cd)return;
+    var fl=cd.files&&cd.files[0];
+    if(fl&&/^image\//.test(fl.type)){e.preventDefault();addImageFile(fl,'',100);return}
+    e.preventDefault();
+    var h=cd.getData('text/html'),t=cd.getData('text/plain');
+    if(h)document.execCommand('insertHTML',false,nsClean(h,true));
+    else if(t)document.execCommand('insertHTML',false,nEsc(t).replace(/\r/g,'').replace(/\n/g,'<br>'));
+    refreshPrev();
+  });
+  ed.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a');if(a)e.preventDefault();
+  });
+  // تحويل منشور قديم (ماركداون) إلى HTML للتعديل
+  function mdToHtml(text){
+    var lines=String(text||'').replace(/\r/g,'').split('\n').map(function(L){
+      var m=L.match(/^\{\{video:(https?:\/\/[^\s}]+)\}\}\s*$/);return m?'\u0001VID:'+m[1]+'\u0001':L;
+    });
+    var box=document.createElement('div');richRender(lines.join('\n'),box);
+    Array.prototype.forEach.call(box.querySelectorAll('p'),function(p){
+      var m=p.textContent.match(/^\u0001VID:(.+)\u0001$/);
+      if(m){var f=document.createElement('figure');f.setAttribute('data-video',m[1]);p.parentNode.replaceChild(f,p)}
+    });
+    var w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT,null,false),nodes=[],n;
+    while((n=w.nextNode()))if(n.nodeValue.indexOf('\n')>=0)nodes.push(n);
+    nodes.forEach(function(t){
+      var parts=t.nodeValue.split('\n'),fr=document.createDocumentFragment();
+      parts.forEach(function(s,i){if(i)fr.appendChild(document.createElement('br'));fr.appendChild(document.createTextNode(s))});
+      t.parentNode.replaceChild(fr,t);
+    });
+    return box.innerHTML;
+  }
+  // يجهّز HTML النهائي: ينتظر رفع الصور ويبدّل الروابط المؤقتة بروابط GitHub Pages
+  function nFinalHtml(){
+    var d=document.implementation.createHTMLDocument(''),x=d.createElement('div');
+    x.innerHTML=nsClean(getEditorHtml(),true);
+    var imgs=Array.prototype.slice.call(x.querySelectorAll('img')),waits=[];
+    for(var i=0;i<imgs.length;i++){
+      var im=imgs[i],fin=im.getAttribute('data-final'),src=im.getAttribute('src')||'';
+      if(fin&&UPF[fin])waits.push(UPF[fin].p);
+      else if(/^data:/i.test(src))return Promise.reject(new Error('فيه صورة مش مرفوعة. احذفها وأضفها تاني.'));
     }
-  });
+    return Promise.all(waits).then(function(){
+      imgs.forEach(function(im){
+        var fin=im.getAttribute('data-final');
+        if(fin){
+          if(UPF[fin]&&UPF[fin].err)throw new Error('فشل رفع صورة: '+UPF[fin].err.message);
+          im.setAttribute('src',fin);im.removeAttribute('data-final');
+        }
+      });
+      var out=nsClean(x.innerHTML,false).replace(/<p><\/p>/g,'').replace(/(<p><br><\/p>)+$/,'');
+      if(!nsPlain(out)&&!/<(img|figure|table)/i.test(out))out='';
+      return out;
+    });
+  }
 
   $('tokToggle').onclick=function(){
     var inp=$('tok');
