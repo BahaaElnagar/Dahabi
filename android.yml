@@ -17,7 +17,18 @@ jobs:
       - run: npm run build:www
       - run: npx cap add android
       - run: npx cap sync android
-      - name: Add AdMob app id and icons
+      - name: Replace default Capacitor icons
+        run: |
+          R=android/app/src/main/res
+          for k in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p $R/mipmap-$k
+            cp ic_${k}_launcher.png $R/mipmap-$k/ic_launcher.png
+            cp ic_${k}_round.png $R/mipmap-$k/ic_launcher_round.png
+            cp ic_${k}_foreground.png $R/mipmap-$k/ic_launcher_foreground.png
+          done
+          sed -i 's/#FFFFFF/#12100a/I' $R/values/ic_launcher_background.xml
+          cat $R/values/ic_launcher_background.xml
+      - name: Add AdMob app id
         run: |
           M=android/app/src/main/AndroidManifest.xml
           sed -i "s#</application>#<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP_ID\"/></application>#" $M
