@@ -14,8 +14,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe
 .w{max-width:560px;margin:0 auto;padding:16px 14px 150px}
 h1{color:var(--gold);font-size:24px;margin:6px 0 14px}
 .secNav{position:sticky;top:0;z-index:35;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;background:rgba(29,26,16,.96);backdrop-filter:blur(8px);padding:8px;border-radius:12px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.secNav a{color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:700;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
-.secNav a:hover{border-color:var(--gold);color:var(--gold)}
 .card{scroll-margin-top:68px;background:var(--panel);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid rgba(242,191,42,.12)}
 h2{font-size:16px;margin:0 0 6px}
 label{display:block;font-size:13.5px;color:var(--muted);margin:12px 0 3px}
@@ -43,13 +41,14 @@ input.chg{border-color:var(--gold)}
 .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
 .calcBox{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);font-size:13.5px;color:var(--ink)}
 .calcBox strong{color:var(--gold)}
+.statusBox{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:13px;color:var(--ink);word-break:break-word}
 .fr{display:flex;gap:8px;align-items:stretch}
 .fr input{flex:1;min-width:0}
 button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--gold);color:#1a1405;font:inherit;font-size:17px;font-weight:700;cursor:pointer;margin-top:12px}
 button.sec{background:transparent;color:var(--gold);border:1px solid var(--gold)}
 button.mini{width:auto;margin:0;padding:0 14px;font-size:14px;font-weight:600;background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:10px;white-space:nowrap}
 button:disabled{opacity:.5;cursor:not-allowed}
-.msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;display:none}
+.msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;display:none;word-break:break-word}
 .msg.ok{display:block;background:#12301f;color:var(--ok)}
 .msg.bad{display:block;background:#3b1c1c;color:#fecaca}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -75,7 +74,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .pv .nvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pv .nvmp4{width:100%;border-radius:10px;margin:0 0 .9em}
 .pv a.nvlink{display:inline-block;margin:0 0 .9em;padding:8px 14px;background:var(--gold);color:#1a1405;border-radius:10px;text-decoration:none;font-size:14px}
-.locked{opacity:.55;pointer-events:none}
 .fixedBar{position:fixed;left:0;right:0;bottom:0;background:rgba(18,16,10,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px 12px;z-index:40}
 .fixedBarInner{max-width:560px;margin:0 auto}
 .fixedBarRow{display:flex;gap:8px;align-items:stretch}
@@ -84,12 +82,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .fixedBarRow #reload{flex:1}
 .fixedBar .msg{margin-top:8px}
 .fixedBar .hint{margin-top:6px;font-size:12px}
-
 .admin-page.is-hidden{display:none !important}
 .secNav button.nav-tab{color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:700;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);cursor:pointer;margin-top:0;width:auto}
 .secNav button.nav-tab:hover{border-color:var(--gold);color:var(--gold)}
 .secNav button.nav-tab.active{background:var(--gold);color:#1a1405;border-color:var(--gold)}
-
 </style>
 </head>
 <body>
@@ -104,216 +100,256 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <button type="button" class="nav-tab" data-page="news">الأخبار</button>
     <button type="button" class="nav-tab" data-page="ads">الإعلانات</button>
     <button type="button" class="nav-tab" data-page="live">الشارت المباشر</button>
+    <button type="button" class="nav-tab" data-page="bullion">سبائك الشركات</button>
     <button type="button" class="nav-tab" data-page="notify">التنبيهات</button>
   </nav>
 
   <div class="admin-page" data-page="auth">
-  <div class="card" id="tokBox">
-    <h2>١) مفتاح الدخول (مرة واحدة)</h2>
-    <div class="fr">
-      <input id="tok" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_...">
-      <button type="button" class="mini" id="tokToggle" title="إظهار / إخفاء المفتاح">إظهار</button>
+    <div class="card" id="tokBox">
+      <h2>١) رمز الدخول ADMIN_TOKEN (مرة واحدة)</h2>
+      <div class="fr">
+        <input id="tok" type="password" dir="ltr" autocomplete="off" placeholder="ADMIN_TOKEN">
+        <button type="button" class="mini" id="tokToggle" title="إظهار / إخفاء المفتاح">إظهار</button>
+      </div>
+      <button type="button" id="tokActivate">حفظ المفتاح وتشغيل اللوحة</button>
+      <div class="hint" id="tokHint">بيتحفظ على جهازك بس. ما تبعتوش لأي حد.</div>
+      <div class="msg" id="tokMsg"></div>
     </div>
-    <button type="button" id="tokActivate">حفظ المفتاح وتشغيل اللوحة</button>
-    <div class="hint" id="tokHint">بيتحفظ على جهازك بس. ما تبعتوش لأي حد.</div>
-    <div class="msg" id="tokMsg"></div>
-  </div>
 
-  <div class="card" id="actionsBox">
-    <h2>تحديث يدوي عبر GitHub Actions</h2>
-    <div class="hint">شغّل أي سير عمل مباشرة من لوحة التحكم دون الحاجة لفتح تبويب Actions.</div>
-    <button type="button" id="runMarket">تحديث الذهب والفضة والدولار الآن (market.yml)</button>
-    <button type="button" class="sec" id="runRates">تحديث البنوك والعملات الآن (rates.yml)</button>
-    <div class="msg" id="wfMsg"></div>
-  </div>
-
+    <div class="card" id="actionsBox">
+      <h2>تحديث يدوي (من Cloudflare)</h2>
+      <div class="hint">بيجيب الأسعار فورًا من الـ Worker ويحدّث وقت العرض.</div>
+      <button type="button" id="runMarket">تحديث الذهب والفضة والدولار الآن</button>
+      <button type="button" class="sec" id="runRates">تحديث البنوك والعملات الآن</button>
+      <button type="button" class="sec" id="runBackfill">تعبئة تاريخ الأسعار (مرة واحدة)</button>
+      <div class="msg" id="wfMsg"></div>
+    </div>
   </div><!-- /auth -->
 
   <div class="admin-page is-hidden" data-page="prices">
-  <div class="card" id="pricesCard">
-    <h2>٢) الأسعار والهوامش</h2>
-    <div class="hint">اكتب في الخانة اللي عايز تغيّرها بس، والباقي بيفضل زي ما هو. زر "تلقائي" بيخلّي التطبيق يحسب الخانة دي من الإنترنت.</div>
+    <div class="card" id="pricesCard">
+      <h2>٢) الأسعار والهوامش</h2>
+      <div class="hint">اكتب في الخانة اللي عايز تغيّرها بس، والباقي بيفضل زي ما هو. زر "تلقائي" بيخلّي التطبيق يحسب الخانة دي من الإنترنت.</div>
 
-    <label>سعر الأونصة بالدولار</label>
-    <div class="fr"><input id="xauUsd" type="number" step="any" inputmode="decimal" placeholder="مثال: 3650"><button type="button" class="mini" data-auto="xauUsd">تلقائي</button></div>
-    <div class="cur" id="c_xauUsd"></div>
+      <label>سعر الأونصة بالدولار</label>
+      <div class="fr"><input id="xauUsd" type="number" step="any" inputmode="decimal" placeholder="مثال: 3650"><button type="button" class="mini" data-auto="xauUsd">تلقائي</button></div>
+      <div class="cur" id="c_xauUsd"></div>
 
-    <label>سعر أونصة الفضة بالدولار</label>
-    <div class="fr"><input id="xagUsd" type="number" step="any" inputmode="decimal" placeholder="مثال: 43.23"><button type="button" class="mini" data-auto="xagUsd">تلقائي</button></div>
-    <div class="cur" id="c_xagUsd"></div>
+      <label>سعر أونصة الفضة بالدولار</label>
+      <div class="fr"><input id="xagUsd" type="number" step="any" inputmode="decimal" placeholder="مثال: 43.23"><button type="button" class="mini" data-auto="xagUsd">تلقائي</button></div>
+      <div class="cur" id="c_xagUsd"></div>
 
-    <label>سعر الدولار بالجنيه</label>
-    <div class="fr"><input id="usdRate" type="number" step="any" inputmode="decimal" placeholder="مثال: 54.51"><button type="button" class="mini" data-auto="usdRate">تلقائي</button></div>
-    <div class="cur" id="c_usdRate"></div>
+      <label>سعر الدولار بالجنيه</label>
+      <div class="fr"><input id="usdRate" type="number" step="any" inputmode="decimal" placeholder="مثال: 54.51"><button type="button" class="mini" data-auto="usdRate">تلقائي</button></div>
+      <div class="cur" id="c_usdRate"></div>
 
-    <label>سعر جرام عيار 24 بيع (يغلب الحساب التلقائي)</label>
-    <div class="fr"><input id="gold24SellPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 6640"><button type="button" class="mini" data-auto="gold24SellPerGram">تلقائي</button></div>
-    <div class="cur" id="c_gold24SellPerGram"></div>
+      <label>سعر جرام عيار 24 بيع (يغلب الحساب التلقائي)</label>
+      <div class="fr"><input id="gold24SellPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 6640"><button type="button" class="mini" data-auto="gold24SellPerGram">تلقائي</button></div>
+      <div class="cur" id="c_gold24SellPerGram"></div>
 
-    <label>سعر جرام عيار 24 شراء (يسمّع في باقي الأعيرة للشراء بالجنيه)</label>
-    <div class="fr"><input id="gold24BuyPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 6583"><button type="button" class="mini" data-auto="gold24BuyPerGram">تلقائي</button></div>
-    <div class="cur" id="c_gold24BuyPerGram"></div>
+      <label>سعر جرام عيار 24 شراء (يسمّع في باقي الأعيرة للشراء بالجنيه)</label>
+      <div class="fr"><input id="gold24BuyPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 6583"><button type="button" class="mini" data-auto="gold24BuyPerGram">تلقائي</button></div>
+      <div class="cur" id="c_gold24BuyPerGram"></div>
 
-    <label>سعر جرام الفضة عيار 999 بيع</label>
-    <div class="fr"><input id="silver999SellPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 79.75"><button type="button" class="mini" data-auto="silver999SellPerGram">تلقائي</button></div>
-    <div class="cur" id="c_silver999SellPerGram"></div>
+      <label>سعر جرام الفضة عيار 999 بيع</label>
+      <div class="fr"><input id="silver999SellPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 79.75"><button type="button" class="mini" data-auto="silver999SellPerGram">تلقائي</button></div>
+      <div class="cur" id="c_silver999SellPerGram"></div>
 
-    <label>سعر جرام الفضة عيار 999 شراء</label>
-    <div class="fr"><input id="silver999BuyPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 76.72"><button type="button" class="mini" data-auto="silver999BuyPerGram">تلقائي</button></div>
-    <div class="cur" id="c_silver999BuyPerGram"></div>
+      <label>سعر جرام الفضة عيار 999 شراء</label>
+      <div class="fr"><input id="silver999BuyPerGram" type="number" step="any" inputmode="decimal" placeholder="مثال: 76.72"><button type="button" class="mini" data-auto="silver999BuyPerGram">تلقائي</button></div>
+      <div class="cur" id="c_silver999BuyPerGram"></div>
 
-    <div class="calcBox" id="gold24Calc">الحساب التقديري لعيار 24 بالجنيه: جاري الحساب…</div>
+      <div class="calcBox" id="gold24Calc">الحساب التقديري لعيار 24 بالجنيه: جاري الحساب…</div>
 
-    <h2 style="margin-top:16px">٣) الهامش والفروق (٪)</h2>
-    <div class="grid">
-      <div><label>هامش الذهب</label><input id="goldSellPremiumPct" type="number" step="any" inputmode="decimal"></div>
-      <div><label>فرق شراء/بيع الذهب</label><input id="goldSpreadPct" type="number" step="any" inputmode="decimal"></div>
-      <div><label>هامش الفضة</label><input id="silverSellPremiumPct" type="number" step="any" inputmode="decimal"></div>
-      <div><label>فرق شراء/بيع الفضة</label><input id="silverSpreadPct" type="number" step="any" inputmode="decimal"></div>
+      <h2 style="margin-top:16px">٣) الهامش والفروق (٪)</h2>
+      <div class="grid">
+        <div><label>هامش الذهب</label><input id="goldSellPremiumPct" type="number" step="any" inputmode="decimal"></div>
+        <div><label>فرق شراء/بيع الذهب</label><input id="goldSpreadPct" type="number" step="any" inputmode="decimal"></div>
+        <div><label>هامش الفضة</label><input id="silverSellPremiumPct" type="number" step="any" inputmode="decimal"></div>
+        <div><label>فرق شراء/بيع الفضة</label><input id="silverSpreadPct" type="number" step="any" inputmode="decimal"></div>
+      </div>
+      <label>مصاريف السبيكة للجرام (بالعملة)</label>
+      <input id="barFeePerGram" type="number" step="any" inputmode="decimal">
     </div>
-    <label>مصاريف السبيكة للجرام (بالعملة)</label>
-    <input id="barFeePerGram" type="number" step="any" inputmode="decimal">
-  </div>
-
   </div><!-- /prices -->
 
   <div class="admin-page is-hidden" data-page="banks">
-  <div class="card" id="banksCard">
-    <h2>أسعار البنوك (يدوي)</h2>
-    <div class="hint">اختار البنك واكتب اللي عايز تغيّره بس، وباقي الخانات بتفضل زي ما هي. الدولار والريال والدرهم والجنيه وباقي العملات متاحة.</div>
-    <label>البنك</label>
-    <select id="bkSel">
-      <option value="nbe">البنك الأهلي المصري</option>
-      <option value="cbe">البنك المركزي المصري</option>
-      <option value="banquemisr">بنك مصر</option>
-      <option value="alexbank">بنك الإسكندرية</option>
-    </select>
-    <div class="hint" id="bkHelp"></div>
-    <div id="bkGrid"></div>
-    <div class="cur" id="c_nbe"></div>
-    <button class="sec" id="clearNbe" type="button">مسح التعديلات اليدوية</button>
-    <div class="hint" id="bkClearHint"></div>
-  </div>
-
+    <div class="card" id="banksCard">
+      <h2>أسعار البنوك (يدوي)</h2>
+      <div class="hint">اختار البنك واكتب اللي عايز تغيّره بس، وباقي الخانات بتفضل زي ما هي. الدولار والريال والدرهم والجنيه وباقي العملات متاحة.</div>
+      <label>البنك</label>
+      <select id="bkSel">
+        <option value="nbe">البنك الأهلي المصري</option>
+        <option value="cbe">البنك المركزي المصري</option>
+        <option value="banquemisr">بنك مصر</option>
+        <option value="alexbank">بنك الإسكندرية</option>
+      </select>
+      <div class="hint" id="bkHelp"></div>
+      <div id="bkGrid"></div>
+      <div class="cur" id="c_nbe"></div>
+      <button class="sec" id="clearNbe" type="button">مسح التعديلات اليدوية</button>
+      <div class="hint" id="bkClearHint"></div>
+    </div>
   </div><!-- /banks -->
 
   <div class="admin-page is-hidden" data-page="social">
-  <div class="card" id="socialCard">
-    <h2>٤) روابط التواصل والرسائل</h2>
-    <label>رابط صفحة فيسبوك</label>
-    <input id="facebookUrl" type="url" inputmode="url" placeholder="https://facebook.com/...">
-    <label>رابط قناة يوتيوب</label>
-    <input id="youtubeUrl" type="url" inputmode="url" placeholder="https://youtube.com/@...">
-    <label>مفتاح نموذج "تواصل معنا" (Web3Forms)</label>
-    <input id="contactKey" type="text" dir="ltr" autocomplete="off" placeholder="الصق المفتاح اللي وصلك على الإيميل">
-    <div class="hint">من web3forms.com اكتب إيميلك واضغط Create Access Key، هيوصلك المفتاح على الإيميل. المفتاح ده ليس سرّي، وبيخلّي رسائل الزوار توصل لإيميلك من غير ما الإيميل يظهر في التطبيق. سيبه فاضي لو عايز توقف النموذج.</div>
-  </div>
-
+    <div class="card" id="logoCard">
+      <h2>شعارات البنوك (اختياري)</h2>
+      <label>سطر لكل بنك: مفتاح_البنك=رابط الصورة</label>
+      <textarea id="bankLogos" dir="ltr" rows="5" style="width:100%;font-family:monospace" placeholder="nbe=https://example.com/nbe.png&#10;banquemisr=logos/banquemisr.png"></textarea>
+      <div class="hint">مفاتيح البنوك: banquemisr و alexbank و nbe و cbe، وللبنوك الأخرى نفس المفتاح الموجود في bank-rates.json. الرابط يبدأ بـ https:// أو مسار ملف داخل المستودع. استخدم شعارات لديك إذن باستخدامها فقط، وهذه مسؤوليتك. لو الرابط ما اشتغلش تظهر الأيقونة الافتراضية. اترك الخانة فاضية لحذف كل الشعارات.</div>
+    </div>
+    <div class="card" id="socialCard">
+      <h2>٤) روابط التواصل والرسائل</h2>
+      <label>رابط صفحة فيسبوك</label>
+      <input id="facebookUrl" type="url" inputmode="url" placeholder="https://facebook.com/...">
+      <label>رابط قناة يوتيوب</label>
+      <input id="youtubeUrl" type="url" inputmode="url" placeholder="https://youtube.com/@...">
+      <label>مفتاح نموذج "تواصل معنا" (Web3Forms)</label>
+      <input id="contactKey" type="text" dir="ltr" autocomplete="off" placeholder="الصق المفتاح اللي وصلك على الإيميل">
+      <div class="hint">من web3forms.com اكتب إيميلك واضغط Create Access Key، هيوصلك المفتاح على الإيميل. المفتاح ده ليس سرّي، وبيخلّي رسائل الزوار توصل لإيميلك من غير ما الإيميل يظهر في التطبيق. سيبه فاضي لو عايز توقف النموذج.</div>
+    </div>
   </div><!-- /social -->
 
   <div class="admin-page is-hidden" data-page="news">
-  <div class="card" id="newsCard">
-    <h2>٥) أخبار الذهب</h2>
+    <div class="card" id="newsCard">
+      <h2>٥) أخبار الذهب</h2>
     <div id="nTokBox" style="margin:10px 0 14px;padding:12px;border:1px solid rgba(249,200,71,.35);border-radius:12px">
-      <label for="nTok" style="display:block;margin-bottom:6px">مفتاح GitHub (علشان تنشر)</label>
-      <div class="fr"><input id="nTok" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_..."><button type="button" class="mini" id="nTokShow">إظهار</button></div>
+      <label for="nTok" style="display:block;margin-bottom:6px">رمز الدخول ADMIN_TOKEN (علشان تنشر)</label>
+      <div class="fr"><input id="nTok" type="password" dir="ltr" autocomplete="off" placeholder="ADMIN_TOKEN"><button type="button" class="mini" id="nTokShow">إظهار</button></div>
       <button type="button" id="nTokBtn" style="margin-top:8px">إدخال المفتاح</button>
       <div class="hint" id="nTokState"></div>
     </div>
-    <div class="hint">اكتب منشور وانشره، وهيظهر أول القائمة في تبويب "الأخبار" في التطبيق. بيتحفظ آخر ٣٠ منشور بس، والأقدم بيتشال لوحده. النشر هنا مستقل عن زر "حفظ ونشر" بتاع الأسعار.</div>
-    <label>العنوان</label>
-    <input id="nTitle" type="text" maxlength="120" placeholder="مثال: الذهب يرتفع مع هبوط الدولار">
-    <label>النص</label>
-    <div class="tb" id="nTb">
-      <button type="button" data-f="undo" id="tbUndo" title="تراجع (Ctrl+Z)" disabled>↶ تراجع</button>
-      <button type="button" data-f="b" title="غامق"><b>B</b></button>
-      <button type="button" data-f="i" title="مائل"><i>I</i></button>
-      <button type="button" data-f="h2">عنوان كبير</button>
-      <button type="button" data-f="h3">عنوان فرعي</button>
-      <button type="button" data-f="ul">• قائمة</button>
-      <button type="button" data-f="q">اقتباس</button>
-      <button type="button" data-f="hr">فاصل</button>
-      <button type="button" data-f="link">رابط</button>
-      <button type="button" data-f="video">فيديو</button>
-      <button type="button" data-f="prev">معاينة</button>
+      <div class="hint">اكتب منشور وانشره، وهيظهر أول القائمة في تبويب "الأخبار" في التطبيق. بيتحفظ آخر ٣٠ منشور بس، والأقدم بيتشال لوحده. النشر هنا مستقل عن زر "حفظ ونشر" بتاع الأسعار.</div>
+      <label>العنوان</label>
+      <input id="nTitle" type="text" maxlength="120" placeholder="مثال: الذهب يرتفع مع هبوط الدولار">
+      <label>النص</label>
+      <div class="tb" id="nTb">
+        <button type="button" data-f="undo" id="tbUndo" title="تراجع (Ctrl+Z)" disabled>↶ تراجع</button>
+        <button type="button" data-f="b" title="غامق"><b>B</b></button>
+        <button type="button" data-f="i" title="مائل"><i>I</i></button>
+        <button type="button" data-f="h2">عنوان كبير</button>
+        <button type="button" data-f="h3">عنوان فرعي</button>
+        <button type="button" data-f="ul">• قائمة</button>
+        <button type="button" data-f="q">اقتباس</button>
+        <button type="button" data-f="hr">فاصل</button>
+        <button type="button" data-f="link">رابط</button>
+        <button type="button" data-f="video">فيديو</button>
+        <button type="button" data-f="prev">معاينة</button>
+      </div>
+      <div class="tpanel" id="nPanel" style="display:none">
+        <div id="pTextRow"><label for="pText">النص اللي هيظهر على الرابط</label>
+        <input id="pText" type="text" placeholder="مثال: اضغط هنا لمشاهدة التفاصيل"></div>
+        <label for="pUrl" id="pUrlLbl">الرابط</label>
+        <input id="pUrl" type="url" inputmode="url" dir="ltr" placeholder="https://...">
+        <div class="hint" id="pHint"></div>
+        <div class="tpb"><button type="button" id="pOk">إضافة</button><button type="button" class="sec" id="pNo">إلغاء</button></div>
+      </div>
+      <textarea id="nText" rows="10" maxlength="8000" placeholder="اكتب الخبر أو التحليل هنا. حدّد كلمة واضغط على زر التنسيق."></textarea>
+      <div class="pv" id="nPrev" style="display:none"></div>
+      <label>رابط (اختياري، مثلًا فيديو على يوتيوب)</label>
+      <input id="nLink" type="url" inputmode="url" placeholder="https://youtube.com/...">
+      <button id="nPub" type="button">نشر الخبر</button>
+      <button class="sec" id="nCancel" type="button" style="display:none">إلغاء التعديل</button>
+      <div class="msg" id="nmsg"></div>
+      <h2 style="margin-top:18px">المنشورات الحالية <span id="nCount" class="hint"></span></h2>
+      <div id="nList" class="hint">اكتب المفتاح أولًا ثم اضغط "حفظ المفتاح وتشغيل اللوحة".</div>
+      <button class="sec" id="nReload" type="button">تحديث القائمة</button>
     </div>
-    <div class="tpanel" id="nPanel" style="display:none">
-      <div id="pTextRow"><label for="pText">النص اللي هيظهر على الرابط</label>
-      <input id="pText" type="text" placeholder="مثال: اضغط هنا لمشاهدة التفاصيل"></div>
-      <label for="pUrl" id="pUrlLbl">الرابط</label>
-      <input id="pUrl" type="url" inputmode="url" dir="ltr" placeholder="https://...">
-      <div class="hint" id="pHint"></div>
-      <div class="tpb"><button type="button" id="pOk">إضافة</button><button type="button" class="sec" id="pNo">إلغاء</button></div>
-    </div>
-    <textarea id="nText" rows="10" maxlength="8000" placeholder="اكتب الخبر أو التحليل هنا. حدّد كلمة واضغط على زر التنسيق."></textarea>
-    <div class="pv" id="nPrev" style="display:none"></div>
-    <label>رابط (اختياري، مثلًا فيديو على يوتيوب)</label>
-    <input id="nLink" type="url" inputmode="url" placeholder="https://youtube.com/...">
-    <button id="nPub" type="button">نشر الخبر</button>
-    <button class="sec" id="nCancel" type="button" style="display:none">إلغاء التعديل</button>
-    <div class="msg" id="nmsg"></div>
-    <h2 style="margin-top:18px">المنشورات الحالية <span id="nCount" class="hint"></span></h2>
-    <div id="nList" class="hint">اكتب المفتاح أولًا ثم اضغط "حفظ المفتاح وتشغيل اللوحة".</div>
-    <button class="sec" id="nReload" type="button">تحديث القائمة</button>
-  </div>
   </div><!-- /news -->
+
   <div class="admin-page is-hidden" data-page="ads">
-  <div class="card" id="adsCard">
-    <h2>٦) الإعلانات (AdMob)</h2>
-    <div class="hint">البانر بيظهر أسفل التطبيق. داخل تطبيق الأندرويد (Capacitor) بيظهر إعلان AdMob فعلي، وفي المتصفح بيظهر بانر محاكاة بنفس المعرّف عشان تشوف الشكل، لأن AdMob مش بيعرض إعلانات داخل صفحات الويب. الإعدادات دي مستقلة عن زر "حفظ ونشر" بتاع الأسعار.</div>
-    <label for="adsEnabled">حالة الإعلانات</label>
-    <select id="adsEnabled"><option value="0">متوقفة</option><option value="1">مفعّلة</option></select>
-    <label for="adsMode">الوضع</label>
-    <select id="adsMode"><option value="1">اختبار: معرّف جوجل التجريبي (آمن، الموصى به الآن)</option><option value="0">حقيقي: معرّف وحدتي الإعلانية</option></select>
-    <label for="adsBannerId">معرّف وحدة البانر (Banner Ad Unit ID)</label>
-    <input id="adsBannerId" type="text" dir="ltr" autocomplete="off" placeholder="ca-app-pub-0000000000000000/0000000000">
-    <div class="hint">من AdMob: Apps &gt; تطبيقك &gt; Ad units &gt; Add ad unit &gt; Banner، وانسخ الـ Ad unit ID. بيتطبّق في الوضع الحقيقي فقط. تجاهله في وضع الاختبار.</div>
-    <div class="hint" style="color:#f2bf2a">تنبيه: ممنوع تضغط على إعلاناتك الحقيقية بنفسك، لأن ده بيعرّض حساب AdMob للإيقاف. أثناء التجربة سيب الوضع "اختبار".</div>
-    <div class="hint">معرّف التطبيق (App ID اللي بيبدأ بـ ca-app-pub-...~...) بيتحط مرة واحدة في ملف الأندرويد AndroidManifest.xml مش هنا.</div>
-    <div class="hint">مكان كل إعلان في التطبيق. لو سيبت الكود فاضي هيظهر مربع تجريبي مكتوب عليه اسم المكان. لو لصقت كود هيتعرض داخل إطار معزول. الأماكن الأعلى والداخلية بتظهر في المتصفح/PWA فقط، وفي تطبيق الأندرويد بيظهر بانر AdMob أسفل الشاشة فقط.</div>
-    <h2 style="margin-top:16px">بانر أعلى الصفحة (تحت الهيدر) (320×50)</h2>
-    <select id="adsOn_top"><option value="0">متوقف</option><option value="1">يظهر</option></select>
-    <label for="adsCode_top">كود الإعلان (اختياري، HTML أو سكريبت للتجربة)</label>
-    <textarea id="adsCode_top" rows="3" dir="ltr" maxlength="6000" placeholder="سيبه فاضي لعرض مربع تجريبي، أو الصق كود إعلان لتجربته"></textarea>
-    <h2 style="margin-top:16px">مستطيل داخل الصفحات (آخر صفحات الذهب والفضة والعملات والسبائك والأخبار) (300×250)</h2>
-    <select id="adsOn_inline"><option value="0">متوقف</option><option value="1">يظهر</option></select>
-    <label for="adsCode_inline">كود الإعلان (اختياري، HTML أو سكريبت للتجربة)</label>
-    <textarea id="adsCode_inline" rows="3" dir="ltr" maxlength="6000" placeholder="سيبه فاضي لعرض مربع تجريبي، أو الصق كود إعلان لتجربته"></textarea>
-    <h2 style="margin-top:16px">بانر أسفل الشاشة (320×50)</h2>
-    <select id="adsOn_bottom"><option value="0">متوقف</option><option value="1">يظهر</option></select>
-    <label for="adsCode_bottom">كود الإعلان (اختياري، HTML أو سكريبت للتجربة)</label>
-    <textarea id="adsCode_bottom" rows="3" dir="ltr" maxlength="6000" placeholder="سيبه فاضي لعرض مربع تجريبي، أو الصق كود إعلان لتجربته"></textarea>
-    <button type="button" id="adsSave">حفظ إعدادات الإعلانات</button>
-    <div class="msg" id="adsMsg"></div>
-  </div>
-  </div><!-- /ads -->
-  <div class="admin-page is-hidden" data-page="live">
-  <div class="card" id="liveCard">
-    <h2>٧) أزرار الشارت المباشر (ذهب / فضة / دولار)</h2>
-    <div class="hint">تحكم في إظهار أو إخفاء أزرار «ذهب مباشر» و«فضة مباشر» و«دولار مباشر» داخل التطبيق في أي وقت (مثلًا قبل المراجعة).</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px">
-      <button type="button" class="sec" id="lwToggle_gold" data-lw="gold">ذهب مباشر: ظاهر</button>
-      <button type="button" class="sec" id="lwToggle_silver" data-lw="silver">فضة مباشر: ظاهر</button>
-      <button type="button" class="sec" id="lwToggle_fx" data-lw="fx">دولار مباشر: ظاهر</button>
+    <div class="card" id="adsCard">
+      <h2>٦) الإعلانات (AdMob)</h2>
+      <div class="hint">البانر بيظهر أسفل التطبيق. داخل تطبيق الأندرويد (Capacitor) بيظهر إعلان AdMob فعلي، وفي المتصفح بيظهر بانر محاكاة بنفس المعرّف عشان تشوف الشكل، لأن AdMob مش بيعرض إعلانات داخل صفحات الويب. الإعدادات دي مستقلة عن زر "حفظ ونشر" بتاع الأسعار.</div>
+      <label for="adsEnabled">حالة الإعلانات</label>
+      <select id="adsEnabled"><option value="0">متوقفة</option><option value="1">مفعّلة</option></select>
+      <label for="adsMode">الوضع</label>
+      <select id="adsMode"><option value="1">اختبار: معرّف جوجل التجريبي (آمن، الموصى به الآن)</option><option value="0">حقيقي: معرّف وحدتي الإعلانية</option></select>
+      <label for="adsBannerId">معرّف وحدة البانر (Banner Ad Unit ID)</label>
+      <input id="adsBannerId" type="text" dir="ltr" autocomplete="off" placeholder="ca-app-pub-0000000000000000/0000000000">
+      <div class="hint">من AdMob: Apps &gt; تطبيقك &gt; Ad units &gt; Add ad unit &gt; Banner، وانسخ الـ Ad unit ID. بيتطبّق في الوضع الحقيقي فقط. تجاهله في وضع الاختبار.</div>
+      <div class="hint" style="color:#f2bf2a">تنبيه: ممنوع تضغط على إعلاناتك الحقيقية بنفسك، لأن ده بيعرّض حساب AdMob للإيقاف. أثناء التجربة سيب الوضع "اختبار".</div>
+      <div class="hint">معرّف التطبيق (App ID اللي بيبدأ بـ ca-app-pub-...~...) بيتحط مرة واحدة في ملف الأندرويد AndroidManifest.xml مش هنا.</div>
+      <div class="hint">مكان كل إعلان في التطبيق. لو سيبت الكود فاضي هيظهر مربع تجريبي مكتوب عليه اسم المكان. لو لصقت كود هيتعرض داخل إطار معزول. الأماكن الأعلى والداخلية بتظهر في المتصفح/PWA فقط، وفي تطبيق الأندرويد بيظهر بانر AdMob أسفل الشاشة فقط.</div>
+      <h2 style="margin-top:16px">بانر أعلى الصفحة (تحت الهيدر) (320×50)</h2>
+      <select id="adsOn_top"><option value="0">متوقف</option><option value="1">يظهر</option></select>
+      <label for="adsCode_top">كود الإعلان (اختياري، HTML أو سكريبت للتجربة)</label>
+      <textarea id="adsCode_top" rows="3" dir="ltr" maxlength="6000" placeholder="سيبه فاضي لعرض مربع تجريبي، أو الصق كود إعلان لتجربته"></textarea>
+      <h2 style="margin-top:16px">مستطيل داخل الصفحات (آخر صفحات الذهب والفضة والعملات والسبائك والأخبار) (300×250)</h2>
+      <select id="adsOn_inline"><option value="0">متوقف</option><option value="1">يظهر</option></select>
+      <label for="adsCode_inline">كود الإعلان (اختياري، HTML أو سكريبت للتجربة)</label>
+      <textarea id="adsCode_inline" rows="3" dir="ltr" maxlength="6000" placeholder="سيبه فاضي لعرض مربع تجريبي، أو الصق كود إعلان لتجربته"></textarea>
+      <h2 style="margin-top:16px">بانر أسفل الشاشة (320×50)</h2>
+      <select id="adsOn_bottom"><option value="0">متوقف</option><option value="1">يظهر</option></select>
+      <label for="adsCode_bottom">كود الإعلان (اختياري، HTML أو سكريبت للتجربة)</label>
+      <textarea id="adsCode_bottom" rows="3" dir="ltr" maxlength="6000" placeholder="سيبه فاضي لعرض مربع تجريبي، أو الصق كود إعلان لتجربته"></textarea>
+      <button type="button" id="adsSave">حفظ إعدادات الإعلانات</button>
+      <div class="msg" id="adsMsg"></div>
     </div>
-    <button type="button" id="lwSave">حفظ حالة أزرار المباشر</button>
-    <div class="msg" id="lwMsg"></div>
-  </div>
+  </div><!-- /ads -->
+
+  <div class="admin-page is-hidden" data-page="live">
+    <div class="card" id="liveCard">
+      <h2>٧) أزرار الشارت المباشر (ذهب / فضة / دولار)</h2>
+      <div class="hint">تحكم في إظهار أو إخفاء أزرار «ذهب مباشر» و«فضة مباشر» و«دولار مباشر» داخل التطبيق في أي وقت (مثلًا قبل المراجعة).</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px">
+        <button type="button" class="sec" id="lwToggle_gold" data-lw="gold">ذهب مباشر: ظاهر</button>
+        <button type="button" class="sec" id="lwToggle_silver" data-lw="silver">فضة مباشر: ظاهر</button>
+        <button type="button" class="sec" id="lwToggle_fx" data-lw="fx">دولار مباشر: ظاهر</button>
+      </div>
+      <button type="button" id="lwSave">حفظ حالة أزرار المباشر</button>
+      <div class="msg" id="lwMsg"></div>
+    </div>
   </div><!-- /live -->
-  <div class="admin-page is-hidden" data-page="notify">
-  <div class="card" id="notifyCard">
-    <h2>٨) إرسال تنبيه للمستخدمين</h2>
-    <div class="hint">بيبعت تنبيه Push لكل المشتركين في أي وقت عن طريق OneSignal. محتاج تكون ضفت السرّين ONESIGNAL_APP_ID و ONESIGNAL_API_KEY في GitHub (Settings &gt; Secrets and variables &gt; Actions)، ويكون التطبيق اتبنى بـ OneSignal عشان فيه مشتركين يستلموا.</div>
-    <label for="ntTitle">عنوان التنبيه</label>
-    <input id="ntTitle" type="text" maxlength="80" placeholder="مثال: تحليل الذهب اليوم">
-    <label for="ntMsg">نص التنبيه</label>
-    <textarea id="ntMsg" rows="3" maxlength="300" placeholder="اكتب نص قصير وواضح"></textarea>
-    <label for="ntUrl">رابط يتفتح عند الضغط (اختياري)</label>
-    <input id="ntUrl" type="url" inputmode="url" dir="ltr" placeholder="https://youtube.com/...">
-    <div class="hint">بلاش تبعت أكتر من مرة أو اتنين في اليوم، وما تكتبش صيغة نصيحة استثمارية زي "اشتري الآن".</div>
-    <button type="button" id="ntSend">إرسال التنبيه الآن</button>
-    <div class="msg" id="ntMsgBox"></div>
+
+  <div class="admin-page is-hidden" data-page="bullion">
+    <div class="card" id="bullionCard">
+      <h2>٧) مصنعية وكاش باك سبائك وعملات الشركات</h2>
+      <div class="hint">اختر الشركة والنوع، واكتب المصنعية والكاش باك بالجنيه لكل جرام لكل وزن. الصف "افتراضي" بيتطبق على أي وزن فاضي. الأسعار في التطبيق بتتحسب لحظيًا من سعر الذهب الحالي: <b>شراء السبيكة/العملة</b> (اللي العميل يدفعه) = الوزن × (سعر جرام الشراء + المصنعية)، و<b>بيع السبيكة/العملة</b> (اللي العميل يستلمه) = الوزن × (سعر جرام البيع + الكاش باك). سعر جرام الشراء = سعر الجرام × (١ + الهامش%) ويتقرّب لأعلى لو حددت خطوة. الحفظ بيروح للـ Worker وبيظهر في التطبيق بعد دقيقة تقريبًا.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label for="blMk">هامش سعر جرام الشراء %</label><input type="text" id="blMk" inputmode="decimal" placeholder="0"></div>
+        <div><label for="blStep">تقريب لأعلى لأقرب (جنيه)</label><input type="text" id="blStep" inputmode="decimal" placeholder="0 = بدون"></div>
+      </div>
+      <div class="hint">الهامش هو الفرق بين سعر جرام الشراء من الشركة وسعر جرام البيع. القيمة الافتراضية ٠٫٣٤٪، وهي اللي طلعت من مقارنة أسعار التطبيق المرجعي. التقريب اختياري (مثلًا ٥٠ يخلي ٦٨٠٠٫٢ تبقى ٦٨٠٠). السعر يتقرّب على عيار ٢٤ ثم بيتحول لباقي الأعيرة.</div>
+      <label for="blCo">الشركة</label>
+      <select id="blCo">
+        <option value="btc">بي تي سي (BTC)</option><option value="salima">سليمة جولد</option><option value="swiss">سويس جولد</option><option value="sam">سام جولد</option>
+        <option value="goldera">جولد إيرا</option><option value="gala">الجلا جولد</option><option value="mb">ملاك وبشرى MB</option><option value="ajyal">ذهب الأجيال</option>
+      </select>
+      <label for="blKind">النوع</label>
+      <select id="blKind"><option value="bars">سبائك الذهب (عيار ٢٤)</option><option value="coins">جنيهات الذهب (عيار ٢١)</option><option value="silver">سبائك الفضة (٩٩٩)</option></select>
+      <div id="blTbl" style="margin-top:12px"></div>
+      <div class="msg" id="blMsg"></div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line,#ccc)">
+        <label for="blPaste">لصق سريع للجدول (للشركة والنوع المختارين فوق)</label>
+        <textarea id="blPaste" rows="6" placeholder="انسخ صفوف الجدول من الموقع والصقها هنا. الأعمدة بالترتيب: الوزن، سعر الشراء، سعر إعادة البيع، المصنعية، الكاش باك" style="width:100%;direction:rtl"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="sec" id="blPasteBtn">تعبئة من الجدول الملصوق</button></div>
+        <div class="hint">بياخد الوزن وآخر رقمين في كل صف (المصنعية ثم الكاش باك) ويعبّي الخانات فوق. بعدها راجع الأرقام واضغط "حفظ ونشر". ما بيتحفظ شيء قبل ما تضغط حفظ.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button type="button" id="blSave">حفظ ونشر</button>
+        <button type="button" class="sec" id="blReload">إعادة تحميل</button>
+        <button type="button" class="sec" id="blFeed">تحديث من مصدر خارجي</button>
+      </div>
+      <div class="hint">زر "مصدر خارجي" بيشتغل بس لو أضفت في الـ Worker السر BULLION_FEED_URL (رابط JSON مصرّح لك باستخدامه). القيم اللي تكتبها هنا بتتقدّم دايمًا على المصدر الخارجي.</div>
+    </div>
   </div>
+
+  <div class="admin-page is-hidden" data-page="notify">
+    <div class="card" id="notifyCard">
+      <h2>٨) إرسال تنبيه للمستخدمين</h2>
+      <div class="hint">بيبعت تنبيه Push لكل المشتركين في أي وقت عن طريق OneSignal. محتاج تكون ضفت السرّين ONESIGNAL_APP_ID و ONESIGNAL_API_KEY في الـ Worker على Cloudflare (Settings &gt; Variables and Secrets)، ويكون التطبيق اتبنى بـ OneSignal عشان فيه مشتركين يستلموا.</div>
+      <label for="ntTitle">عنوان التنبيه</label>
+      <input id="ntTitle" type="text" maxlength="80" placeholder="مثال: تحليل الذهب اليوم">
+      <label for="ntMsg">نص التنبيه</label>
+      <textarea id="ntMsg" rows="3" maxlength="300" placeholder="اكتب نص قصير وواضح"></textarea>
+      <label for="ntUrl">رابط يتفتح عند الضغط (اختياري)</label>
+      <input id="ntUrl" type="url" inputmode="url" dir="ltr" placeholder="https://youtube.com/...">
+      <div class="hint">بلاش تبعت أكتر من مرة أو اتنين في اليوم، وما تكتبش صيغة نصيحة استثمارية زي "اشتري الآن".</div>
+      <button type="button" id="ntSend">إرسال التنبيه الآن</button>
+      <div class="msg" id="ntMsgBox"></div>
+    </div>
   </div><!-- /notify -->
 </div><!-- /w -->
 
@@ -332,8 +368,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 (function(){
   'use strict';
   var OWNER='BahaaElnagar',REPO='Dahabi',PATH='config.json';
-  var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+PATH;
+  var WORKER_URL='https://dahabi-prices.shahedalyoum-e76.workers.dev';
+  var CF_TOKEN_KEY='dahabi_cf_admin_token';
   var OUNCE_GRAMS=31.1035;
+  var memoryCfToken='';
   var $=function(i){return document.getElementById(i)};
 
   var TOP={goldSellPremiumPct:['هامش الذهب',0],goldSpreadPct:['فرق شراء/بيع الذهب',0.86],silverSellPremiumPct:['هامش الفضة',0],silverSpreadPct:['فرق شراء/بيع الفضة',3.8],barFeePerGram:['مصاريف السبيكة',0]};
@@ -393,6 +431,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   };
   var BK={};
   var bkCur='nbe',LAST=null,AUTO=null;
+
   function getAllFxMap(){
     var map=Object.assign({},FXN);
     var meta=(AUTO&&AUTO.currenciesMeta)||{};
@@ -420,28 +459,29 @@ button:disabled{opacity:.5;cursor:not-allowed}
     });
   }
   rebuildBkMap();
-  var URLS={facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب',contactKey:'مفتاح نموذج التواصل'};
+  var URLS={bankLogos:'شعارات البنوك',facebookUrl:'رابط فيسبوك',youtubeUrl:'رابط يوتيوب',contactKey:'مفتاح نموذج التواصل'};
   var touched={};
 
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  // خروج تلقائي: المفتاح بيتمسح من الجهاز بعد 60 دقيقة من آخر نشاط في اللوحة
+
   var IDLE_MS=60*60*1000;
-  function touchActive(){try{localStorage.setItem('gh_token_at',String(Date.now()))}catch(e){}}
+  function touchActive(){try{localStorage.setItem('cf_token_at',String(Date.now()))}catch(e){}}
   function idleCheck(){
     try{
-      var t=localStorage.getItem('gh_token'),at=+localStorage.getItem('gh_token_at')||0;
+      var t=readCfToken(),at=+localStorage.getItem('cf_token_at')||0;
       if(t&&at&&Date.now()-at>IDLE_MS){
-        localStorage.removeItem('gh_token');localStorage.removeItem('gh_token_at');
-        var m=document.getElementById('tokMsg');
-        if(m){m.className='msg bad';m.textContent='اتمسح المفتاح من الجهاز بعد ساعة بدون نشاط. اكتبه تاني للدخول.'}
-        var h=document.getElementById('tokHint');if(h)h.textContent='بيتحفظ على جهازك بس. ما تبعتوش لأي حد.';
+        writeCfToken('');localStorage.removeItem('cf_token_at');
+        var m=$('tokMsg');
+        if(m){m.className='msg bad';m.textContent='اتمسح الرمز من الجهاز بعد ساعة بدون نشاط. اكتبه تاني للدخول.'}
+        var h=$('tokHint');if(h)h.textContent='بيتحفظ على جهازك بس. ما تبعتوش لأي حد.';
+        refreshCfTokenUI();
         return true;
       }
     }catch(e){}
     return false;
   }
-  function getTok(){try{return (localStorage.getItem('gh_token')||'').trim()}catch(e){return ''}}
-  function setTok(t){try{localStorage.setItem('gh_token',String(t||'').trim());touchActive()}catch(e){}}
+  function getTok(){return readCfToken()}
+  function setTok(t){writeCfToken(String(t||'').trim());touchActive();refreshCfTokenUI()}
   function consumeTokInput(){
     var inp=$('tok');
     var v=inp?inp.value.trim():'';
@@ -454,9 +494,26 @@ button:disabled{opacity:.5;cursor:not-allowed}
   }
   function tokMsg(t,ok){var m=$('tokMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function msg(t,ok){var m=$('msg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
-  function hdr(){return {'Authorization':'Bearer '+getTok(),'Accept':'application/vnd.github+json'}}
+  function hdr(){return {'Authorization':'Bearer '+getTok(),'Accept':'application/json'}}
+  function cfPut(store,body){
+    var data=JSON.parse(dec(body.content));
+    return fetch(WORKER_URL+'/admin/'+store,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+getTok()},body:JSON.stringify({rev:body.sha||0,data:data})});
+  }
   function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,''))))}
   function enc(s){return btoa(unescape(encodeURIComponent(s)))}
+
+  function readCfToken(){
+    try{var v=localStorage.getItem(CF_TOKEN_KEY);if(v&&v.trim())return v.trim()}catch(e){}
+    try{var s=sessionStorage.getItem(CF_TOKEN_KEY);if(s&&s.trim())return s.trim()}catch(e){}
+    return memoryCfToken||'';
+  }
+  function writeCfToken(clean){
+    memoryCfToken=clean;
+    try{if(clean)localStorage.setItem(CF_TOKEN_KEY,clean);else localStorage.removeItem(CF_TOKEN_KEY)}catch(e){}
+    try{if(clean)sessionStorage.setItem(CF_TOKEN_KEY,clean);else sessionStorage.removeItem(CF_TOKEN_KEY)}catch(e){}
+    return true;
+  }
+  function refreshCfTokenUI(){}
 
   function wfMsg(t,ok){var m=$('wfMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function stampKind(kind){
@@ -467,109 +524,72 @@ button:disabled{opacity:.5;cursor:not-allowed}
       if(kind==='market'){out.manualTimestamps.gold=nowIso;out.manualTimestamps.silver=nowIso}
       else{out.manualTimestamps.banks=nowIso}
       var body={message:'تحديث طابع الوقت ('+kind+')',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
-      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(pr){
+      return cfPut('config',body).then(function(pr){
         if(!pr.ok)throw new Error('تعذّر كتابة وقت التحديث ('+pr.status+')');
         LAST=out;showCurrent(out);setHint();
       });
     });
   }
-  function lastRunId(wfFile){
-    return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/runs?event=workflow_dispatch&per_page=1&t='+Date.now(),{headers:hdr(),cache:'no-store'})
-      .then(function(r){if(!r.ok)throw new Error('norun');return r.json()})
-      .then(function(j){var a=(j&&j.workflow_runs)||[];return a.length?a[0].id:0});
-  }
-  function waitRun(wfFile,afterId,tries){
-    return new Promise(function(res){
-      var n=0;
-      (function poll(){
-        n++;
-        fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/runs?event=workflow_dispatch&per_page=5&t='+Date.now(),{headers:hdr(),cache:'no-store'})
-          .then(function(r){if(!r.ok)throw new Error('norun');return r.json()})
-          .then(function(j){
-            var run=((j&&j.workflow_runs)||[]).filter(function(x){return x.id>afterId})[0];
-            if(run&&run.status==='completed')return res({done:true,ok:run.conclusion==='success',conclusion:run.conclusion,url:run.html_url});
-            if(n>=tries)return res({done:false});
-            setTimeout(poll,5000);
-          })
-          .catch(function(){res({unknown:true})});
-      })();
-    });
-  }
   function runWorkflow(wfFile,label,btn){
     consumeTokInput();
-    if(!getTok()){wfMsg('اكتب مفتاح GitHub الأول في خانة مفتاح الدخول واضغط "حفظ المفتاح وتشغيل اللوحة".',false);return}
-    var orig=btn.textContent,kind=(wfFile==='market.yml')?'market':'rates';
-    btn.disabled=true;btn.textContent='جاري إرسال أمر التشغيل…';
-    lastRunId(wfFile).catch(function(){return -1}).then(function(beforeId){
-      return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wfFile+'/dispatches',{
-        method:'POST',
-        headers:Object.assign({'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},hdr()),
-        body:JSON.stringify({ref:'main'})
-      }).then(function(r){
-        if(r.status!==204){
-          return r.json().catch(function(){return {}}).then(function(j){
-            if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية تشغيل Actions. تأكد من تفعيل صلاحية workflow.');
-            if(r.status===404)throw new Error('ملف '+wfFile+' مش موجود في المستودع أو فرع main.');
-            throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
-          });
-        }
-        // التنفيذ اليدوي بيتخطى قيود الأيام والساعات (FORCE) ويشتغل فورًا
-        if(beforeId<0){
-          // مفيش صلاحية لقراءة حالة التنفيذ: نحدّث الوقت فورًا بدون تأكيد
-          return stampKind(kind).then(function(){wfMsg('تم إرسال أمر '+label+' وتحديث وقت العرض (تعذّر التأكد من انتهاء التنفيذ).',true)});
-        }
-        btn.textContent='جاري التنفيذ…';
-        wfMsg('تم إرسال أمر '+label+'، بانتظار انتهاء التنفيذ (غالبًا أقل من دقيقة)…',true);
-        return waitRun(wfFile,beforeId,24).then(function(w){
-          if(w.done&&w.ok)return stampKind(kind).then(function(){wfMsg('تم '+label+' بنجاح، وتم تحديث وقت العرض: '+cairoNow()+' (توقيت القاهرة).',true)});
-          if(w.done)throw new Error('فشل تنفيذ '+label+' ('+(w.conclusion||'')+'). افتح تبويب Actions لمعرفة السبب'+(w.url?': '+w.url:'')+'.');
-          if(w.unknown)return stampKind(kind).then(function(){wfMsg('تم إرسال أمر '+label+' وتحديث وقت العرض (تعذّر التأكد من انتهاء التنفيذ).',true)});
-          wfMsg('أمر '+label+' لسه شغّال. استنى دقيقة وحدّث الصفحة، ولو الوقت ما اتحدّثش افتح تبويب Actions.',false);
+    if(!getTok()){wfMsg('اكتب ADMIN_TOKEN الأول واضغط "حفظ المفتاح وتشغيل اللوحة".',false);return}
+    var kind=(wfFile==='market.yml')?'market':'rates',orig=btn.textContent;
+    btn.disabled=true;btn.textContent='جاري التحديث…';wfMsg('جاري '+label+'…',true);
+    fetch(WORKER_URL+'/refresh/'+kind,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+getTok()},body:JSON.stringify({force:true})})
+      .then(function(r){
+        return r.json().catch(function(){return {}}).then(function(j){
+          if(r.status===401)throw new Error('ADMIN_TOKEN غير صحيح.');
+          if(!r.ok||j.ok===false)throw new Error((j&&j.error)||('خطأ '+r.status));
+          return stampKind(kind);
         });
-      });
-    }).catch(function(e){
-      wfMsg(e.message||'تعذّر الاتصال بـ GitHub',false);
-    }).then(function(){
-      btn.disabled=false;btn.textContent=orig;
-    });
+      })
+      .then(function(){wfMsg('تم '+label+' بنجاح، وتم تحديث وقت العرض: '+cairoNow()+' (توقيت القاهرة).',true)})
+      .catch(function(e){wfMsg(e.message||'تعذّر الاتصال بالـ Worker',false)})
+      .then(function(){btn.disabled=false;btn.textContent=orig});
+  }
+
+  function runBackfill(btn){
+    consumeTokInput();
+    if(!getTok()){wfMsg('اكتب ADMIN_TOKEN الأول واضغط "حفظ المفتاح وتشغيل اللوحة".',false);return}
+    if(!confirm('هتجيب آخر سنة من تاريخ الذهب والفضة والدولار من Twelve Data وتحطها في السجل (الأيام الموجودة ما بتتغيرش). نكمل؟'))return;
+    var orig=btn.textContent;btn.disabled=true;btn.textContent='جاري التعبئة…';wfMsg('جاري تعبئة تاريخ الأسعار…',true);
+    fetch(WORKER_URL+'/admin/backfill',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+getTok()},body:JSON.stringify({count:365})})
+      .then(function(r){
+        return r.json().catch(function(){return {}}).then(function(j){
+          if(r.status===401)throw new Error('ADMIN_TOKEN غير صحيح.');
+          if(!r.ok||j.ok===false)throw new Error((j&&j.error)||('خطأ '+r.status));
+          var names={xau:'الذهب',xag:'الفضة',usd:'الدولار'},parts=[];
+          Object.keys(j.report||{}).forEach(function(k){var x=j.report[k];parts.push(names[k]+': '+(x.ok?('أُضيف '+x.added+' يوم'):('فشل ('+x.error+')')))});
+          wfMsg('تمت التعبئة. إجمالي الأيام في السجل: '+j.days+' — '+parts.join('، '),true);
+        });
+      })
+      .catch(function(e){wfMsg(e.message||'تعذّر الاتصال بالـ Worker',false)})
+      .then(function(){btn.disabled=false;btn.textContent=orig});
   }
 
   function ntMsg(t,ok){var m=$('ntMsgBox');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   var ntLast=0;
   function sendNotif(){
     consumeTokInput();
-    var title=$('ntTitle').value.trim(),msg=$('ntMsg').value.trim(),url=$('ntUrl').value.trim();
-    if(!getTok()){ntMsg('اكتب مفتاح GitHub الأول في تبويب "المفتاح والتشغيل".',false);return}
-    if(!title||!msg){ntMsg('اكتب العنوان والنص.',false);return}
+    var title=$('ntTitle').value.trim(),bodyMsg=$('ntMsg').value.trim(),url=$('ntUrl').value.trim();
+    if(!getTok()){ntMsg('اكتب ADMIN_TOKEN في تبويب "المفتاح والتشغيل".',false);return}
+    if(!title||!bodyMsg){ntMsg('اكتب العنوان والنص.',false);return}
     if(url&&!/^https?:\/\//i.test(url)){ntMsg('الرابط لازم يبدأ بـ https://',false);return}
     if(Date.now()-ntLast<60000){ntMsg('استنى دقيقة قبل ما تبعت تنبيه تاني.',false);return}
-    if(!confirm('هتبعت التنبيه ده لكل المستخدمين:\n\n'+title+'\n'+msg+'\n\nمتأكد؟'))return;
-    var btn=$('ntSend');btn.disabled=true;ntMsg('جاري إرسال الأمر…',true);
-    var wf='notify.yml';
-    lastRunId(wf).catch(function(){return -1}).then(function(beforeId){
-      return fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+wf+'/dispatches',{
-        method:'POST',
-        headers:Object.assign({'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},hdr()),
-        body:JSON.stringify({ref:'main',inputs:{title:title,message:msg,url:url}})
-      }).then(function(r){
-        if(r.status!==204){
-          return r.json().catch(function(){return {}}).then(function(j){
-            if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية تشغيل Actions.');
-            if(r.status===404)throw new Error('ملف notify.yml مش موجود في .github/workflows على فرع main.');
-            throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
-          });
-        }
-        ntLast=Date.now();
-        if(beforeId<0){ntMsg('تم إرسال أمر التنبيه (تعذّر التأكد من نتيجة التنفيذ، راجع تبويب Actions).',true);return}
-        ntMsg('تم إرسال الأمر، بانتظار نتيجة الإرسال…',true);
-        return waitRun(wf,beforeId,24).then(function(w){
-          if(w.done&&w.ok){ntMsg('تم إرسال التنبيه بنجاح ('+cairoNow()+' بتوقيت القاهرة).',true);$('ntTitle').value='';$('ntMsg').value='';$('ntUrl').value='';return}
-          if(w.done)throw new Error('فشل إرسال التنبيه ('+(w.conclusion||'')+'). افتح تبويب Actions لمعرفة السبب'+(w.url?': '+w.url:'')+'.');
-          if(w.unknown){ntMsg('تم إرسال الأمر (تعذّر التأكد من النتيجة، راجع تبويب Actions).',true);return}
-          ntMsg('الأمر لسه شغّال. راجع تبويب Actions بعد دقيقة.',false);
+    if(!confirm('هتبعت التنبيه ده لكل المستخدمين:\n\n'+title+'\n'+bodyMsg+'\n\nمتأكد؟'))return;
+    var btn=$('ntSend');btn.disabled=true;ntMsg('جاري الإرسال…',true);
+    fetch(WORKER_URL+'/admin/notify',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+getTok()},body:JSON.stringify({title:title,message:bodyMsg,url:url})})
+      .then(function(r){
+        return r.json().catch(function(){return {}}).then(function(j){
+          if(r.status===401)throw new Error('ADMIN_TOKEN غير صحيح.');
+          if(!r.ok||j.ok===false)throw new Error((j&&j.error)||('خطأ '+r.status));
+          ntLast=Date.now();
+          ntMsg('تم إرسال التنبيه ('+cairoNow()+' بتوقيت القاهرة)'+(j.recipients!=null?' — عدد المستلمين: '+j.recipients:'')+'.',true);
+          $('ntTitle').value='';$('ntMsg').value='';$('ntUrl').value='';
         });
-      });
-    }).catch(function(e){ntMsg(e.message||'تعذّر الاتصال بـ GitHub',false)}).then(function(){btn.disabled=false});
+      })
+      .catch(function(e){ntMsg(e.message||'تعذّر الاتصال بالـ Worker',false)})
+      .then(function(){btn.disabled=false});
   }
   $('ntSend').addEventListener('click',sendNotif);
 
@@ -587,12 +607,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
       ['top','inline','bottom'].forEach(function(k){slots[k]={on:$('adsOn_'+k).value==='1',code:$('adsCode_'+k).value.trim()}});
       out.ads={enabled:enabled,test:test,bannerId:id,slots:slots};
       var body={message:'تحديث من لوحة التحكم: إعدادات الإعلانات',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
-      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+      return cfPut('config',body).then(function(r){
         return r.json().catch(function(){return {}}).then(function(j){return {r:r,j:j,out:out}});
       });
     }).then(function(y){
       if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. اضغط حفظ تاني.');
-      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(y.r.status===401||y.r.status===403)throw new Error('ADMIN_TOKEN غير صحيح أو مرفوض.');
       if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
       LAST=y.out;
       adsMsg('تم الحفظ: الإعلانات '+(enabled?'مفعّلة':'متوقفة')+' ('+(test?'وضع اختبار':'وضع حقيقي')+'). هتظهر في التطبيق خلال دقائق.',true);
@@ -638,12 +658,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
         fx:LW_STATE.fx!==false
       };
       var body={message:'تحديث من لوحة التحكم: إظهار/إخفاء أزرار الشارت المباشر',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
-      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+      return cfPut('config',body).then(function(r){
         return r.json().catch(function(){return {}}).then(function(j){return {r:r,j:j,out:out}});
       });
     }).then(function(y){
       if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. اضغط حفظ تاني.');
-      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(y.r.status===401||y.r.status===403)throw new Error('ADMIN_TOKEN غير صحيح أو مرفوض.');
       if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
       LAST=y.out;
       lwMsg('تم حفظ حالة أزرار المباشر بنجاح.',true);
@@ -660,6 +680,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
   function unmarkAll(){touched={};Object.keys(allIds()).forEach(function(k){$(k).classList.remove('chg')});updateGold24Calc()}
   function allIds(){var o={};Object.keys(TOP).forEach(function(k){o[k]=1});Object.keys(MAN).forEach(function(k){o[k]=1});Object.keys(URLS).forEach(function(k){o[k]=1});Object.keys(BK).forEach(function(k){o[k]=1});return o}
 
+  function parseLogos(txt){
+    var o={},lines=String(txt||'').split(/\r?\n/);
+    lines.forEach(function(ln,i){
+      ln=ln.trim();if(!ln)return;
+      var m=ln.match(/^([A-Za-z0-9_\-]{1,40})\s*=\s*(\S+)$/);
+      if(!m)throw new Error('سطر شعارات غير صحيح ('+(i+1)+'). الشكل: مفتاح_البنك=رابط');
+      var u=m[2];
+      if(!(/^https:\/\/[^\s"'<>]+$/i.test(u)||/^(?!.*\.\.)[\w\-\/]+\.(png|jpg|jpeg|webp|svg)$/i.test(u)))throw new Error('رابط الشعار لازم يبدأ بـ https:// أو يكون مسار صورة (سطر '+(i+1)+')');
+      o[m[1].toLowerCase()]=u;
+    });
+    return o;
+  }
   function num(id){
     var v=$(id).value.trim();
     if(v==='')return null;
@@ -706,13 +738,19 @@ button:disabled{opacity:.5;cursor:not-allowed}
   }
 
   function fetchLatest(){
-    if(!getTok())return Promise.reject(new Error('اكتب مفتاح GitHub الأول.'));
-    return fetch(API+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
-      if(r.status===401||r.status===403)throw new Error('المفتاح غير صحيح أو ماله صلاحية. اعمل مفتاح جديد.');
-      if(r.status===404)throw new Error('الملف مش موجود، أو المفتاح مش مربوط بالمستودع Dahabi.');
+    if(!getTok())return Promise.reject(new Error('اكتب ADMIN_TOKEN الأول.'));
+    return fetch(WORKER_URL+'/admin/config?t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
+      if(r.status===401)throw new Error('ADMIN_TOKEN غير صحيح.');
       if(!r.ok)throw new Error('خطأ '+r.status);
       return r.json();
-    }).then(function(j){return {sha:j.sha,cfg:JSON.parse(dec(j.content))}});
+    }).then(function(j){
+      if(j&&j.empty){
+        return fetch('config.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
+          if(!r.ok)throw new Error('تعذّر قراءة config.json الأساسي');return r.json();
+        }).then(function(cfg){return {sha:0,cfg:cfg}});
+      }
+      return {sha:j.rev,cfg:j.data};
+    });
   }
 
   function showCurrent(cfg){
@@ -725,6 +763,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     });
     LAST=cfg;bkRefresh();updateGold24Calc();
     $('contactKey').placeholder=cfg.contactKey?'الحالي: '+String(cfg.contactKey).slice(0,8)+'…':'الصق المفتاح اللي وصلك على الإيميل';
+    var bl=cfg.bankLogos||{};$('bankLogos').value=Object.keys(bl).map(function(k){return k+'='+bl[k]}).join('\n');
     $('facebookUrl').placeholder=cfg.facebookUrl?'الحالي: '+cfg.facebookUrl:'https://facebook.com/...';
     var ad=cfg.ads||{};
     $('adsEnabled').value=ad.enabled===true?'1':'0';
@@ -806,7 +845,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   }
   function bkTouched(){return Object.keys(touched).some(function(k){return BK[k]})}
   function bkLoadAuto(){
-    return fetch('bank-rates.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){AUTO=d;bkRefresh()}).catch(function(){bkRefresh()});
+    return fetch(WORKER_URL+'/bank-rates.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('x');return r.json()}).catch(function(){return fetch('bank-rates.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})}).then(function(d){AUTO=d;bkRefresh()}).catch(function(){bkRefresh()});
   }
 
   function load(silent){
@@ -825,14 +864,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
   function activatePanel(){
     var raw=$('tok').value.trim();
     if(raw){
-      if(raw.length<20){tokMsg('المفتاح قصير جدًا. تأكد من لصق مفتاح GitHub كامل.',false);return}
+      if(raw.length<8){tokMsg('الرمز قصير جدًا. اكتب ADMIN_TOKEN كامل.',false);return}
       setTok(raw);
       $('tok').value='';
       $('tok').type='password';
       $('tokToggle').textContent='إظهار';
       setHint();
     }
-    if(!getTok()){tokMsg('اكتب أو الصق مفتاح GitHub في الخانة أعلاه أولًا.',false);$('tok').focus();return}
+    if(!getTok()){tokMsg('اكتب ADMIN_TOKEN في الخانة أعلاه أولًا.',false);$('tok').focus();return}
 
     var btn=$('tokActivate');
     var orig=btn.textContent;
@@ -848,7 +887,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       tokMsg('تم تفعيل المفتاح وتشغيل اللوحة بنجاح! جميع الأقسام جاهزة الآن.',true);
       msg('تم تحميل القيم الحالية بنجاح.',true);
     }).catch(function(e){
-      tokMsg(e.message||'تعذّر التحقق من المفتاح أو الاتصال بـ GitHub.',false);
+      tokMsg(e.message||'تعذّر التحقق من الرمز أو الاتصال بالـ Worker.',false);
     }).then(function(){
       btn.disabled=false;
       btn.textContent=orig;
@@ -878,6 +917,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       edits={};
       Object.keys(touched).forEach(function(id){
         if(MAN[id]||TOP[id]||BK[id])edits[id]=num(id);
+        else if(id==='bankLogos')edits[id]=parseLogos($(id).value);
         else edits[id]=$(id).value.trim();
       });
       ['facebookUrl','youtubeUrl'].forEach(function(k){
@@ -896,6 +936,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
         if(MAN[id]){out.manual[id]=edits[id];names.push(MAN[id]+(edits[id]===null?' (تلقائي)':''))}
         else if(BK[id]){bkE[id]=edits[id]}
         else if(TOP[id]){out[id]=(edits[id]===null)?TOP[id][1]:edits[id];names.push(TOP[id][0])}
+        else if(id==='bankLogos'){if(Object.keys(edits[id]).length)out.bankLogos=edits[id];else delete out.bankLogos;names.push(URLS[id])}
         else{out[id]=edits[id];names.push(URLS[id])}
       });
       if(Object.keys(bkE).length){applyBank(out,bkCur,bkE);names.push('أسعار '+BKN[bkCur])}
@@ -907,12 +948,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
       if(sKeys.some(function(k){return Object.prototype.hasOwnProperty.call(edits,k)}))out.manualTimestamps.silver=nowIso;
       if(Object.keys(bkE).length)out.manualTimestamps.banks=nowIso;
       var body={message:'تحديث من لوحة التحكم: '+names.join('، '),content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
-      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+      return cfPut('config',body).then(function(r){
         return r.json().then(function(j){return {r:r,j:j,names:names,out:out}});
       });
     }).then(function(y){
       if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. اضغط "حفظ ونشر" تاني.');
-      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(y.r.status===401||y.r.status===403)throw new Error('ADMIN_TOKEN غير صحيح أو مرفوض.');
       if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
       unmarkAll();
       Object.keys(allIds()).forEach(function(k){$(k).value=''});
@@ -946,12 +987,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
       }
       out.manualTimestamps=out.manualTimestamps||{};out.manualTimestamps.banks=new Date().toISOString();
       var body={message:'تحديث من لوحة التحكم: مسح أسعار '+BKN[slug]+' اليدوية',content:enc(JSON.stringify(out,null,2)+'\n'),sha:x.sha,branch:'main'};
-      return fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+      return cfPut('config',body).then(function(r){
         return r.json().then(function(j){return {r:r,j:j,out:out}});
       });
     }).then(function(y){
       if(y.r.status===409||y.r.status===422)throw new Error('الملف اتغيّر أثناء المسح. جرّب تاني.');
-      if(y.r.status===401||y.r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+      if(y.r.status===401||y.r.status===403)throw new Error('ADMIN_TOKEN غير صحيح أو مرفوض.');
       if(!y.r.ok)throw new Error('خطأ '+y.r.status+(y.j&&y.j.message?': '+y.j.message:''));
       Object.keys(BK).forEach(function(k){delete touched[k];$(k).value='';$(k).classList.remove('chg')});
       showCurrent(y.out);setHint();
@@ -963,7 +1004,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     Object.keys(BK).forEach(function(k){delete touched[k];$(k).value='';$(k).classList.remove('chg')});
     bkCur=$('bkSel').value;bkRefresh();
   });
-
 
   function nvVideo(u){
     var m;
@@ -1020,7 +1060,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     }
   }
 
-  var NAPI='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/news.json';
   var MAXN=30,nEditId=null;
   function nmsg(t,ok){var m=$('nmsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
   function nAdd(items,item){return [item].concat(items||[]).slice(0,MAXN)}
@@ -1030,24 +1069,27 @@ button:disabled{opacity:.5;cursor:not-allowed}
     catch(e){return String(iso||'')}
   }
   function nFetch(){
-    if(!getTok())return Promise.reject(new Error('اكتب مفتاح GitHub الأول.'));
-    return fetch(NAPI+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
-      if(r.status===404)return {sha:null,items:[]};
-      if(r.status===401||r.status===403)throw new Error('المفتاح غير صحيح أو ماله صلاحية. اعمل مفتاح جديد.');
+    if(!getTok())return Promise.reject(new Error('اكتب ADMIN_TOKEN الأول.'));
+    return fetch(WORKER_URL+'/admin/news?t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
+      if(r.status===401)throw new Error('ADMIN_TOKEN غير صحيح.');
       if(!r.ok)throw new Error('خطأ '+r.status);
-      return r.json().then(function(j){
-        var d;try{d=JSON.parse(dec(j.content))}catch(e){d=null}
-        return {sha:j.sha,items:(d&&Array.isArray(d.items))?d.items:[]};
-      });
+      return r.json();
+    }).then(function(j){
+      if(j&&j.empty){
+        return fetch('news.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{items:[]}}).catch(function(){return {items:[]}}).then(function(d){
+          return {sha:0,items:(d&&Array.isArray(d.items))?d.items:[]};
+        });
+      }
+      return {sha:j.rev,items:(j.data&&Array.isArray(j.data.items))?j.data.items:[]};
     });
   }
   function nPut(x,items,message){
     var body={message:message,content:enc(JSON.stringify({items:items},null,2)+'\n'),branch:'main'};
     if(x.sha)body.sha=x.sha;
-    return fetch(NAPI,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body)}).then(function(r){
+    return cfPut('news',body).then(function(r){
       return r.json().then(function(j){
         if(r.status===409||r.status===422)throw new Error('الملف اتغيّر أثناء الحفظ. جرّب تاني.');
-        if(r.status===401||r.status===403)throw new Error('المفتاح ماله صلاحية الكتابة. لازم Contents: Read and write.');
+        if(r.status===401||r.status===403)throw new Error('ADMIN_TOKEN غير صحيح أو مرفوض.');
         if(!r.ok)throw new Error('خطأ '+r.status+(j&&j.message?': '+j.message:''));
         return items;
       });
@@ -1165,7 +1207,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     var v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
     var before=v.slice(0,a),after=v.slice(b);
     var pre=!before?'':/\n\n$/.test(before)?'':/\n$/.test(before)?'\n':'\n\n';
-    var post=!after?'\n':/^\n\n/.test(after)?'':/^\n/.test(after)?'\n':'\n\n';
+    var post=!after?'\n':/^\n\n/.test(after)?'':/^\n/.test(after)?'':'\n\n';
     var ins=pre+str+post,p=a+ins.length;
     tbRep(a,b,ins,p,p);
   }
@@ -1236,19 +1278,21 @@ button:disabled{opacity:.5;cursor:not-allowed}
   };
   $('tok').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();activatePanel()}});
   $('tokActivate').onclick=activatePanel;
+
   $('runMarket').onclick=function(){runWorkflow('market.yml','تحديث الذهب والفضة والدولار',this)};
   $('runRates').onclick=function(){runWorkflow('rates.yml','تحديث البنوك والعملات',this)};
+  $('runBackfill').onclick=function(){runBackfill(this)};
   $('nPub').onclick=nPublish;
   $('nCancel').onclick=function(){nReset();nmsg('اتلغى التعديل.',true)};
   (function(){
-    function st(){var el=$('nTokState');if(!el)return;var ok=!!getTok();el.className='hint';el.textContent=ok?'المفتاح محفوظ على الجهاز ✓ (بيتمسح بعد ساعة بدون نشاط). تقدر تكتب مفتاح جديد لتغييره.':'مفيش مفتاح على الجهاز دلوقتي. الصق المفتاح واضغط "إدخال المفتاح".'}
+    function st(){var el=$('nTokState');if(!el)return;el.textContent=getTok()?'الرمز محفوظ على الجهاز ✓ (بيتمسح بعد ساعة بدون نشاط). تقدر تكتب رمز جديد لتغييره.':'مفيش رمز على الجهاز دلوقتي. الصق ADMIN_TOKEN واضغط "إدخال المفتاح".'}
     $('nTokShow').onclick=function(){var i=$('nTok');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'إظهار':'إخفاء'};
     $('nTokBtn').onclick=function(){
       var raw=$('nTok').value.trim();
-      if(raw.length<20){nmsg('المفتاح قصير. الصق مفتاح GitHub كامل.',false);return}
+      if(raw.length<8){nmsg('الرمز قصير. الصق ADMIN_TOKEN كامل.',false);return}
       setTok(raw);$('nTok').value='';$('nTok').type='password';$('nTokShow').textContent='إظهار';st();
-      nmsg('تم حفظ المفتاح. جاري تحميل المنشورات…',true);
-      nLoad(true).then(function(){nmsg('المفتاح شغال. تقدر تنشر دلوقتي.',true)}).catch(function(e){nmsg(e.message||'تعذّر التحقق من المفتاح.',false)});
+      nmsg('تم حفظ الرمز. جاري تحميل المنشورات…',true);
+      nLoad(true).then(function(){nmsg('الرمز شغال. تقدر تنشر دلوقتي.',true)}).catch(function(e){nmsg(e.message||'تعذّر التحقق من الرمز.',false)});
     };
     st();setInterval(st,3000);
   })();
@@ -1262,9 +1306,127 @@ button:disabled{opacity:.5;cursor:not-allowed}
   setInterval(idleCheck,60000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)idleCheck()});
   setHint();
+  refreshCfTokenUI();
   updateGold24Calc();
   bkLoadAuto();
-  var ADMIN_PAGES = ['auth', 'prices', 'banks', 'social', 'news', 'ads', 'live', 'notify'];
+
+  // ===== مصنعية وكاش باك الشركات =====
+  var BLA={rev:0,data:{companies:{}},loaded:false};
+  var BLA_W={
+    bars:[[1,'1 جرام'],[2.5,'2.5 جرام'],[5,'5 جرام'],[10,'10 جرام'],[20,'20 جرام'],[31.1,'أوقية (31.1 جرام)'],[50,'50 جرام'],[100,'100 جرام'],[116.65,'10 تولة (116.65 جرام)'],[250,'ربع كيلو (250 جرام)'],[500,'نصف كيلو (500 جرام)'],[1000,'1 كيلو (1000 جرام)']],
+    silver:[[2,'ربع جنيه فضة (2 جرام)'],[3.88,'ثمن أونصة (3.88 جرام)'],[4,'نصف جنيه فضة (4 جرام)'],[7.775,'ربع أونصة (7.775 جرام)'],[8,'جنيه فضة (8 جرام)'],[10,'10 جرام'],[15.55,'نصف أونصة (15.55 جرام)'],[20,'20 جرام'],[31.1,'أونصة (31.1 جرام)'],[50,'50 جرام'],[100,'100 جرام'],[250,'ربع كيلو (250 جرام)'],[500,'نصف كيلو (500 جرام)'],[1000,'1 كيلو (1000 جرام)'],[5000,'5 كيلو'],[10000,'10 كيلو'],[15000,'15 كيلو']],
+    coins:[[2,'ربع جنيه (2 جرام)'],[4,'نصف جنيه (4 جرام)'],[8,'جنيه (8 جرام)'],[20,'2.5 جنيه (20 جرام)'],[40,'5 جنيهات (40 جرام)'],[80,'10 جنيه (80 جرام)']]
+  };
+  function blaMsg(t,ok){var m=$('blMsg');m.className='msg '+(ok?'ok':'bad');m.textContent=t}
+  function blaEntry(co,kind,w,create){
+    var c=BLA.data.companies;
+    if(!c[co]){if(!create)return null;c[co]={}}
+    if(!c[co][kind]){if(!create)return null;c[co][kind]={}}
+    if(!c[co][kind][w]){if(!create)return null;c[co][kind][w]={}}
+    return c[co][kind][w];
+  }
+  var SL_W={btc:[[5,'5 جرام'],[8,'جنيه فضة (8 جرام)'],[10,'10 جرام'],[15.9,'نصف أونصة (15.9 جرام)'],[20,'20 جرام'],[31.1,'أونصة (31.1 جرام)'],[50,'50 جرام'],[100,'100 جرام'],[116.65,'10 تولة (116.65 جرام)'],[250,'ربع كيلو (250 جرام)'],[500,'نصف كيلو (500 جرام)'],[1000,'1 كيلو (1000 جرام)'],[5000,'5 كيلو (5000 جرام)'],[10000,'10 كيلو (10000 جرام)'],[15000,'15 كيلو (15000 جرام)']],najm:[[2,'ربع جنيه فضة (2 جرام)'],[3.88,'ثمن أونصة (3.88 جرام)'],[4,'نصف جنيه فضة (4 جرام)'],[7.775,'ربع أونصة (7.775 جرام)'],[8,'جنيه فضة (8 جرام)'],[10,'10 جرام'],[15.55,'نصف أونصة (15.55 جرام)'],[20,'20 جرام'],[31.1,'أونصة (31.1 جرام)'],[50,'50 جرام'],[100,'100 جرام'],[250,'ربع كيلو (250 جرام)'],[500,'نصف كيلو (500 جرام)'],[1000,'1 كيلو (1000 جرام)'],[5000,'5 كيلو'],[10000,'10 كيلو'],[15000,'15 كيلو']]};
+  function blaWeights(co,kind){return kind==='silver'?(SL_W[co]||BLA_W.silver):BLA_W[kind]}
+  function blaRender(){
+    var co=$('blCo').value,kind=$('blKind').value;
+    var rows=[['def','افتراضي لأي وزن فاضي']].concat(blaWeights(co,kind).map(function(x){return [String(x[0]),x[1]]}));
+    var h='<div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;align-items:center;font-size:13px;color:var(--muted)"><span>الوزن</span><span>مصنعية/جرام</span><span>كاش باك/جرام</span></div>';
+    rows.forEach(function(r){
+      var e=blaEntry(co,kind,r[0],false)||{};
+      h+='<div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;align-items:center;margin-top:6px"><span style="font-size:14px">'+r[1]+'</span>'+
+        '<input type="text" inputmode="decimal" data-w="'+r[0]+'" data-f="m" placeholder="—" value="'+(typeof e.m==='number'?e.m:'')+'">'+
+        '<input type="text" inputmode="decimal" data-w="'+r[0]+'" data-f="c" placeholder="—" value="'+(typeof e.c==='number'?e.c:'')+'"></div>';
+    });
+    $('blTbl').innerHTML=h;
+  }
+  function blaSetFields(){
+    var d=BLA.data||{};
+    $('blMk').value=(typeof d.buyMarkupPct==='number')?d.buyMarkupPct:'';
+    $('blStep').value=(typeof d.buyRoundStep==='number')?d.buyRoundStep:'';
+  }
+  function blaNum(t){
+    t=String(t||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/٫/g,'.').replace(/[,،\s]/g,'');
+    var v=parseFloat(t);return(isFinite(v)&&v>=0)?v:null;
+  }
+  function blaLoad(){
+    if(!getTok()){blaMsg('اكتب ADMIN_TOKEN في تبويب "المفتاح والتشغيل".',false);return Promise.resolve()}
+    return fetch(WORKER_URL+'/admin/bullion?t='+Date.now(),{headers:hdr(),cache:'no-store'}).then(function(r){
+      if(r.status===401)throw new Error('ADMIN_TOKEN غير صحيح.');
+      if(!r.ok)throw new Error('خطأ '+r.status);
+      return r.json();
+    }).then(function(j){
+      BLA.rev=j.rev||0;BLA.data=(j.data&&j.data.companies)?j.data:{companies:{}};BLA.loaded=true;
+      blaSetFields();blaRender();$('blMsg').className='msg';
+    }).catch(function(e){blaMsg(e.message||'تعذّر الاتصال بالـ Worker',false)});
+  }
+  function blaSave(){
+    consumeTokInput();
+    if(!getTok()){blaMsg('اكتب ADMIN_TOKEN في تبويب "المفتاح والتشغيل".',false);return}
+    var btn=$('blSave');btn.disabled=true;blaMsg('جاري الحفظ…',true);
+    var mk=blaNum($('blMk').value),st=blaNum($('blStep').value);
+    if(mk!==null&&mk>5){blaMsg('الهامش لازم يكون بين ٠ و٥٪.',false);btn.disabled=false;return}
+    if(st!==null&&st>1000){blaMsg('خطوة التقريب كبيرة جدًا.',false);btn.disabled=false;return}
+    BLA.data.buyMarkupPct=mk;BLA.data.buyRoundStep=st;
+    if(mk===null)delete BLA.data.buyMarkupPct;if(st===null)delete BLA.data.buyRoundStep;
+    var data=JSON.parse(JSON.stringify(BLA.data));data.updatedAt=new Date().toISOString().slice(0,16)+'Z';
+    fetch(WORKER_URL+'/admin/bullion',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+getTok()},body:JSON.stringify({rev:BLA.rev,data:data})})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){
+        if(r.status===401)throw new Error('ADMIN_TOKEN غير صحيح.');
+        if(r.status===409)throw new Error('البيانات اتغيّرت من مكان تاني. اضغط "إعادة تحميل" وراجع ثم احفظ تاني.');
+        if(!r.ok||j.ok===false)throw new Error((j&&j.error)||('خطأ '+r.status));
+        BLA.rev=j.rev;BLA.data=data;blaMsg('تم الحفظ والنشر ('+cairoNow()+' بتوقيت القاهرة).',true);
+      })})
+      .catch(function(e){blaMsg(e.message||'تعذّر الاتصال بالـ Worker',false)})
+      .then(function(){btn.disabled=false});
+  }
+  $('blTbl').addEventListener('input',function(e){
+    var t=e.target,w=t.getAttribute('data-w'),f=t.getAttribute('data-f');if(!w||!f)return;
+    var co=$('blCo').value,kind=$('blKind').value,v=blaNum(t.value),ent;
+    if(v===null){ent=blaEntry(co,kind,w,false);if(ent){delete ent[f];if(!Object.keys(ent).length)delete BLA.data.companies[co][kind][w]}}
+    else{ent=blaEntry(co,kind,w,true);ent[f]=v}
+  });
+  var GOLD_COS=$('blCo').innerHTML;
+  var SILVER_COS='<option value="btc">بي تي سي (BTC)</option><option value="najm">نجم الدين</option><option value="gunour">جنور</option>';
+  function blaCos(){
+    var want=$('blKind').value==='silver'?SILVER_COS:GOLD_COS,cur=$('blCo').value;
+    if($('blCo').getAttribute('data-k')!==(want===SILVER_COS?'s':'g')){
+      $('blCo').innerHTML=want;$('blCo').setAttribute('data-k',want===SILVER_COS?'s':'g');
+      if(Array.prototype.some.call($('blCo').options,function(o){return o.value===cur}))$('blCo').value=cur;
+    }
+  }
+  $('blCo').onchange=blaRender;$('blKind').onchange=function(){blaCos();blaRender()};blaRender();
+  function blaPaste(){
+    if(!BLA.data||!BLA.data.companies){blaMsg('اضغط "إعادة تحميل" الأول.',false);return}
+    var co=$('blCo').value,kind=$('blKind').value,known={};
+    blaWeights(co,kind).forEach(function(x){known[String(x[0])]=1});
+    var ok=0,skip=0,seen={};
+    String($('blPaste').value||'').split(/\n+/).forEach(function(line){
+      var t=line.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/٫/g,'.').replace(/\([^)]*\)/g,' ').replace(/(\d),(\d)/g,'$1$2');
+      var nums=(t.match(/\d+(?:\.\d+)?/g)||[]).map(parseFloat);
+      if(nums.length<4)return;
+      var w=String(nums[0]),m=nums[nums.length-2],c=nums[nums.length-1];
+      if(!known[w]||m>=1000||c>=1000||seen[w]){skip++;return}
+      seen[w]=1;var e=blaEntry(co,kind,w,true);e.m=m;e.c=c;ok++;
+    });
+    blaRender();
+    blaMsg(ok?('تمت تعبئة '+ok+' وزن'+(skip?(' (وتخطيت '+skip+' صف مش مفهوم)'):'')+'. راجع واضغط "حفظ ونشر".'):'ما لقيتش صفوف مفهومة. الصق الصفوف بالترتيب: الوزن، الشراء، إعادة البيع، المصنعية، الكاش باك.',!!ok);
+  }
+  $('blPasteBtn').onclick=blaPaste;
+  $('blSave').onclick=blaSave;$('blReload').onclick=function(){blaLoad()};
+  $('blFeed').onclick=function(){
+    consumeTokInput();
+    if(!getTok()){blaMsg('اكتب ADMIN_TOKEN الأول.',false);return}
+    blaMsg('جاري التحديث من المصدر الخارجي…',true);
+    fetch(WORKER_URL+'/refresh/bullion',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+getTok()},body:'{}'})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){
+        if(r.status===401)throw new Error('ADMIN_TOKEN غير صحيح.');
+        if(!r.ok||j.ok===false)throw new Error((j&&j.error)||('خطأ '+r.status));
+        blaMsg(j.bullion&&j.bullion.skipped?('ما اتحدّثش: '+(j.bullion.reason||'المصدر غير مضبوط')):('تم التحديث من المصدر (شركات: '+((j.bullion&&j.bullion.companies)||0)+').'),!(j.bullion&&j.bullion.skipped));
+      })})
+      .catch(function(e){blaMsg(e.message||'تعذّر الاتصال بالـ Worker',false)});
+  };
+
+  var ADMIN_PAGES = ['auth', 'prices', 'banks', 'social', 'news', 'ads', 'live', 'bullion', 'notify'];
   function setAdminPage(pageKey, keepScroll) {
     if (ADMIN_PAGES.indexOf(pageKey) === -1) pageKey = 'auth';
     Array.prototype.forEach.call(document.querySelectorAll('.admin-page'), function(el) {
@@ -1273,7 +1435,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
     Array.prototype.forEach.call(document.querySelectorAll('#adminPageNav .nav-tab'), function(btn) {
       btn.classList.toggle('active', btn.getAttribute('data-page') === pageKey);
     });
+    var showBar = ['prices', 'banks', 'social'].indexOf(pageKey) !== -1;
+    var bar = $('bottomBar'); if (bar) bar.style.display = showBar ? '' : 'none';
+    var wrap = document.querySelector('.w'); if (wrap) wrap.style.paddingBottom = showBar ? '' : '24px';
     try { localStorage.setItem('dahabi_admin_page', pageKey); } catch (e) {}
+    if (pageKey === 'bullion' && !BLA.loaded && getTok()) blaLoad();
     if (!keepScroll) {
       window.scrollTo(0, 0);
     }
